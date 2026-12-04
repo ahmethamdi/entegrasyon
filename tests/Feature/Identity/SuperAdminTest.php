@@ -9,14 +9,17 @@ use App\Domain\Billing\Actions\EnforceQuota;
 use App\Domain\Billing\Enums\QuotaMetric;
 use App\Domain\Billing\Models\Plan;
 use App\Domain\Billing\Models\Subscription;
+use App\Domain\Channels\Models\ChannelConnection;
 use App\Domain\Identity\Actions\CreateTenant;
 use App\Domain\Identity\Enums\AuditAction;
 use App\Domain\Identity\Models\AuditLog;
 use App\Domain\Identity\Models\Tenant;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Support\SuperAdmin;
+use Database\Seeders\ChannelTypeSeeder;
 use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -215,6 +218,44 @@ final class SuperAdminTest extends TestCase
             ->component('Admin/TenantShow')
             ->where('tenant.name', 'Detay Mağaza')
             ->where('plans', fn ($plans): bool => collect($plans)->contains(fn ($x) => $x['code'] === 'ozel-detay' && $x['isPublic'] === false)));
+    }
+
+    /**
+     * Planlar ekranı aktif abonelik VARKEN açılır ve plan başına müşteri
+     * sayısını gösterir. 4 Ara 2026 canlıda 500 veriyordu: Postgres
+     * `COUNT(*)` sütununu `count` diye döndürüyor, pluck adı bulamıyordu.
+     * Abonelik yokken sorgu satır döndürmediği için eski testler görmedi.
+     */
+    #[Test]
+    public function the_plans_page_counts_active_subscriptions(): void
+    {
+        [$tenant] = $this->tenantWithOwner('sayim@x.test');
+        $plan = $this->asSystem(fn () => Plan::query()->findOrFail('pro'));
+        app(AssignPlanManually::class)->run($tenant, $plan, null, null);
+
+        $this->actingAs($this->admin())->get('/admin/plans')->assertOk()->assertInertia(fn ($p) => $p
+            ->component('Admin/Plans')
+            ->where('plans', fn ($plans): bool => collect($plans)->firstWhere('code', 'pro')['tenants'] === 1));
+    }
+
+    /**
+     * Sertifikasyon ekranı son 24 saatte kanal hatası VARKEN açılır ve
+     * hatayı kanalın satırında sayar (aynı `count(*)` takma adı hatası).
+     */
+    #[Test]
+    public function the_certification_page_counts_recent_api_errors(): void
+    {
+        $this->seed(ChannelTypeSeeder::class);
+        [$tenant] = $this->tenantWithOwner('sertifika@x.test');
+        $connection = $this->asTenant($tenant, fn () => ChannelConnection::factory()->create(['channel_type_code' => 'woocommerce']));
+        $this->asSystem(fn () => DB::table('api_calls')->insert([
+            'tenant_id' => $tenant->id, 'channel_connection_id' => $connection->id,
+            'method' => 'GET', 'endpoint' => '/products', 'status_code' => 500, 'called_at' => now(), 'expires_at' => now()->addDays(30),
+        ]));
+
+        $this->actingAs($this->admin())->get('/admin/certification')->assertOk()->assertInertia(fn ($p) => $p
+            ->component('Admin/Certification')
+            ->where('rows', fn ($rows): bool => collect($rows)->firstWhere('code', 'woocommerce')['errors']['api_errors'] === 1));
     }
 
     // ──────────────────────────────────────────────────────── yardımcılar

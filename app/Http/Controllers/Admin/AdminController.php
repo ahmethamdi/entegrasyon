@@ -332,7 +332,11 @@ final class AdminController extends Controller
                 ? Subscription::query()->withoutGlobalScopes()
                     ->whereIn('status', Subscription::ACTIVE_STATUSES)
                     ->groupBy('plan_code')
-                    ->pluck(DB::raw('COUNT(*)'), 'plan_code')
+                    // Takma ad ŞART: Postgres `COUNT(*)` sütununu `count` diye
+                    // döndürür, pluck `COUNT(*)` adını bulamayıp 500 veriyordu
+                    // (canlıda 4 Ara 2026). Testte abonelik yokken görünmüyordu.
+                    ->selectRaw('plan_code, COUNT(*) AS tenants')
+                    ->pluck('tenants', 'plan_code')
                 : collect();
 
             return Plan::query()->orderBy('is_public', 'desc')->orderBy('price_monthly')->get()

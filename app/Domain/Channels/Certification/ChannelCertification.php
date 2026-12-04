@@ -119,14 +119,22 @@ final class ChannelCertification
                 ->where('a.called_at', '>=', $since)
                 ->where(fn ($q) => $q->where('a.status_code', '>=', 400)->orWhere(fn ($q) => $q->whereNull('a.status_code')->whereNotNull('a.error_class')))
                 ->groupBy('c.channel_type_code')
-                ->pluck(DB::raw('count(*)'), 'c.channel_type_code');
+                // Takma adsız `count(*)` Postgres'te `count` adıyla döner →
+                // pluck bulamaz, ekran 500 verir (AdminController::planOptions'ta
+                // aynı hata 4 Ara 2026 canlıda yakalandı).
+                ->selectRaw('c.channel_type_code AS code, COUNT(*) AS total')
+                ->pluck('total', 'code');
 
             $dead = DB::table('sync_operations as s')
                 ->join('channel_connections as c', 'c.id', '=', 's.channel_connection_id')
                 ->where('s.status', 'dead')
                 ->where('s.updated_at', '>=', $since)
                 ->groupBy('c.channel_type_code')
-                ->pluck(DB::raw('count(*)'), 'c.channel_type_code');
+                // Takma adsız `count(*)` Postgres'te `count` adıyla döner →
+                // pluck bulamaz, ekran 500 verir (AdminController::planOptions'ta
+                // aynı hata 4 Ara 2026 canlıda yakalandı).
+                ->selectRaw('c.channel_type_code AS code, COUNT(*) AS total')
+                ->pluck('total', 'code');
 
             $out = [];
             foreach (array_keys($this->adapters()) as $channel) {
