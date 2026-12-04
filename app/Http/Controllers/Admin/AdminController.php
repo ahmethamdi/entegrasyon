@@ -19,6 +19,7 @@ use App\Domain\Identity\Models\Tenant;
 use App\Domain\Identity\Support\PlatformStats;
 use App\Http\Controllers\Controller;
 use App\Support\Analytics\VisitStats;
+use App\Support\Observability\SystemHealth;
 use App\Support\Site\ContactForm;
 use App\Support\Site\Services;
 use App\Support\Tenancy\TenantContext;
@@ -50,6 +51,12 @@ final class AdminController extends Controller
             // bağlamı gerekmez. Ayrı prop: huni kayıttan başlar, ziyaret ondan önce.
             'visits' => $visits->summary(),
         ]);
+    }
+
+    /** Sistem sağlığı — her açılışta canlı ölçüm (SystemHealth). */
+    public function health(SystemHealth $health): InertiaResponse
+    {
+        return Inertia::render('Admin/Health', ['health' => $health->snapshot()]);
     }
 
     public function tenants(Request $request): InertiaResponse

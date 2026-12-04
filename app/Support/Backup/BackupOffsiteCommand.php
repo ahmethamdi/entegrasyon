@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support\Backup;
 
+use App\Support\Observability\SystemHealth;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * S13 · gece off-site yedeği. Zamanlaması routes/console.php.
@@ -18,6 +20,17 @@ final class BackupOffsiteCommand extends Command
     public function handle(OffsiteBackup $backup): int
     {
         $result = $backup->run();
+
+        // Son sonuç yönetim · sistem sağlığı ekranında görünür.
+        Cache::forever(SystemHealth::BACKUP_LAST_KEY.'offsite', [
+            'status' => $result['status'],
+            'at' => now()->toIso8601String(),
+            'detail' => match ($result['status']) {
+                'ok' => OffsiteBackup::humanBytes($result['bytes']).' · '.$result['tables'].' tablo',
+                'not_configured' => 'yapılandırılmadı',
+                default => mb_substr((string) ($result['error'] ?? ''), 0, 200),
+            },
+        ]);
 
         return match ($result['status']) {
             'ok' => $this->done(sprintf('yüklendi: %s · %s · %d tablo · %d eski yedek silindi',

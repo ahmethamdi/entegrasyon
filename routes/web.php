@@ -212,6 +212,7 @@ Route::prefix('yonetim')->group(function (): void {
 
 Route::middleware(['auth', 'can:superAdmin', 'admin.mfa'])->prefix('yonetim')->group(function (): void {
     Route::get('/', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+    Route::get('/sistem', [AdminController::class, 'health'])->name('admin.health');
     Route::get('/tenants', [AdminController::class, 'tenants'])->name('admin.tenants');
     Route::get('/tenants/{tenant}', [AdminController::class, 'showTenant'])->name('admin.tenants.show');
     Route::post('/tenants/{tenant}/plan', [AdminController::class, 'assignPlan'])->name('admin.tenants.plan');
