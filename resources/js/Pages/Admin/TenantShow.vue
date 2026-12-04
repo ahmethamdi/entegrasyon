@@ -3,7 +3,7 @@ import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import PageHeader from '../../Components/PageHeader.vue';
 import StatCard from '../../Components/StatCard.vue';
-import PanelLayout from '../../Layouts/PanelLayout.vue';
+import AdminLayout from '../../Layouts/AdminLayout.vue';
 import { money } from '../../lib/format.js';
 import { intlLocale, useI18n } from '../../lib/i18n';
 
@@ -26,7 +26,7 @@ const current = computed(() => props.subscriptions.find((s) => ['active', 'trial
 const currentPlan = computed(() => props.plans.find((p) => p.code === current.value?.plan) ?? null);
 
 const form = useForm({ plan_code: current.value?.plan ?? '', ends_at: '' });
-const submit = () => form.post(`/admin/tenants/${props.tenant.id}/plan`, { preserveScroll: true });
+const submit = () => form.post(`/yonetim/tenants/${props.tenant.id}/plan`, { preserveScroll: true });
 
 /* S14 · 14 gün iadesi — GERÇEK PARA İADESİ; tarayıcı onayı + sunucuda `confirm`. */
 const refundForm = useForm({ confirm: false });
@@ -34,7 +34,7 @@ const refundError = computed(() => page.props.errors?.refund ?? page.props.error
 const refund = () => {
     if (!window.confirm(t('Son ödeme Stripe üzerinden TAMAMEN iade edilecek, abonelik hemen bitecek ve müşteri ücretsiz plana düşecek. Emin misin?'))) return;
     refundForm.confirm = true;
-    refundForm.post(`/admin/tenants/${props.tenant.id}/refund-guarantee`, { preserveScroll: true, onFinish: () => { refundForm.confirm = false; } });
+    refundForm.post(`/yonetim/tenants/${props.tenant.id}/refund-guarantee`, { preserveScroll: true, onFinish: () => { refundForm.confirm = false; } });
 };
 
 const date = (iso) => (iso ? new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
@@ -43,10 +43,10 @@ const planLabel = (p) => `${p.name} · ${Number(p.price) > 0 ? money(p.price, p.
 </script>
 
 <template>
-    <PanelLayout>
+    <AdminLayout>
         <PageHeader :section="t('Yönetim · müşteri')" :title="tenant.name" :description="t('Kayıt: :date', { date: date(tenant.createdAt) })">
             <template #actions>
-                <Link href="/admin/tenants" class="rounded-[10px] border border-stone-300 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ t('Müşteriler') }}</Link>
+                <Link href="/yonetim/tenants" class="rounded-[10px] border border-stone-300 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ t('Müşteriler') }}</Link>
             </template>
         </PageHeader>
 
@@ -151,5 +151,5 @@ const planLabel = (p) => `${p.name} · ${Number(p.price) > 0 ? money(p.price, p.
                 </table>
             </div>
         </section>
-    </PanelLayout>
+    </AdminLayout>
 </template>

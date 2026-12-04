@@ -2,7 +2,7 @@
 import { Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import PageHeader from '../../Components/PageHeader.vue';
-import PanelLayout from '../../Layouts/PanelLayout.vue';
+import AdminLayout from '../../Layouts/AdminLayout.vue';
 import { intlLocale, useI18n } from '../../lib/i18n';
 
 const props = defineProps({
@@ -13,17 +13,17 @@ const props = defineProps({
 const { t } = useI18n();
 const q = ref(props.search);
 
-const submit = () => router.get('/admin/tenants', q.value ? { q: q.value } : {}, { preserveState: true, replace: true });
-const go = (page) => router.get('/admin/tenants', { ...(q.value ? { q: q.value } : {}), page }, { preserveState: true });
+const submit = () => router.get('/yonetim/tenants', q.value ? { q: q.value } : {}, { preserveState: true, replace: true });
+const go = (page) => router.get('/yonetim/tenants', { ...(q.value ? { q: q.value } : {}), page }, { preserveState: true });
 
 const date = (iso) => (iso ? new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 </script>
 
 <template>
-    <PanelLayout>
+    <AdminLayout>
         <PageHeader :section="t('Yönetim')" :title="t('Müşteriler')" :description="t(':count müşteri hesabı', { count: tenants.total })">
             <template #actions>
-                <Link href="/admin" class="rounded-[10px] border border-stone-300 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ t('Platform özeti') }}</Link>
+                <Link href="/yonetim" class="rounded-[10px] border border-stone-300 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ t('Platform özeti') }}</Link>
             </template>
         </PageHeader>
 
@@ -52,7 +52,7 @@ const date = (iso) => (iso ? new Date(iso).toLocaleDateString(intlLocale(), { da
                     </tr>
                     <tr v-for="row in tenants.data" :key="row.id" class="hover:bg-stone-50">
                         <td class="px-4 py-2">
-                            <Link :href="`/admin/tenants/${row.id}`" class="font-medium text-stone-900 underline-offset-2 hover:underline">{{ row.name }}</Link>
+                            <Link :href="`/yonetim/tenants/${row.id}`" class="font-medium text-stone-900 underline-offset-2 hover:underline">{{ row.name }}</Link>
                             <div class="text-xs text-stone-500">{{ row.ownerEmail }}</div>
                         </td>
                         <td class="px-4 py-2 text-stone-700">{{ row.plan ?? t('Ücretsiz') }}</td>
@@ -71,5 +71,5 @@ const date = (iso) => (iso ? new Date(iso).toLocaleDateString(intlLocale(), { da
             <span class="text-stone-600">{{ tenants.currentPage }} / {{ tenants.lastPage }}</span>
             <button type="button" class="rounded-[10px] border border-stone-300 px-3 py-1.5 disabled:opacity-40" :disabled="tenants.currentPage >= tenants.lastPage" @click="go(tenants.currentPage + 1)">{{ t('Sonraki') }}</button>
         </nav>
-    </PanelLayout>
+    </AdminLayout>
 </template>

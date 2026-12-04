@@ -52,11 +52,11 @@ final class SuperAdminTest extends TestCase
     {
         [, $seller] = $this->tenantWithOwner('satici@x.test');
 
-        foreach (['/admin', '/admin/tenants', '/admin/plans'] as $url) {
+        foreach (['/yonetim', '/yonetim/tenants', '/yonetim/plans'] as $url) {
             $this->actingAs($seller)->get($url)->assertForbidden();
         }
 
-        $this->actingAs($seller)->post('/admin/plans', [
+        $this->actingAs($seller)->post('/yonetim/plans', [
             'name' => 'Kaçak', 'price_monthly' => 0, 'currency' => 'TRY',
         ])->assertForbidden();
 
@@ -79,7 +79,7 @@ final class SuperAdminTest extends TestCase
         $admin = $this->admin();
 
         $this->actingAs($seller)->get('/panel')->assertInertia(fn ($p) => $p->where('auth.user.isSuperAdmin', false));
-        $this->actingAs($admin)->get('/admin')->assertInertia(fn ($p) => $p->where('auth.user.isSuperAdmin', true));
+        $this->actingAsSuperAdmin($admin)->get('/yonetim')->assertInertia(fn ($p) => $p->where('auth.user.isSuperAdmin', true));
     }
 
     // ───────────────────────────────────────────────────────────── özet
@@ -97,7 +97,7 @@ final class SuperAdminTest extends TestCase
         $this->tenantWithOwner('b@x.test', verified: false);
         $admin = $this->admin();
 
-        $this->actingAs($admin)->get('/admin')->assertOk()->assertInertia(fn ($p) => $p
+        $this->actingAsSuperAdmin($admin)->get('/yonetim')->assertOk()->assertInertia(fn ($p) => $p
             ->component('Admin/Dashboard')
             ->where('stats.funnel.signups', 3)
             ->where('stats.funnel.verified', 2)
@@ -112,7 +112,7 @@ final class SuperAdminTest extends TestCase
         $this->tenantWithOwner('konfor@x.test', name: 'Konfor Halı');
         $this->tenantWithOwner('baska@x.test', name: 'Başka Mağaza');
 
-        $this->actingAs($this->admin())->get('/admin/tenants?q=konfor@')
+        $this->actingAsSuperAdmin($this->admin())->get('/yonetim/tenants?q=konfor@')
             ->assertInertia(fn ($p) => $p
                 ->component('Admin/Tenants')
                 ->where('tenants.total', 1)
@@ -125,13 +125,13 @@ final class SuperAdminTest extends TestCase
     #[Test]
     public function a_custom_plan_is_created_hidden(): void
     {
-        $this->actingAs($this->admin())->post('/admin/plans', [
+        $this->actingAsSuperAdmin($this->admin())->post('/yonetim/plans', [
             'name' => 'Konfor Halı Özel',
             'price_monthly' => '2500',
             'currency' => 'TRY',
             'max_products' => 20000,
             'max_channels' => null,
-        ])->assertRedirect('/admin/plans')->assertSessionHasNoErrors();
+        ])->assertRedirect('/yonetim/plans')->assertSessionHasNoErrors();
 
         $plan = Plan::query()->findOrFail('ozel-konfor-hali-ozel');
         $this->assertFalse($plan->is_public, 'Özel plan herkese açık oluştu — müşteri kendisi satın alabilirdi.');
@@ -153,8 +153,8 @@ final class SuperAdminTest extends TestCase
             'limits' => ['products' => 7, 'channels' => 2], 'is_public' => false,
         ]));
 
-        $this->actingAs($admin)->post("/admin/tenants/{$tenant->id}/plan", ['plan_code' => 'starter'])->assertSessionHasNoErrors();
-        $this->actingAs($admin)->post("/admin/tenants/{$tenant->id}/plan", ['plan_code' => 'ozel-test'])->assertSessionHasNoErrors();
+        $this->actingAsSuperAdmin($admin)->post("/yonetim/tenants/{$tenant->id}/plan", ['plan_code' => 'starter'])->assertSessionHasNoErrors();
+        $this->actingAsSuperAdmin($admin)->post("/yonetim/tenants/{$tenant->id}/plan", ['plan_code' => 'ozel-test'])->assertSessionHasNoErrors();
 
         $this->asTenant($tenant, function () use ($tenant): void {
             $this->assertSame(1, Subscription::query()->whereIn('status', Subscription::ACTIVE_STATUSES)->count(), 'İki aktif abonelik kaldı.');
@@ -174,7 +174,7 @@ final class SuperAdminTest extends TestCase
             'tenant_id' => $tenant->id, 'plan_code' => 'pro', 'status' => 'active', 'provider' => 'stripe', 'started_at' => now(),
         ]));
 
-        $this->actingAs($this->admin())->post("/admin/tenants/{$tenant->id}/plan", ['plan_code' => 'business'])
+        $this->actingAsSuperAdmin($this->admin())->post("/yonetim/tenants/{$tenant->id}/plan", ['plan_code' => 'business'])
             ->assertSessionHasErrors('plan_code');
 
         $this->asTenant($tenant, fn () => $this->assertSame('pro', app(EnforceQuota::class)->planForCurrentTenant()?->code));
@@ -201,7 +201,7 @@ final class SuperAdminTest extends TestCase
     {
         [$tenant] = $this->tenantWithOwner('tarih@x.test');
 
-        $this->actingAs($this->admin())->post("/admin/tenants/{$tenant->id}/plan", ['plan_code' => 'pro', 'ends_at' => now()->subDay()->toDateString()])
+        $this->actingAsSuperAdmin($this->admin())->post("/yonetim/tenants/{$tenant->id}/plan", ['plan_code' => 'pro', 'ends_at' => now()->subDay()->toDateString()])
             ->assertSessionHasErrors('ends_at');
     }
 
@@ -214,7 +214,7 @@ final class SuperAdminTest extends TestCase
             'code' => 'ozel-detay', 'name' => 'Özel detay', 'price_monthly' => '50', 'currency' => 'EUR', 'limits' => [], 'is_public' => false,
         ]));
 
-        $this->actingAs($this->admin())->get("/admin/tenants/{$tenant->id}")->assertOk()->assertInertia(fn ($p) => $p
+        $this->actingAsSuperAdmin($this->admin())->get("/yonetim/tenants/{$tenant->id}")->assertOk()->assertInertia(fn ($p) => $p
             ->component('Admin/TenantShow')
             ->where('tenant.name', 'Detay Mağaza')
             ->where('plans', fn ($plans): bool => collect($plans)->contains(fn ($x) => $x['code'] === 'ozel-detay' && $x['isPublic'] === false)));
@@ -233,7 +233,7 @@ final class SuperAdminTest extends TestCase
         $plan = $this->asSystem(fn () => Plan::query()->findOrFail('pro'));
         app(AssignPlanManually::class)->run($tenant, $plan, null, null);
 
-        $this->actingAs($this->admin())->get('/admin/plans')->assertOk()->assertInertia(fn ($p) => $p
+        $this->actingAsSuperAdmin($this->admin())->get('/yonetim/plans')->assertOk()->assertInertia(fn ($p) => $p
             ->component('Admin/Plans')
             ->where('plans', fn ($plans): bool => collect($plans)->firstWhere('code', 'pro')['tenants'] === 1));
     }
@@ -253,7 +253,7 @@ final class SuperAdminTest extends TestCase
             'method' => 'GET', 'endpoint' => '/products', 'status_code' => 500, 'called_at' => now(), 'expires_at' => now()->addDays(30),
         ]));
 
-        $this->actingAs($this->admin())->get('/admin/certification')->assertOk()->assertInertia(fn ($p) => $p
+        $this->actingAsSuperAdmin($this->admin())->get('/yonetim/certification')->assertOk()->assertInertia(fn ($p) => $p
             ->component('Admin/Certification')
             ->where('rows', fn ($rows): bool => collect($rows)->firstWhere('code', 'woocommerce')['errors']['api_errors'] === 1));
     }

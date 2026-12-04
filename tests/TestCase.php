@@ -8,6 +8,8 @@ use App\Domain\Ai\Contracts\LanguageModel;
 use App\Domain\Billing\Contracts\PaymentGateway;
 use App\Domain\Channels\Support\OutboundUrlGuard;
 use App\Domain\Identity\Models\Tenant;
+use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Support\Totp;
 use App\Support\Privacy\SealedJson;
 use App\Support\Security\FormShield;
 use App\Support\Tenancy\TenantContext;
@@ -175,5 +177,26 @@ abstract class TestCase extends BaseTestCase
         $id = $tenant instanceof Tenant ? $tenant->id : $tenant;
 
         return TenantContext::runFor($id, $callback);
+    }
+
+    /**
+     * Yönetim ekranları için oturum: süper admin + kurulmuş ve bu oturumda
+     * geçilmiş iki adımlı doğrulama (EnsureAdminTwoFactor). Girişin kendisi
+     * AdminTwoFactorTest'te uçtan uca sınanır.
+     */
+    protected function actingAsSuperAdmin(User $user): static
+    {
+        if ($user->two_factor_confirmed_at === null) {
+            $user->forceFill([
+                'two_factor_secret' => Totp::generateSecret(),
+                'two_factor_confirmed_at' => now(),
+                'two_factor_recovery_codes' => [],
+            ])->save();
+        }
+
+        return $this->actingAs($user)->withSession([
+            'yonetim.mfa_at' => now()->getTimestamp(),
+            'yonetim.mfa_user' => $user->id,
+        ]);
     }
 }

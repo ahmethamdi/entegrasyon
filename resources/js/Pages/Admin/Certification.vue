@@ -2,7 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import PageHeader from '../../Components/PageHeader.vue';
-import PanelLayout from '../../Layouts/PanelLayout.vue';
+import AdminLayout from '../../Layouts/AdminLayout.vue';
 import { useI18n } from '../../lib/i18n';
 
 /*
@@ -47,10 +47,10 @@ const pick = (row, cap) => {
 </script>
 
 <template>
-    <PanelLayout>
+    <AdminLayout>
         <PageHeader :section="t('Yönetim')" :title="t('Kanal sertifikasyonu')" :description="t('Her kanal × yetenek: koddan, test taramasından ve kanıtlı gerçek doğrulamalardan.')">
             <template #actions>
-                <Link href="/admin" class="rounded-[10px] border border-stone-300 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-100">{{ t('Yönetim') }}</Link>
+                <Link href="/yonetim" class="rounded-[10px] border border-stone-300 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-100">{{ t('Yönetim') }}</Link>
             </template>
         </PageHeader>
 
@@ -115,5 +115,5 @@ const pick = (row, cap) => {
                 </li>
             </ul>
         </section>
-    </PanelLayout>
+    </AdminLayout>
 </template>

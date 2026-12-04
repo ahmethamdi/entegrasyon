@@ -42,6 +42,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'password',
         'remember_token',
         'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
     protected function casts(): array
@@ -50,6 +51,11 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
             'password' => 'hashed',
+            // Yönetim girişi TOTP (AdminTwoFactor). Sır ve kurtarma kodu
+            // özetleri veritabanında ŞİFRELİ durur.
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 

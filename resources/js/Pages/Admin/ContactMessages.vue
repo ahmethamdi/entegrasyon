@@ -1,7 +1,7 @@
 <script setup>
 import { Link, router } from '@inertiajs/vue3';
 import PageHeader from '../../Components/PageHeader.vue';
-import PanelLayout from '../../Layouts/PanelLayout.vue';
+import AdminLayout from '../../Layouts/AdminLayout.vue';
 import { intlLocale, useI18n } from '../../lib/i18n';
 
 // Site sprint 1 · 34pazar.com/iletisim formundan gelen mesajlar (en yeni üstte).
@@ -12,15 +12,15 @@ defineProps({
 
 const { t } = useI18n();
 
-const go = (page) => router.get('/admin/contact-messages', { page }, { preserveState: true });
+const go = (page) => router.get('/yonetim/contact-messages', { page }, { preserveState: true });
 const date = (iso) => new Date(iso).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 </script>
 
 <template>
-    <PanelLayout>
+    <AdminLayout>
         <PageHeader :section="t('Yönetim')" :title="t('İletişim mesajları')" :description="t(':count mesaj', { count: messages.total })">
             <template #actions>
-                <Link href="/admin" class="rounded-[10px] border border-stone-300 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ t('Platform özeti') }}</Link>
+                <Link href="/yonetim" class="rounded-[10px] border border-stone-300 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ t('Platform özeti') }}</Link>
             </template>
         </PageHeader>
 
@@ -49,5 +49,5 @@ const date = (iso) => new Date(iso).toLocaleString(intlLocale(), { day: 'numeric
             <span class="text-stone-600">{{ messages.currentPage }} / {{ messages.lastPage }}</span>
             <button type="button" class="rounded-[10px] border border-stone-300 px-3 py-1.5 disabled:opacity-40" :disabled="messages.currentPage >= messages.lastPage" @click="go(messages.currentPage + 1)">{{ t('Sonraki') }}</button>
         </nav>
-    </PanelLayout>
+    </AdminLayout>
 </template>

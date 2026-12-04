@@ -203,10 +203,10 @@ final class AdminController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return redirect("/admin/tenants/{$model->id}")->withErrors(['refund' => $e->getMessage()]);
+            return redirect("/yonetim/tenants/{$model->id}")->withErrors(['refund' => $e->getMessage()]);
         }
 
-        return redirect("/admin/tenants/{$model->id}")->with('success', __(':amount :currency iade edildi; :tenant ücretsiz plana geçti.', [
+        return redirect("/yonetim/tenants/{$model->id}")->with('success', __(':amount :currency iade edildi; :tenant ücretsiz plana geçti.', [
             'amount' => (string) $record->amount,
             'currency' => $record->currency,
             'tenant' => $model->name,
@@ -232,7 +232,7 @@ final class AdminController extends Controller
             $request->user()?->id,
         );
 
-        return redirect("/admin/tenants/{$model->id}")->with('success', __(':plan planı :tenant için atandı.', [
+        return redirect("/yonetim/tenants/{$model->id}")->with('success', __(':plan planı :tenant için atandı.', [
             'plan' => $plan->name,
             'tenant' => $model->name,
         ]));
@@ -321,7 +321,7 @@ final class AdminController extends Controller
             isset($validated['max_channels']) ? (int) $validated['max_channels'] : null,
         );
 
-        return redirect('/admin/plans')->with('success', __(':plan oluşturuldu. Müşteri sayfasından atayabilirsin.', ['plan' => $plan->name]));
+        return redirect('/yonetim/plans')->with('success', __(':plan oluşturuldu. Müşteri sayfasından atayabilirsin.', ['plan' => $plan->name]));
     }
 
     /** @return list<array<string, mixed>> */

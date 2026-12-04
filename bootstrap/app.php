@@ -35,6 +35,7 @@ use App\Domain\Sync\Console\PollChannelBatchesCommand;
 use App\Domain\Sync\Console\TrackApprovalStatusCommand;
 use App\Http\Middleware\AuthorizeTenantRoute;
 use App\Http\Middleware\CountPageView;
+use App\Http\Middleware\EnsureAdminTwoFactor;
 use App\Http\Middleware\EstablishTenantContext;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetLocale;
@@ -156,6 +157,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant' => EstablishTenantContext::class,
             // S7 · rol kapısı — HER ZAMAN `tenant`'tan SONRA (rolü o kurar).
             'tenant.can' => AuthorizeTenantRoute::class,
+            // Yönetim · iki adımlı doğrulama — HER ZAMAN `can:superAdmin`'den SONRA.
+            'admin.mfa' => EnsureAdminTwoFactor::class,
         ]);
 
         // VEKİL SUNUCUYA GÜVEN. Üretimde istek Plesk (nginx) → Caddy →
@@ -172,7 +175,10 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         // Giriş yapmamış ziyaretçi panel yerine giriş ekranına gider.
-        $middleware->redirectGuestsTo(fn () => route('login'));
+        // Yönetim adresleri kendi giriş ekranına gider (satıcı girişine değil).
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('yonetim', 'yonetim/*')
+            ? route('yonetim.login')
+            : route('login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // DOĞRULAMA HATASINDA SIR OTURUMA FLASH EDİLMEZ — §11.

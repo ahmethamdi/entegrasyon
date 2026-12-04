@@ -266,10 +266,10 @@ final class ChannelCertificationContractTest extends TestCase
 
         $seller = User::factory()->create();
         (new CreateTenant)->run(name: 'Satıcı', owner: $seller);
-        $this->actingAs($seller)->get('/admin/certification')->assertForbidden();
+        $this->actingAs($seller)->get('/yonetim/certification')->assertForbidden();
 
         $admin = User::factory()->create(['email' => 'admin@34devs.test']);
-        $page = $this->actingAs($admin)->get('/admin/certification')->assertOk()->viewData('page');
+        $page = $this->actingAsSuperAdmin($admin)->get('/yonetim/certification')->assertOk()->viewData('page');
 
         $this->assertSame('Admin/Certification', $page['component']);
         $this->assertCount(count(ChannelAdapters::all()), $page['props']['rows']);

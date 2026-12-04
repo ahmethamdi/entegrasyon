@@ -105,7 +105,7 @@ class AppServiceProvider extends ServiceProvider
             };
         });
 
-        // SÜPER ADMIN (/admin) — platformu işleten. Liste sunucu ayarında
+        // SÜPER ADMIN (/yonetim) — platformu işleten. Liste sunucu ayarında
         // (`SuperAdmin`), rol kolonu yok: yetki panelden kazanılamaz.
         Gate::define('superAdmin', static fn (?User $user = null): bool => SuperAdmin::is($user));
 

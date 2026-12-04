@@ -203,10 +203,10 @@ final class ContactFormTest extends TestCase
 
         $seller = User::factory()->create();
         (new CreateTenant)->run(name: 'Satıcı', owner: $seller);
-        $this->actingAs($seller)->get('/admin/contact-messages')->assertForbidden();
+        $this->actingAs($seller)->get('/yonetim/contact-messages')->assertForbidden();
 
         $admin = User::factory()->create(['email' => 'admin@34devs.test']);
-        $page = $this->actingAs($admin)->get('/admin/contact-messages')->assertOk()->viewData('page');
+        $page = $this->actingAsSuperAdmin($admin)->get('/yonetim/contact-messages')->assertOk()->viewData('page');
 
         $this->assertSame('Admin/ContactMessages', $page['component']);
         $this->assertSame(1, $page['props']['messages']['total']);

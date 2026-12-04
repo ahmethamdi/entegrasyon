@@ -1,9 +1,8 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import PageHeader from '../../Components/PageHeader.vue';
 import StatCard from '../../Components/StatCard.vue';
-import PanelLayout from '../../Layouts/PanelLayout.vue';
+import AdminLayout from '../../Layouts/AdminLayout.vue';
 import { money } from '../../lib/format.js';
 import { intlLocale, useI18n } from '../../lib/i18n';
 
@@ -43,17 +42,8 @@ const revenue = computed(() => Object.entries(props.stats.revenue ?? {}));
 </script>
 
 <template>
-    <PanelLayout>
-        <PageHeader :section="t('Yönetim')" :title="t('Platform özeti')" :description="t('Tüm müşteriler üzerinden kayıt, kullanım ve gelir.')">
-            <template #actions>
-                <div class="flex gap-2">
-                    <Link href="/admin/tenants" class="rounded-[10px] border border-stone-300 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ t('Müşteriler') }}</Link>
-                    <Link href="/admin/plans" class="rounded-[10px] border border-stone-300 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ t('Planlar') }}</Link>
-                    <Link href="/admin/certification" class="rounded-[10px] border border-stone-300 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ t('Kanal sertifikasyonu') }}</Link>
-                    <Link href="/admin/contact-messages" class="rounded-[10px] border border-stone-300 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ t('İletişim mesajları') }}</Link>
-                </div>
-            </template>
-        </PageHeader>
+    <AdminLayout>
+        <PageHeader :section="t('Yönetim')" :title="t('Platform özeti')" :description="t('Tüm müşteriler üzerinden kayıt, kullanım ve gelir.')" />
 
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <StatCard :label="t('Son 7 günde kayıt')" :value="stats.signups7" />
@@ -183,5 +173,5 @@ const revenue = computed(() => Object.entries(props.stats.revenue ?? {}));
                 <p class="mt-2 text-xs text-stone-500">{{ t(':count müşteri hesabı', { count: stats.tenants }) }}</p>
             </section>
         </div>
-    </PanelLayout>
+    </AdminLayout>
 </template>

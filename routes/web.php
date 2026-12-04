@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\AiSuggestionController;
 use App\Http\Controllers\AmazonOAuthController;
@@ -192,7 +193,24 @@ Route::get('/demo', DemoLoginController::class)
     ->middleware('throttle:20,1')
     ->name('demo');
 
-Route::middleware(['auth', 'verified', 'can:superAdmin'])->prefix('admin')->group(function (): void {
+// YÖNETİM GİRİŞİ — satıcı girişinden ayrı kapı, iki adımlı doğrulama zorunlu
+// (AdminAuthController). Giriş formu misafire açık; kurulum ve kod adımı
+// yalnız süper admin oturumuna.
+Route::prefix('yonetim')->group(function (): void {
+    Route::get('/giris', [AdminAuthController::class, 'showLogin'])->name('yonetim.login');
+    Route::post('/giris', [AdminAuthController::class, 'login'])->middleware('throttle:20,1');
+
+    Route::middleware(['auth', 'can:superAdmin'])->group(function (): void {
+        Route::get('/kurulum', [AdminAuthController::class, 'showSetup'])->name('yonetim.setup');
+        Route::post('/kurulum', [AdminAuthController::class, 'confirmSetup'])->middleware('throttle:20,1');
+        Route::get('/dogrula', [AdminAuthController::class, 'showChallenge'])->name('yonetim.challenge');
+        Route::post('/dogrula', [AdminAuthController::class, 'challenge'])->middleware('throttle:20,1');
+        Route::get('/kurtarma-kodlari', [AdminAuthController::class, 'recoveryCodes'])->middleware('admin.mfa')->name('yonetim.recovery-codes');
+        Route::post('/cikis', [AdminAuthController::class, 'logout'])->name('yonetim.logout');
+    });
+});
+
+Route::middleware(['auth', 'can:superAdmin', 'admin.mfa'])->prefix('yonetim')->group(function (): void {
     Route::get('/', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('/tenants', [AdminController::class, 'tenants'])->name('admin.tenants');
     Route::get('/tenants/{tenant}', [AdminController::class, 'showTenant'])->name('admin.tenants.show');
@@ -203,6 +221,10 @@ Route::middleware(['auth', 'verified', 'can:superAdmin'])->prefix('admin')->grou
     Route::get('/contact-messages', [AdminController::class, 'contactMessages'])->name('admin.contact-messages');
     Route::post('/plans', [AdminController::class, 'storePlan'])->name('admin.plans.store');
 });
+
+// Eski `/admin` adresleri (yer imleri) yeni yere gider.
+Route::get('/admin/{path?}', fn (?string $path = null) => redirect('/yonetim'.($path === null ? '' : '/'.$path), 301))
+    ->where('path', '.*');
 
 // S7 · `tenant.can` — her rota `RoutePermissions` tablosundaki yetkiyi
 // ister; tabloda olmayan rota 403 (varsayılan kapalı).

@@ -151,19 +151,19 @@ final class RefundGuaranteeTest extends TestCase
     public function only_a_super_admin_can_trigger_the_refund_and_must_confirm(): void
     {
         $this->paidSubscription(daysAgo: 2);
-        $url = "/admin/tenants/{$this->tenant->id}/refund-guarantee";
+        $url = "/yonetim/tenants/{$this->tenant->id}/refund-guarantee";
 
         $this->actingAs($this->owner)->post($url, ['confirm' => true])->assertForbidden();
         $this->assertSame([], $this->payments->refunds);
 
         $admin = User::factory()->create(['email' => self::ADMIN]);
-        $this->actingAs($admin)->post($url, [])->assertSessionHasErrors('confirm');
+        $this->actingAsSuperAdmin($admin)->post($url, [])->assertSessionHasErrors('confirm');
         $this->assertSame([], $this->payments->refunds);
 
-        $this->actingAs($admin)->post($url, ['confirm' => true])->assertRedirect("/admin/tenants/{$this->tenant->id}")->assertSessionHas('success');
+        $this->actingAsSuperAdmin($admin)->post($url, ['confirm' => true])->assertRedirect("/yonetim/tenants/{$this->tenant->id}")->assertSessionHas('success');
         $this->assertSame(['cus_G'], $this->payments->refunds);
 
-        $page = $this->actingAs($admin)->get("/admin/tenants/{$this->tenant->id}")->assertOk();
+        $page = $this->actingAsSuperAdmin($admin)->get("/yonetim/tenants/{$this->tenant->id}")->assertOk();
         $this->assertFalse($page->viewData('page')['props']['refundGuarantee']['eligible']);
         $this->assertCount(1, $page->viewData('page')['props']['refunds']);
     }

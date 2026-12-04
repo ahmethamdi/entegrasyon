@@ -11,6 +11,7 @@
     "require": {
         "php": "^8.3",
         "anthropic-ai/sdk": "^1.2",
+        "bacon/bacon-qr-code": "^3.0",
         "brick/math": "^0.14",
         "inertiajs/inertia-laravel": "^3.3",
         "laravel/framework": "^12.0",

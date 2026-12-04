@@ -2,7 +2,7 @@
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import PageHeader from '../../Components/PageHeader.vue';
-import PanelLayout from '../../Layouts/PanelLayout.vue';
+import AdminLayout from '../../Layouts/AdminLayout.vue';
 import { money } from '../../lib/format.js';
 import { useI18n } from '../../lib/i18n';
 
@@ -16,16 +16,16 @@ const flashSuccess = computed(() => page.props.flash?.success);
 
 /* Boş limit = sınırsız (`Plan::limitFor()` sözleşmesi). */
 const form = useForm({ name: '', price_monthly: '', currency: 'TRY', max_products: '', max_channels: '' });
-const submit = () => form.post('/admin/plans', { preserveScroll: true, onSuccess: () => form.reset() });
+const submit = () => form.post('/yonetim/plans', { preserveScroll: true, onSuccess: () => form.reset() });
 
 const limit = (n) => (n === null || n === undefined ? t('Sınırsız') : n);
 </script>
 
 <template>
-    <PanelLayout>
+    <AdminLayout>
         <PageHeader :section="t('Yönetim')" :title="t('Planlar')" :description="t('Özel planlar müşteriye görünmez ve satın alınamaz; yalnız müşteri sayfasından atanır.')">
             <template #actions>
-                <Link href="/admin" class="rounded-[10px] border border-stone-300 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ t('Platform özeti') }}</Link>
+                <Link href="/yonetim" class="rounded-[10px] border border-stone-300 px-4 py-2 text-sm text-stone-700 transition hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ t('Platform özeti') }}</Link>
             </template>
         </PageHeader>
 
@@ -90,5 +90,5 @@ const limit = (n) => (n === null || n === undefined ? t('Sınırsız') : n);
                 </div>
             </form>
         </section>
-    </PanelLayout>
+    </AdminLayout>
 </template>

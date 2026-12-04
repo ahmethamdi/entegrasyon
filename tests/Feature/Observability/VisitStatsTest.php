@@ -103,8 +103,8 @@ final class VisitStatsTest extends TestCase
 
         $admin = User::factory()->create(['email' => self::ADMIN]);
         (new CreateTenant)->run(name: 'Yönetim '.uniqid(), owner: $admin);
-        $this->actingAs($admin)->get('/')->assertOk();
-        $this->actingAs($admin)->get('/admin')->assertOk();
+        $this->actingAsSuperAdmin($admin)->get('/')->assertOk();
+        $this->actingAsSuperAdmin($admin)->get('/yonetim')->assertOk();
 
         $this->assertSame(0, DB::table('page_views_daily')->count(), json_encode(DB::table('page_views_daily')->get()));
         $this->assertSame(0, DB::table('visitors_daily')->count());
@@ -175,7 +175,7 @@ final class VisitStatsTest extends TestCase
         $admin = User::factory()->create(['email' => self::ADMIN]);
         (new CreateTenant)->run(name: 'Yönetim '.uniqid(), owner: $admin);
 
-        $this->actingAs($admin)->get('/admin')->assertOk()->assertInertia(fn ($page) => $page
+        $this->actingAsSuperAdmin($admin)->get('/yonetim')->assertOk()->assertInertia(fn ($page) => $page
             ->component('Admin/Dashboard')
             ->where('visits.views7', 3)
             ->where('visits.views30', 13)

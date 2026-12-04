@@ -144,7 +144,7 @@ const accountNav = computed(() => [
      * Yönetim yalnız süper admin'e görünür. Bu SADECE görünüm: yetki
      * rotadaki `can:superAdmin`'dedir, bağlantıyı elle yazan 403 alır.
      */
-    ...(page.props.auth?.user?.isSuperAdmin ? [{ href: '/admin', label: k('Yönetim') }] : []),
+    ...(page.props.auth?.user?.isSuperAdmin ? [{ href: '/yonetim', label: k('Yönetim') }] : []),
     { href: '/settings/team', label: k('Ekip'), perm: 'team.manage' },
     { href: '/billing', label: k('Abonelik'), perm: 'billing.manage' },
     { href: '/help', label: k('Yardım') },
