@@ -45,7 +45,14 @@ final class InventoryLevelChangedConsumer
         // Demo kiracısı kanala hiçbir şey göndermez (ChannelHttpClient de
         // keser); burada iş açılsaydı her örnek stok hareketi "gönderilemedi"
         // satırına dönüşürdü (13 Kas 2026 canlı demo: 2 yerine 29).
+        //
+        // Erken çıkışta da olay DAMGALANIR (aşağıdaki (4) ile aynı kural):
+        // damgasız kalırsa seviye 1 taraması onu kayıp sanıp her turda yeniden
+        // yayınlıyordu (4 Ara 2026 canlı: demo kiracısının 27 olayı, günde
+        // 2000+ `outbox.consumer_never_ran_exhausted` CRITICAL satırı).
         if (DemoAccount::isDemoTenant($event->tenant_id)) {
+            $event->markConsumed(operationsPlanned: 0);
+
             return;
         }
 

@@ -297,6 +297,26 @@ final class FanOutTest extends TestCase
     }
 
     /**
+     * Demo kiracısının olayı da damgalanır. Damgasız kalınca seviye 1 taraması
+     * onu kayıp sanıp her turda yeniden yayınlıyordu (4 Ara 2026 canlı: günde
+     * 2000+ CRITICAL satırı, gerçek alarmları gömüyordu).
+     */
+    #[Test]
+    public function a_demo_tenant_event_is_marked_consumed_without_operations(): void
+    {
+        [$tenant, $variant] = $this->makeContext();
+        $tenant->forceFill(['is_demo' => true])->save();
+
+        $event = $this->inventoryChangedEvent($tenant, $variant, version: 3);
+
+        $this->asTenant($tenant, fn () => app(InventoryLevelChangedConsumer::class)->handle($event));
+
+        $this->assertNotNull($event->fresh()->consumed_at);
+        $this->assertSame(0, $event->fresh()->operations_planned);
+        $this->assertSame(0, $this->asTenant($tenant, fn () => SyncOperation::query()->count()));
+    }
+
+    /**
      * Tüketici idempotenttir — aynı olay iki kez işlenirse operasyon ikilenmez.
      *
      * Relay çökme senaryosunda olay iki kez yayınlanabilir (§6); ikinci tur
