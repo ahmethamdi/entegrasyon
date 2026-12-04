@@ -18,6 +18,7 @@ const nav = [
     { href: '/yonetim', label: 'Özet', exact: true },
     { href: '/yonetim/sistem', label: 'Sistem sağlığı' },
     { href: '/yonetim/tenants', label: 'Müşteriler' },
+    { href: '/yonetim/users', label: 'Kullanıcılar' },
     { href: '/yonetim/plans', label: 'Planlar' },
     { href: '/yonetim/certification', label: 'Kanal sertifikasyonu' },
     { href: '/yonetim/contact-messages', label: 'İletişim mesajları' },

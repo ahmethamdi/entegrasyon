@@ -15,8 +15,11 @@ use App\Domain\Channels\Certification\CertificationEvidence;
 use App\Domain\Channels\Certification\CertificationStatus;
 use App\Domain\Channels\Certification\ChannelCapability;
 use App\Domain\Channels\Certification\ChannelCertification;
+use App\Domain\Identity\Models\AdminAuditLog;
 use App\Domain\Identity\Models\Tenant;
+use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Support\PlatformStats;
+use App\Domain\Identity\Support\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Support\Analytics\VisitStats;
 use App\Support\Observability\SystemHealth;
@@ -26,6 +29,7 @@ use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
@@ -57,6 +61,113 @@ final class AdminController extends Controller
     public function health(SystemHealth $health): InertiaResponse
     {
         return Inertia::render('Admin/Health', ['health' => $health->snapshot()]);
+    }
+
+    /**
+     * Kullanıcılar — tüm hesaplar, firma üyelikleriyle.
+     *
+     * Süzgeçler "kaç kişi gerçekten kullanıyor" sorusunun parçalarıdır:
+     * doğrulamamış, hiç giriş yapmamış, 30 gündür girmemiş, firmasız.
+     */
+    public function users(Request $request): InertiaResponse
+    {
+        $search = trim((string) $request->query('q', ''));
+        $filter = (string) $request->query('filter', 'all');
+        $filters = ['all', 'unverified', 'never', 'inactive', 'no_tenant'];
+        if (! in_array($filter, $filters, true)) {
+            $filter = 'all';
+        }
+
+        $apply = function ($query, string $name) {
+            return match ($name) {
+                'unverified' => $query->whereNull('u.email_verified_at'),
+                'never' => $query->whereNull('u.last_login_at'),
+                'inactive' => $query->whereNotNull('u.last_login_at')->where('u.last_login_at', '<', now()->subDays(30)),
+                'no_tenant' => $query->whereNotExists(fn ($e) => $e->from('tenant_users as tu')->whereColumn('tu.user_id', 'u.id')),
+                default => $query,
+            };
+        };
+
+        [$page, $counts, $memberships] = TenantContext::runAsSystem(function () use ($search, $filter, $filters, $apply): array {
+            $base = DB::table('users as u');
+
+            if ($search !== '') {
+                $like = '%'.mb_strtolower($search).'%';
+                $base->where(fn ($q) => $q->whereRaw('LOWER(u.email) LIKE ?', [$like])->orWhereRaw('LOWER(u.name) LIKE ?', [$like]));
+            }
+
+            $counts = [];
+            foreach ($filters as $name) {
+                $counts[$name] = $apply(clone $base, $name)->count();
+            }
+
+            $page = $apply(clone $base, $filter)
+                ->orderByDesc('u.created_at')
+                ->paginate(50, ['u.id', 'u.name', 'u.email', 'u.email_verified_at', 'u.last_login_at', 'u.created_at', 'u.locale', 'u.two_factor_confirmed_at'])
+                ->withQueryString();
+
+            $ids = collect($page->items())->pluck('id')->all();
+
+            $memberships = DB::table('tenant_users as tu')
+                ->join('tenants as t', 't.id', '=', 'tu.tenant_id')
+                ->whereIn('tu.user_id', $ids)
+                ->orderBy('t.name')
+                ->get(['tu.user_id', 't.id', 't.name', 't.is_demo', 'tu.role'])
+                ->groupBy('user_id');
+
+            return [$page, $counts, $memberships];
+        });
+
+        return Inertia::render('Admin/Users', [
+            'search' => $search,
+            'filter' => $filter,
+            'counts' => $counts,
+            'users' => [
+                'data' => collect($page->items())->map(fn ($u): array => [
+                    'id' => $u->id,
+                    'name' => $u->name,
+                    'email' => $u->email,
+                    'verified' => $u->email_verified_at !== null,
+                    'createdAt' => Carbon::parse($u->created_at)->toIso8601String(),
+                    'lastLoginAt' => $u->last_login_at === null ? null : Carbon::parse($u->last_login_at)->toIso8601String(),
+                    'locale' => $u->locale,
+                    'twoFactor' => $u->two_factor_confirmed_at !== null,
+                    'superAdmin' => in_array(mb_strtolower((string) $u->email), SuperAdmin::emails(), true),
+                    'tenants' => collect($memberships->get($u->id, []))->map(fn ($m): array => [
+                        'id' => $m->id,
+                        'name' => $m->name,
+                        'role' => $m->role,
+                        'demo' => (bool) $m->is_demo,
+                    ])->values()->all(),
+                ])->all(),
+                'total' => $page->total(),
+                'currentPage' => $page->currentPage(),
+                'lastPage' => $page->lastPage(),
+            ],
+        ]);
+    }
+
+    /**
+     * Doğrulama postasını yeniden gönderir — yalnız doğrulanmamış hesaba,
+     * hesap başına 10 dakikada bir. Denetim kaydına düşer.
+     */
+    public function resendVerification(Request $request, string $user): RedirectResponse
+    {
+        /** @var User $model */
+        $model = User::query()->findOrFail($user);
+
+        if ($model->hasVerifiedEmail()) {
+            return back()->withErrors(['verification' => __('Bu hesabın e-postası zaten doğrulanmış.')]);
+        }
+
+        if (! Cache::add('yonetim:verification-resend:'.$model->id, 1, 600)) {
+            return back()->withErrors(['verification' => __('Bu hesaba az önce gönderildi. 10 dakika sonra tekrar dene.')]);
+        }
+
+        $model->sendEmailVerificationNotification();
+        AdminAuditLog::record('user.verification_resent', $request, $request->user(), meta: ['target' => $model->email]);
+
+        return back()->with('success', __(':email adresine doğrulama postası gönderildi.', ['email' => $model->email]));
     }
 
     public function tenants(Request $request): InertiaResponse
