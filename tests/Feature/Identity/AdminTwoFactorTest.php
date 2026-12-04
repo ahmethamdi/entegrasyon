@@ -11,6 +11,7 @@ use App\Domain\Identity\Support\Totp;
 use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -131,6 +132,20 @@ final class AdminTwoFactorTest extends TestCase
 
         $this->assertDatabaseHas('admin_audit_logs', ['action' => AdminAuditLog::TWO_FACTOR_PASSED, 'user_id' => $admin->id]);
         $this->assertDatabaseHas('admin_audit_logs', ['action' => AdminAuditLog::LOGOUT, 'user_id' => $admin->id]);
+    }
+
+    #[Test]
+    public function reuse_is_blocked_even_when_the_cache_returns_text(): void
+    {
+        // Redis önbelleği sayıyı metin döndürür; testler `array` önbellekle
+        // koştuğu için canlıdaki durum burada elle kurulur.
+        $secret = Totp::generateSecret();
+        $admin = $this->admin($secret);
+        $step = Totp::stepAt(time());
+        Cache::put('yonetim:totp-step:'.$admin->id, (string) $step, now()->addMinutes(5));
+
+        $this->post('/yonetim/giris', ['email' => self::ADMIN, 'password' => self::PASSWORD]);
+        $this->post('/yonetim/dogrula', ['code' => Totp::code($secret, $step)])->assertSessionHasErrors('code');
     }
 
     #[Test]

@@ -111,6 +111,19 @@ final class SystemHealthScreenTest extends TestCase
     }
 
     #[Test]
+    public function a_pulse_stored_as_text_by_redis_still_counts(): void
+    {
+        // Redis önbelleği sayıyı metin olarak döndürür; testler `array`
+        // önbellekle koştuğu için bu durum ayrıca kurulur.
+        Cache::forever(SystemHealth::WATCH_LAST_RUN_KEY, (string) now()->subMinutes(2)->getTimestamp());
+        $admin = User::factory()->create(['email' => self::ADMIN]);
+
+        $this->actingAsSuperAdmin($admin)->get('/yonetim/sistem')->assertOk()->assertInertia(fn ($p) => $p
+            ->where('health.scheduler.data.alive', true)
+            ->whereNot('health.scheduler.data.lastWatchAt', null));
+    }
+
+    #[Test]
     public function a_silent_scheduler_is_reported(): void
     {
         Cache::forever(SystemHealth::WATCH_LAST_RUN_KEY, now()->subMinutes(40)->getTimestamp());

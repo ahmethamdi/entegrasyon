@@ -73,7 +73,10 @@ final class SystemHealth
     /** @return array<string, mixed> */
     private function scheduler(): array
     {
-        $last = Cache::get(self::WATCH_LAST_RUN_KEY);
+        // Redis önbelleği sayıyı serileştirmeden yazar ve METİN olarak geri
+        // verir ("1796389803"); is_int tek başına canlıda hep yanlış dönüyordu.
+        $raw = Cache::get(self::WATCH_LAST_RUN_KEY);
+        $last = is_numeric($raw) ? (int) $raw : null;
 
         return [
             'lastWatchAt' => is_int($last) ? Carbon::createFromTimestamp($last)->toIso8601String() : null,

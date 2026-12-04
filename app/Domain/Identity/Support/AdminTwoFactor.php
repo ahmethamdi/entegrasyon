@@ -43,9 +43,9 @@ final class AdminTwoFactor
     {
         $at = $request->session()->get(self::SESSION_AT);
 
-        return is_int($at)
+        return is_numeric($at)
             && $request->session()->get(self::SESSION_USER) === $user->id
-            && $at >= now()->subMinutes(self::SESSION_TTL_MINUTES)->getTimestamp();
+            && (int) $at >= now()->subMinutes(self::SESSION_TTL_MINUTES)->getTimestamp();
     }
 
     public static function markPassed(Request $request, User $user): void
@@ -127,9 +127,11 @@ final class AdminTwoFactor
             return false;
         }
 
-        $last = Cache::get(self::stepKey($user));
+        // Redis önbelleği sayıyı METİN döndürür; is_int tek başına canlıda
+        // tekrar kullanım engelini sessizce kapatıyordu.
+        $raw = Cache::get(self::stepKey($user));
 
-        if (is_int($last) && $step <= $last) {
+        if (is_numeric($raw) && $step <= (int) $raw) {
             return false;
         }
 
