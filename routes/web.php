@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\AdminAuditController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminChannelController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminOrderController;
+use App\Http\Controllers\Admin\AdminPaymentController;
 use App\Http\Controllers\AiSuggestionController;
 use App\Http\Controllers\AmazonOAuthController;
 use App\Http\Controllers\ApprovalController;
@@ -218,6 +220,8 @@ Route::middleware(['auth', 'can:superAdmin', 'admin.mfa'])->prefix('yonetim')->g
     Route::get('/users', [AdminController::class, 'users'])->name('admin.users');
     Route::post('/users/{user}/verification', [AdminController::class, 'resendVerification'])->middleware('throttle:20,1')->name('admin.users.verification');
     Route::get('/siparisler', [AdminOrderController::class, 'index'])->name('admin.orders');
+    Route::get('/odemeler', [AdminPaymentController::class, 'index'])->name('admin.payments');
+    Route::get('/denetim', [AdminAuditController::class, 'index'])->name('admin.audit');
     Route::get('/kanallar', [AdminChannelController::class, 'index'])->name('admin.channels');
     Route::get('/kanallar/{connection}', [AdminChannelController::class, 'show'])->name('admin.channels.show');
     Route::get('/tenants', [AdminController::class, 'tenants'])->name('admin.tenants');

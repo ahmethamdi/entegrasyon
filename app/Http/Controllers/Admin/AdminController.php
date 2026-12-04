@@ -324,6 +324,13 @@ final class AdminController extends Controller
             return redirect("/yonetim/tenants/{$model->id}")->withErrors(['refund' => $e->getMessage()]);
         }
 
+        AdminAuditLog::record(AdminAuditLog::REFUND_ISSUED, $request, $request->user(), meta: [
+            'tenant_id' => $model->id,
+            'tenant' => $model->name,
+            'amount' => (string) $record->amount,
+            'currency' => $record->currency,
+        ]);
+
         return redirect("/yonetim/tenants/{$model->id}")->with('success', __(':amount :currency iade edildi; :tenant ücretsiz plana geçti.', [
             'amount' => (string) $record->amount,
             'currency' => $record->currency,
@@ -349,6 +356,13 @@ final class AdminController extends Controller
             empty($validated['ends_at']) ? null : Carbon::parse($validated['ends_at'])->endOfDay(),
             $request->user()?->id,
         );
+
+        AdminAuditLog::record(AdminAuditLog::PLAN_ASSIGNED, $request, $request->user(), meta: [
+            'tenant_id' => $model->id,
+            'tenant' => $model->name,
+            'plan' => $plan->code,
+            'ends_at' => $validated['ends_at'] ?? null,
+        ]);
 
         return redirect("/yonetim/tenants/{$model->id}")->with('success', __(':plan planı :tenant için atandı.', [
             'plan' => $plan->name,
@@ -438,6 +452,13 @@ final class AdminController extends Controller
             isset($validated['max_products']) ? (int) $validated['max_products'] : null,
             isset($validated['max_channels']) ? (int) $validated['max_channels'] : null,
         );
+
+        AdminAuditLog::record(AdminAuditLog::PLAN_CREATED, $request, $request->user(), meta: [
+            'plan' => $plan->code,
+            'name' => $plan->name,
+            'price_monthly' => (string) $validated['price_monthly'],
+            'currency' => $validated['currency'],
+        ]);
 
         return redirect('/yonetim/plans')->with('success', __(':plan oluşturuldu. Müşteri sayfasından atayabilirsin.', ['plan' => $plan->name]));
     }

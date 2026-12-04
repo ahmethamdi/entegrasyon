@@ -20,10 +20,12 @@ const nav = [
     { href: '/yonetim/tenants', label: 'Müşteriler' },
     { href: '/yonetim/users', label: 'Kullanıcılar' },
     { href: '/yonetim/siparisler', label: 'Siparişler ve faturalar' },
+    { href: '/yonetim/odemeler', label: 'Ödemeler' },
     { href: '/yonetim/kanallar', label: 'Kanal hataları' },
     { href: '/yonetim/plans', label: 'Planlar' },
     { href: '/yonetim/certification', label: 'Kanal sertifikasyonu' },
     { href: '/yonetim/contact-messages', label: 'İletişim mesajları' },
+    { href: '/yonetim/denetim', label: 'Denetim kaydı' },
 ];
 
 const path = computed(() => (page.url || '').split('?')[0]);
