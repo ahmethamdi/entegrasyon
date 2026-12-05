@@ -7,6 +7,7 @@ namespace Tests\Feature\Channels;
 use App\Domain\Catalog\Models\Variant;
 use App\Domain\Channels\Actions\ConnectChannel;
 use App\Domain\Channels\Actions\SetOutboundWrite;
+use App\Domain\Channels\Adapters\Peaksite\PeaksiteAdapter;
 use App\Domain\Channels\Adapters\WooCommerce\WooCommerceAdapter;
 use App\Domain\Channels\Enums\OutboundWrite;
 use App\Domain\Channels\Models\ChannelConnection;
@@ -163,6 +164,25 @@ final class OutboundWriteSettingsTest extends TestCase
             ->where('connections.0.writes.price_sync', false)
             ->where('connections.0.writes.stock_sync', false)
             ->where('connections.0.writesLocked', true));
+    }
+
+    #[Test]
+    public function only_writes_the_channel_supports_are_shown_and_an_enabled_unsupported_one_stays_to_be_closed(): void
+    {
+        [$tenant, $user] = $this->tenant();
+        $this->channelType('peaksite', PeaksiteAdapter::class);
+        $connection = $this->asTenant($tenant, fn () => ChannelConnection::factory()->outboundDisabled()
+            ->create(['channel_type_code' => 'peaksite', 'tenant_id' => $tenant->id, 'external_account_id' => 'meltem.peaksite.io']));
+
+        // Peaksite: ürün açma, iade kararı, soru cevabı yok → yalnız fiyat + stok
+        $this->actingAs($user)->get('/channels')->assertInertia(fn ($page) => $page
+            ->where('connections.0.writes', ['price_sync' => false, 'stock_sync' => false]));
+
+        // Desteklenmeyen izin bir şekilde açık kalmışsa kapatılabilsin diye görünür
+        $this->asSystem(fn () => DB::table('channel_connections')->where('id', $connection->id)->update(['question_answer_enabled' => true]));
+
+        $this->actingAs($user)->get('/channels')->assertInertia(fn ($page) => $page
+            ->where('connections.0.writes', ['price_sync' => false, 'stock_sync' => false, 'question_answer' => true]));
     }
 
     #[Test]

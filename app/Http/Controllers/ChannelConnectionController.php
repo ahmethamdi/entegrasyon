@@ -525,7 +525,7 @@ final class ChannelConnectionController extends Controller
             'lastHealthyAt' => $connection->last_healthy_at?->toIso8601String(),
             'lastError' => $connection->last_error,
             'connectedAt' => $connection->connected_at?->toIso8601String(),
-            'capabilities' => $this->capabilitiesOrEmpty($connection),
+            'capabilities' => $capabilities = $this->capabilitiesOrEmpty($connection),
             // S15 · satıcıya sade "bu kanalda çalışanlar" — iç durum adı yok,
             // sertifikasyon matrisinden (`ChannelCertification::workingFor`).
             'works' => array_values(array_filter(array_map(
@@ -536,13 +536,12 @@ final class ChannelConnectionController extends Controller
             // ADR-010 · yazma izinleri — "bağlı" ile "yazabilir" AYRI
             // sorulardır. `writesLocked`: kanal canlı doğrulama kapısında,
             // açma düğmesi çizilmez (sunucu da reddeder).
-            'writes' => [
-                OutboundWrite::PRODUCT_PUBLISH->value => $connection->product_publish_enabled === true,
-                OutboundWrite::PRICE_SYNC->value => $connection->price_sync_enabled === true,
-                OutboundWrite::STOCK_SYNC->value => $connection->stock_sync_enabled === true,
-                OutboundWrite::RETURN_DECISION->value => $connection->return_decision_enabled === true,
-                OutboundWrite::QUESTION_ANSWER->value => $connection->question_answer_enabled === true,
-            ],
+            //
+            // Yalnız kanalın DESTEKLEDİĞİ izinler gelir (Peaksite'ta ürün
+            // yayını/iade/soru yok; açılsa da hiçbir şey yazılmazdı). Açık
+            // kalmış desteklenmeyen izin yine gelir ki kapatılabilsin.
+            // Yetenekler okunamadıysa (adapter kurulamadı) hepsi gösterilir.
+            'writes' => $this->supportedWrites($connection, $capabilities),
             'writesLocked' => SetOutboundWrite::isLocked($connection),
 
             // Fiyat kuralının kısa özeti ("+%15 · ,90 ile bitir"); kural yoksa null.
@@ -594,6 +593,27 @@ final class ChannelConnectionController extends Controller
      *
      * @return array<string, bool>
      */
+    /**
+     * @param  array<string, bool>  $capabilities
+     * @return array<string, bool>
+     */
+    private function supportedWrites(ChannelConnection $connection, array $capabilities): array
+    {
+        $writes = [];
+
+        foreach (OutboundWrite::cases() as $write) {
+            $enabled = $connection->{$write->column()} === true;
+            $supported = $capabilities === []
+                || array_filter($write->capabilities(), static fn (string $c): bool => ($capabilities[$c] ?? false) === true) !== [];
+
+            if ($supported || $enabled) {
+                $writes[$write->value] = $enabled;
+            }
+        }
+
+        return $writes;
+    }
+
     private function capabilitiesOrEmpty(ChannelConnection $connection): array
     {
         try {

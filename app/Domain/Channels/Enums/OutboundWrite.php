@@ -76,6 +76,24 @@ enum OutboundWrite: string
         });
     }
 
+    /**
+     * İznin anlamlı olduğu adapter yetenekleri (`AdapterRegistry::capabilitiesOf`
+     * anahtarları; biri yeterli). Kanal hiçbirini desteklemiyorsa izin açılsa
+     * da kanala tek bir şey yazılmaz — panelde anahtarı gösterilmez.
+     *
+     * @return list<string>
+     */
+    public function capabilities(): array
+    {
+        return match ($this) {
+            self::PRODUCT_PUBLISH => ['catalog', 'offer_lifecycle'],
+            self::PRICE_SYNC => ['pricing'],
+            self::STOCK_SYNC => ['inventory'],
+            self::RETURN_DECISION => ['return_decisions'],
+            self::QUESTION_ANSWER => ['questions'],
+        };
+    }
+
     /** Ürün/fiyat/stok senkronu mu (senkron alanı ve sebep kodu var mı). */
     public function isSync(): bool
     {

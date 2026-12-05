@@ -178,6 +178,11 @@ const writeLabels = {
     question_answer: k('Soru cevabı'),
 };
 
+// Sunucu yalnız kanalın desteklediği izinleri gönderir; sıra writeLabels'tan.
+function writesFor(connection) {
+    return Object.entries(writeLabels).filter(([write]) => write in (connection.writes ?? {}));
+}
+
 const switching = ref(null);
 
 function setWrite(connection, write, enabled) {
@@ -407,7 +412,7 @@ function formatDate(iso) {
                         -->
                         <ul class="mt-2 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
                             <li
-                                v-for="(label, write) in writeLabels"
+                                v-for="[write, label] in writesFor(connection)"
                                 :key="write"
                                 class="flex items-center justify-between gap-3 border-b border-stone-100 py-2.5 text-sm"
                             >
