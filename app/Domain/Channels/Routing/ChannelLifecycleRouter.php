@@ -70,6 +70,9 @@ final class ChannelLifecycleRouter
         'shopify' => [
             'app/uninstalled' => 'Uygulama Shopify mağazasından kaldırıldı.',
         ],
+        'peaksite' => [
+            'app/uninstalled' => 'Uygulama Peaksite mağazasından kaldırıldı.',
+        ],
     ];
 
     public function __construct(

@@ -47,6 +47,7 @@ use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\ReconciliationController;
 use App\Http\Controllers\ReturnController;
 use App\Http\Controllers\ShippingSettingsController;
+use App\Http\Controllers\PeaksiteInstallController;
 use App\Http\Controllers\ShopifyInstallController;
 use App\Http\Controllers\ShopifyOAuthController;
 use App\Http\Controllers\SiteController;
@@ -172,6 +173,14 @@ Route::post('/iletisim', [ContactMessageController::class, 'store'])
 // yönlendirmeler = /channels/shopify/callback VE /shopify/auth/callback.
 Route::get('/shopify', [ShopifyInstallController::class, 'launch'])->name('shopify.install.launch');
 Route::get('/shopify/auth/callback', [ShopifyInstallController::class, 'callback'])->name('shopify.install.callback');
+
+// ─────────────────────────────────────────────────────────── Peaksite kurulumu
+//
+// Peaksite'tan BAŞLAYAN kurulum ("Peaksite Pazaryeri" uygulaması). Oturum/
+// kiracı İSTEMEZ. Peaksite Partners'ta: App URL = https://APP_DOMAIN/peaksite,
+// yönlendirme = /peaksite/auth/callback. Gerekçe `PeaksiteInstallController`'da.
+Route::get('/peaksite', [PeaksiteInstallController::class, 'launch'])->name('peaksite.install.launch');
+Route::get('/peaksite/auth/callback', [PeaksiteInstallController::class, 'callback'])->name('peaksite.install.callback');
 
 // ─────────────────────────────────────────────────────────── panel
 
@@ -310,6 +319,9 @@ Route::middleware(['auth', 'verified', 'tenant', 'tenant.can'])->group(function 
 
     // Shopify'dan başlayan kurulumun son adımı: kiracı bağlamında bağlantı.
     Route::get('/shopify/finish', [ShopifyInstallController::class, 'finish'])->name('shopify.install.finish');
+
+    // Peaksite'tan başlayan kurulumun son adımı (bağlantı + ortaklık indirimi).
+    Route::get('/peaksite/finish', [PeaksiteInstallController::class, 'finish'])->name('peaksite.install.finish');
 
     // Birden fazla depolu mağazada stok konumu seçimi.
     Route::post('/channels/{connection}/shopify/location', [ShopifyOAuthController::class, 'chooseLocation'])

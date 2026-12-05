@@ -82,7 +82,7 @@ final class StripePaymentGateway implements PaymentGateway
             'customer' => $customerRef,
             'line_items' => [[
                 'quantity' => 1,
-                'price_data' => $this->priceData($plan) + [
+                'price_data' => $this->priceData($plan, $tenantId) + [
                     'product' => $this->productFor($plan),
                 ],
             ]],
@@ -109,7 +109,7 @@ final class StripePaymentGateway implements PaymentGateway
         $client->subscriptions->update($subscriptionRef, [
             'items' => [[
                 'id' => $itemId,
-                'price_data' => $this->priceData($plan) + [
+                'price_data' => $this->priceData($plan, $tenantId) + [
                     'product' => $this->productFor($plan),
                 ],
             ]],
@@ -168,11 +168,13 @@ final class StripePaymentGateway implements PaymentGateway
     // ─────────────────────────────────────────────────── yardımcılar
 
     /** @return array<string, mixed> */
-    private function priceData(Plan $plan): array
+    private function priceData(Plan $plan, string $tenantId): array
     {
         return [
             'currency' => mb_strtolower($plan->currency),
-            'unit_amount' => $plan->priceInMinorUnits(),
+            // Ortaklık indirimi (Peaksite'tan gelen hesap) satır fiyatına
+            // işlenir — panelde gösterilenle AYNI hesap (`PartnerDiscount`).
+            'unit_amount' => PartnerDiscount::minorPrice($plan, PartnerDiscount::percentForTenant($tenantId)),
             'recurring' => ['interval' => 'month'],
         ];
     }

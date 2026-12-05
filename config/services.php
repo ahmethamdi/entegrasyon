@@ -53,6 +53,28 @@ return [
         'listing_public' => (bool) env('SHOPIFY_LISTING_PUBLIC', false),
     ],
 
+    // Peaksite (peaksite.io) — "Peaksite Pazaryeri" uygulaması, Peaksite
+    // Partners'ta kayıtlı TEK uygulama. Satıcı uygulamayı Peaksite panelinde
+    // açınca imzalı adresle /peaksite'a gelir (PeaksiteInstallController).
+    // Boşsa Peaksite kurulumu açılmaz (PeaksiteAuth::configured()).
+    'peaksite' => [
+        'client_id' => env('PEAKSITE_CLIENT_ID'),
+        'client_secret' => env('PEAKSITE_CLIENT_SECRET'),
+        // Webhook'lar İSTEMCİ SIRRIYLA DEĞİL, uygulamanın ayrı webhook
+        // sırrıyla imzalanır (Partners › Kimlik bilgileri).
+        'webhook_secret' => env('PEAKSITE_WEBHOOK_SECRET'),
+        'scopes' => env('PEAKSITE_SCOPES'),
+        // Mağaza alan adları ({slug}.peaksite.io). Yerelde peaksite.test eklenir.
+        'domains' => array_values(array_filter(explode(',', (string) env('PEAKSITE_DOMAINS', 'peaksite.io')))),
+        // Yerelde Peaksite http + port ile çalışır; canlıda daima https.
+        'scheme' => env('PEAKSITE_SCHEME', 'https'),
+        // Panelde "Peaksite'tan kur" düğmesi — App Store sayfası.
+        'install_url' => env('PEAKSITE_INSTALL_URL', 'https://apps.peaksite.io/pazaryeri'),
+        // Peaksite'tan kurulan hesaba bütün ücretli planlarda yüzde indirim
+        // (ortaklık, 4 Ara 2026 kararı). 0 = kapalı. `PartnerDiscount`.
+        'discount_percent' => (int) env('PEAKSITE_DISCOUNT_PERCENT', 20),
+    ],
+
     // 34Pazar Etsy uygulaması (developers.etsy.com → Your Apps) — tek
     // uygulama, bütün satıcılar OAuth ile bununla bağlanır. Etsy 9 Şub
     // 2026'dan beri her istekte `x-api-key: keystring:shared_secret` ister.

@@ -12,6 +12,7 @@ use App\Domain\Billing\Enums\QuotaMetric;
 use App\Domain\Billing\Models\BillingConsent;
 use App\Domain\Billing\Models\Plan;
 use App\Domain\Billing\Models\Subscription;
+use App\Domain\Billing\Support\PartnerDiscount;
 use App\Domain\Billing\Support\ShopifyBilling;
 use App\Domain\Billing\Support\StripePaymentGateway;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAuth;
@@ -58,8 +59,13 @@ final class BillingController extends Controller
             ->whereIn('status', Subscription::ACTIVE_STATUSES)
             ->first();
 
+        // Ortaklık indirimi (Peaksite'tan gelen hesap) — yalnız Stripe
+        // faturasında; Shopify faturası USD ve Shopify'ın fiyatıdır.
+        $discount = $shop === null ? PartnerDiscount::percentForTenant(TenantContext::id()) : 0;
+
         return Inertia::render('Billing/Index', [
-            'plans' => $this->publicPlans(),
+            'plans' => $this->publicPlans($discount),
+            'partnerDiscount' => $discount > 0 ? ['percent' => $discount, 'partner' => 'Peaksite'] : null,
             'current' => [
                 'planCode' => $subscription?->plan_code ?? $plan?->code,
                 'planName' => $subscription?->plan?->name ?? $plan?->name,
@@ -398,7 +404,7 @@ final class BillingController extends Controller
     // ─────────────────────────────────────────────────── yardımcılar
 
     /** @return list<array<string, mixed>> */
-    private function publicPlans(): array
+    private function publicPlans(int $discount = 0): array
     {
         return TenantContext::runAsSystem(
             fn (): array => Plan::query()
@@ -408,7 +414,12 @@ final class BillingController extends Controller
                 ->map(fn (Plan $plan): array => [
                     'code' => $plan->code,
                     'name' => $plan->name,
-                    'price' => $plan->price_monthly,
+                    // İndirim varsa `price` İNDİRİMLİ tutardır (Stripe'a giden
+                    // ile aynı hesap); liste fiyatı `listPrice`'ta, üstü çizili.
+                    'price' => $discount > 0 && $plan->priceInMinorUnits() > 0
+                        ? PartnerDiscount::displayPrice($plan, $discount)
+                        : $plan->price_monthly,
+                    'listPrice' => $discount > 0 && $plan->priceInMinorUnits() > 0 ? $plan->price_monthly : null,
                     'currency' => $plan->currency,
                     'shopifyPrice' => $plan->shopify_price_usd,
                     'limits' => [
