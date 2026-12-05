@@ -6,6 +6,7 @@ namespace Tests\Feature\Channels;
 
 use App\Domain\Catalog\Models\Variant;
 use App\Domain\Channels\Adapters\Peaksite\PeaksiteAdapter;
+use App\Domain\Channels\Adapters\Peaksite\PeaksiteGraphqlException;
 use App\Domain\Channels\Models\ChannelConnection;
 use App\Domain\Channels\Models\ChannelType;
 use App\Domain\Channels\Support\ChannelHttpClient;
@@ -15,6 +16,7 @@ use App\Domain\Identity\Models\Tenant;
 use App\Domain\Identity\Models\User;
 use App\Domain\Orders\Models\Fulfillment;
 use App\Domain\Orders\Models\Order;
+use App\Domain\Sync\Enums\ErrorClass;
 use App\Domain\Sync\Models\Listing;
 use App\Domain\Sync\Support\InventoryPushBatch;
 use App\Domain\Sync\Support\InventoryPushItem;
@@ -211,8 +213,8 @@ final class PeaksiteSyncTest extends TestCase
         try {
             $adapter->fetchPrices([$listing]);
             $this->fail('Kova boşken istek atılmamalı.');
-        } catch (\App\Domain\Channels\Adapters\Peaksite\PeaksiteGraphqlException $e) {
-            $this->assertSame(\App\Domain\Sync\Enums\ErrorClass::RATE_LIMITED, $adapter->classifyError($e));
+        } catch (PeaksiteGraphqlException $e) {
+            $this->assertSame(ErrorClass::RATE_LIMITED, $adapter->classifyError($e));
             $this->assertSame(16, $e->retryAfter);
         }
 

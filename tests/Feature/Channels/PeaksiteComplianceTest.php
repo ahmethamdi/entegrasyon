@@ -10,6 +10,7 @@ use App\Domain\Channels\Models\ChannelType;
 use App\Domain\Identity\Actions\CreateTenant;
 use App\Domain\Identity\Models\Tenant;
 use App\Domain\Identity\Models\User;
+use App\Domain\Orders\Models\Order;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -116,7 +117,7 @@ final class PeaksiteComplianceTest extends TestCase
     {
         $this->asTenant($tenant, function () use ($connection, $externalIds): void {
             foreach ($externalIds as $id) {
-                \App\Domain\Orders\Models\Order::query()->create([
+                Order::query()->create([
                     'channel_connection_id' => $connection->id,
                     'external_id' => $id,
                     'status' => 'paid',

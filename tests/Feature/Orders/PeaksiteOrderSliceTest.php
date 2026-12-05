@@ -28,6 +28,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Uid\UuidV7;
 use Tests\TestCase;
@@ -219,7 +220,7 @@ final class PeaksiteOrderSliceTest extends TestCase
     }
 
     /** @param  array<string, mixed>  $order */
-    private function deliver(ChannelConnection $connection, string $topic, array $order): \Illuminate\Testing\TestResponse
+    private function deliver(ChannelConnection $connection, string $topic, array $order): TestResponse
     {
         $raw = (string) json_encode([
             'event_id' => 'evt-'.uniqid(),

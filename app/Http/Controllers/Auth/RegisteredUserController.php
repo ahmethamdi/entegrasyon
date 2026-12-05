@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Auth;
 
+use App\Domain\Billing\Support\PartnerDiscount;
 use App\Domain\Identity\Actions\AcceptInvitation;
 use App\Domain\Identity\Actions\CreateTenant;
 use App\Domain\Identity\Actions\SendWelcomeMail;
 use App\Domain\Identity\Models\User;
 use App\Http\Controllers\Controller;
-use App\Domain\Billing\Support\PartnerDiscount;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\PeaksiteInstallController;
 use App\Http\Controllers\ShopifyInstallController;
