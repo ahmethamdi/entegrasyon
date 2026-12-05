@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Channels\Actions\RedactChannelOrders;
 use App\Domain\Channels\Actions\RevokeChannelAccess;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAuth;
 use App\Domain\Channels\Models\ChannelConnection;
 use App\Domain\Channels\Support\CredentialVault;
-use App\Support\Privacy\SealedJson;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -125,34 +124,7 @@ final class ShopifyComplianceController extends Controller
      */
     private function redactOrders(array $connectionIds, ?array $externalOrderIds): void
     {
-        if ($externalOrderIds === []) {
-            return;
-        }
-
-        TenantContext::runAsSystem(function () use ($connectionIds, $externalOrderIds): void {
-            DB::transaction(function () use ($connectionIds, $externalOrderIds): void {
-                $orders = DB::table('orders')
-                    ->whereIn('channel_connection_id', $connectionIds)
-                    ->when($externalOrderIds !== null, fn ($q) => $q->whereIn('external_id', $externalOrderIds));
-
-                $orderIds = (clone $orders)->pluck('id')->all();
-
-                (clone $orders)->update(['customer_ref' => null]);
-
-                if ($orderIds !== []) {
-                    DB::table('order_events')->whereIn('order_id', $orderIds)->update(['payload' => null]);
-                }
-
-                // Ham webhook gövdesi: Shopify sipariş gövdesinde kimlik `id`, gelişte
-                // `resource_id`'ye yazılır (gövde şifreli, içinde sorgulanamaz).
-                // İSTENEN kimliklerle eşlenir, bulunan siparişlerle değil:
-                // henüz işlenmemiş sipariş yalnız burada durur.
-                DB::table('inbox_messages')
-                    ->whereIn('channel_connection_id', $connectionIds)
-                    ->when($externalOrderIds !== null, fn ($q) => $q->whereIn('resource_id', $externalOrderIds))
-                    ->update(['payload' => SealedJson::seal(['redacted' => true])]);
-            });
-        });
+        app(RedactChannelOrders::class)->run($connectionIds, $externalOrderIds);
     }
 
     /** @param list<string> $connectionIds */

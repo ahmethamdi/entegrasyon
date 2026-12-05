@@ -781,14 +781,16 @@ class ChannelTypeSeeder extends Seeder
                 'kind' => 'storefront',
                 'adapter_class' => 'App\\Domain\\Channels\\Adapters\\Peaksite\\PeaksiteAdapter',
                 'capabilities' => [
+                    // Peaksite API'sinde ürün yaratma yok ve mağaza satıcının
+                    // kendisidir: ürünler oradan GELİR (ikas/Ticimax profili).
                     'catalog' => false,
-                    'catalog_import' => false,
-                    'inventory' => false,
-                    'pricing' => false,
-                    'orders' => false,
+                    'catalog_import' => true,
+                    'inventory' => true,
+                    'pricing' => true,
+                    'orders' => true,          // webhook + mutabakat
                     'taxonomy' => false,
                     'approval' => false,
-                    'fulfillment' => false,
+                    'fulfillment' => true,
                 ],
                 'rate_limit_profile' => [
                     // Peaksite maliyet kovası: 1.000 puan, saniyede 50

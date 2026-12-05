@@ -349,6 +349,30 @@
             "tests/Feature/Channels/PazaramaAdapterTest.php::remote_stock_is_read_by_barcode_and_failures_raise"
         ]
     },
+    "peaksite": {
+        "error_recovery": [
+            "tests/Feature/Channels/PeaksiteSyncTest.php::an_empty_cost_bucket_holds_the_next_request_back"
+        ],
+        "inventory": [
+            "tests/Feature/Channels/PeaksiteSyncTest.php::inventory_is_set_absolutely_at_the_connection_location_with_a_fresh_idempotency_key"
+        ],
+        "price": [
+            "tests/Feature/Channels/PeaksiteSyncTest.php::prices_are_grouped_per_product_sent_as_numbers_and_never_touch_compare_at"
+        ],
+        "product_import": [
+            "tests/Feature/Channels/PeaksiteSyncTest.php::import_reads_every_variant_counts_archived_products_and_fetches_the_rest_of_large_products"
+        ],
+        "rate_limit": [
+            "tests/Feature/Channels/PeaksiteSyncTest.php::an_empty_cost_bucket_holds_the_next_request_back"
+        ],
+        "reconciliation": [
+            "tests/Feature/Channels/PeaksiteSyncTest.php::remote_stock_and_price_are_read_in_one_aliased_query"
+        ],
+        "shipment": [
+            "tests/Feature/Channels/PeaksiteSyncTest.php::a_fulfillment_is_written_once_with_tracking_and_the_package_key",
+            "tests/Feature/Channels/PeaksiteSyncTest.php::an_already_fulfilled_or_held_order_is_not_fulfilled_again"
+        ]
+    },
     "shopify": {
         "auth": [
             "tests/Feature/Channels/ShopifyAdapterTest.php::health_check_passes_when_the_shop_answers_and_a_location_is_set",

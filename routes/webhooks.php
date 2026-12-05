@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\PeaksiteComplianceController;
 use App\Http\Controllers\ShopifyComplianceController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\WebhookController;
@@ -37,6 +38,10 @@ Route::post('/webhooks/stripe', StripeWebhookController::class)
 // Kanal rotasından önce: `shopify/compliance` uuid değil ama sıra kalıbı korunur.
 Route::post('/webhooks/shopify/compliance', ShopifyComplianceController::class)
     ->name('webhooks.shopify.compliance');
+
+// Peaksite zorunlu KVKK webhook'ları — uygulama yapılandırmasında TEK adres.
+Route::post('/webhooks/peaksite/compliance', PeaksiteComplianceController::class)
+    ->name('webhooks.peaksite.compliance');
 
 /*
 | S5 · WooCommerce anahtar teslimi (`/wc-auth/v1/authorize` callback'i).

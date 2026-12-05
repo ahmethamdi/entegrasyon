@@ -1,0 +1,305 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Orders;
+
+use App\Domain\Catalog\Models\Variant;
+use App\Domain\Channels\Adapters\Peaksite\PeaksiteAdapter;
+use App\Domain\Channels\Adapters\Peaksite\PeaksiteOrderNormalizer;
+use App\Domain\Channels\Models\ChannelConnection;
+use App\Domain\Channels\Models\ChannelType;
+use App\Domain\Channels\Support\ChannelHttpClient;
+use App\Domain\Channels\Support\CredentialVault;
+use App\Domain\Identity\Actions\CreateTenant;
+use App\Domain\Identity\Models\Tenant;
+use App\Domain\Identity\Models\User;
+use App\Domain\Inventory\Actions\ApplyMovement;
+use App\Domain\Inventory\Actions\LockInventoryRows;
+use App\Domain\Inventory\Enums\MovementType;
+use App\Domain\Inventory\Support\MovementKey;
+use App\Domain\Messaging\Jobs\ProcessInboxMessage;
+use App\Domain\Messaging\Models\InboxMessage;
+use App\Domain\Orders\Enums\OrderState;
+use App\Domain\Orders\Models\Order;
+use App\Support\Logging\PayloadRedactor;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Uid\UuidV7;
+use Tests\TestCase;
+
+/**
+ * Peaksite siparişleri — imzalı webhook (zarflı gövde) → inbox → sipariş +
+ * stok; kaçan webhook `reconcile:orders` ile kurtarılır. Peaksite'a başka
+ * kanaldan aktarılmış sipariş (`source_name`) ALINMAZ: aynı satış iki kez
+ * düşerdi.
+ */
+final class PeaksiteOrderSliceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const SECRET = 'pk-webhook-sirri';
+
+    private const SHOP = 'lavanta.peaksite.io';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config()->set('services.peaksite.webhook_secret', self::SECRET);
+        Queue::fake();
+    }
+
+    #[Test]
+    public function a_storefront_order_webhook_creates_the_order_and_deducts_stock(): void
+    {
+        [$tenant, $connection, $variant, $warehouse] = $this->shop(stock: 10);
+
+        $this->deliver($connection, 'orders/create', $this->order(1043, $variant->sku, 2))->assertStatus(202);
+        $this->processAll($tenant);
+
+        $order = $this->asTenant($tenant, fn () => Order::query()->where('external_id', '1043')->firstOrFail());
+        $this->assertSame('1043', (string) $order->external_number);
+        $this->assertSame(8, $this->onHand($tenant, $warehouse, $variant));
+    }
+
+    #[Test]
+    public function an_order_imported_into_peaksite_from_another_channel_is_ignored(): void
+    {
+        [$tenant, $connection, $variant, $warehouse] = $this->shop(stock: 10);
+
+        foreach (['trendyol', 'import'] as $i => $source) {
+            $this->deliver($connection, 'orders/create', $this->order(2000 + $i, $variant->sku, 3, source: $source))->assertStatus(202);
+        }
+        $this->processAll($tenant);
+
+        $this->assertSame(0, $this->asTenant($tenant, fn (): int => Order::query()->count()));
+        $this->assertSame(10, $this->onHand($tenant, $warehouse, $variant));
+    }
+
+    #[Test]
+    public function a_cancelled_order_puts_the_stock_back_and_a_later_update_does_not_cancel_again(): void
+    {
+        [$tenant, $connection, $variant, $warehouse] = $this->shop(stock: 10);
+
+        $this->deliver($connection, 'orders/create', $this->order(1050, $variant->sku, 4));
+        $this->processAll($tenant);
+        $this->assertSame(6, $this->onHand($tenant, $warehouse, $variant));
+
+        $cancelled = $this->order(1050, $variant->sku, 4, status: 'cancelled');
+        $this->deliver($connection, 'orders/cancelled', $cancelled);
+        $this->deliver($connection, 'orders/updated', $cancelled);
+        $this->processAll($tenant);
+
+        $this->assertSame(10, $this->onHand($tenant, $warehouse, $variant));
+    }
+
+    #[Test]
+    public function a_missed_webhook_is_recovered_by_reconciliation_and_a_late_webhook_does_not_double_deduct(): void
+    {
+        [$tenant, $connection, $variant, $warehouse] = $this->shop(stock: 10);
+
+        $queries = [];
+        Http::fake(function (Request $request) use ($variant, &$queries) {
+            $queries[] = (string) ($request['variables']['query'] ?? '');
+
+            return Http::response(['data' => ['orders' => [
+                'edges' => [
+                    ['node' => $this->graphqlOrder(5001, $variant->sku, 2)],
+                    ['node' => $this->graphqlOrder(5002, $variant->sku, 5, source: 'hepsiburada')],
+                ],
+                'pageInfo' => ['hasNextPage' => false, 'endCursor' => 'c1'],
+            ]]]);
+        });
+
+        $this->artisan('reconcile:orders')->assertSuccessful();
+        $this->processAll($tenant);
+
+        $this->assertSame(['5001'], $this->asTenant($tenant, fn (): array => Order::query()->pluck('external_id')->map('strval')->all()));
+        $this->assertSame(8, $this->onHand($tenant, $warehouse, $variant));
+        $this->assertStringStartsWith('updated_at_min:', $queries[0]);
+
+        // Webhook sonradan gelir: sipariş zaten var, stok ikinci kez düşmez.
+        $this->deliver($connection, 'orders/create', $this->order(5001, $variant->sku, 2));
+        $this->processAll($tenant);
+
+        $this->assertSame(1, $this->asTenant($tenant, fn (): int => Order::query()->count()));
+        $this->assertSame(8, $this->onHand($tenant, $warehouse, $variant));
+    }
+
+    #[Test]
+    public function the_order_state_follows_payment_and_cash_on_delivery_waits_for_shipment(): void
+    {
+        [, $connection] = $this->shop(stock: 1);
+        $adapter = $this->adapter($connection);
+
+        $state = fn (array $order): ?OrderState => $adapter->orderStateFor(
+            PeaksiteOrderNormalizer::normalize($this->message('orders/create', ['resource' => $order]))
+        );
+
+        $this->assertSame(OrderState::AWAITING_PAYMENT, $state(['legacy_resource_id' => 1, 'financial_status' => 'pending', 'gateway' => 'manual_bank_transfer', 'fulfillment_status' => 'unfulfilled']));
+        $this->assertSame(OrderState::AWAITING_SHIPMENT, $state(['legacy_resource_id' => 2, 'financial_status' => 'pending', 'gateway' => 'manual_cod', 'fulfillment_status' => 'unfulfilled']));
+        $this->assertSame(OrderState::AWAITING_SHIPMENT, $state(['legacy_resource_id' => 3, 'financial_status' => 'paid', 'fulfillment_status' => 'unfulfilled']));
+        $this->assertSame(OrderState::SHIPPED, $state(['legacy_resource_id' => 4, 'financial_status' => 'paid', 'fulfillment_status' => 'fulfilled']));
+    }
+
+    #[Test]
+    public function the_fulfilled_event_carries_the_latest_active_package(): void
+    {
+        $event = PeaksiteOrderNormalizer::normalize($this->message('orders/fulfilled', ['resource' => [
+            'id' => 'gid://peaksite/Order/77', 'legacy_resource_id' => 77,
+            'fulfillments' => [
+                ['id' => 10, 'status' => 'fulfilled', 'tracking_company' => 'Yurtiçi', 'tracking_number' => 'YK1', 'shipment_status' => 'in_transit'],
+                ['id' => 11, 'status' => 'cancelled', 'tracking_company' => 'Aras', 'tracking_number' => 'AR1'],
+            ],
+        ]]));
+
+        $this->assertSame('77', $event?->externalOrderId);
+        $this->assertSame(['external_id' => '10', 'carrier' => 'Yurtiçi', 'tracking_number' => 'YK1', 'status' => 'in_transit'], $event?->payload['fulfillment']);
+    }
+
+    // ---------------------------------------------------------------- yardımcılar
+
+    /** @return array<string, mixed> Peaksite `WebhookPayloads::order` biçimi */
+    private function order(int $id, string $sku, int $quantity, string $source = 'web', string $status = 'pending'): array
+    {
+        return [
+            'id' => $id,
+            'order_number' => $id,
+            'created_at' => now()->subMinutes(10)->toIso8601String(),
+            'updated_at' => now()->toIso8601String(),
+            'customer_id' => 9,
+            'status' => $status,
+            'financial_status' => 'paid',
+            'fulfillment_status' => 'unfulfilled',
+            'gateway' => 'iyzico',
+            'source_name' => $source,
+            'currency' => 'TRY',
+            'subtotal_price' => '200.00',
+            'total_shipping' => '0.00',
+            'total_tax' => '33.33',
+            'total_price' => '200.00',
+            'line_items' => [[
+                'id' => $id * 10, 'product_id' => 5, 'variant_id' => 50, 'title' => 'Seramik Kupa', 'variant_title' => 'Beyaz',
+                'sku' => $sku, 'quantity' => $quantity, 'price' => '100.00', 'total_price' => number_format(100 * $quantity, 2, '.', ''),
+            ]],
+            'fulfillments' => [],
+        ];
+    }
+
+    /** @return array<string, mixed> GraphQL `Order` düğümü */
+    private function graphqlOrder(int $id, string $sku, int $quantity, string $source = 'web'): array
+    {
+        return [
+            'id' => 'gid://peaksite/Order/'.$id, 'name' => '#'.$id, 'status' => 'paid', 'financialStatus' => 'paid',
+            'fulfillmentStatus' => 'unfulfilled', 'currencyCode' => 'TRY', 'sourceName' => $source, 'paymentGateway' => 'iyzico',
+            'subtotalPrice' => ['amount' => '100.00'], 'totalShipping' => ['amount' => '0.00'], 'totalTax' => ['amount' => '0.00'], 'totalPrice' => ['amount' => '100.00'],
+            'cancelledAt' => null, 'createdAt' => now()->subMinutes(20)->toIso8601String(), 'updatedAt' => now()->subMinutes(5)->toIso8601String(),
+            'lineItems' => [[
+                'id' => 'gid://peaksite/LineItem/'.$id.'1', 'title' => 'Ürün', 'variantTitle' => null, 'sku' => $sku, 'quantity' => $quantity,
+                'price' => ['amount' => '50.00'], 'totalPrice' => ['amount' => '100.00'], 'variantId' => 'gid://peaksite/ProductVariant/44',
+            ]],
+            'fulfillments' => [],
+        ];
+    }
+
+    /** @param  array<string, mixed>  $order */
+    private function deliver(ChannelConnection $connection, string $topic, array $order): \Illuminate\Testing\TestResponse
+    {
+        $raw = (string) json_encode([
+            'event_id' => 'evt-'.uniqid(),
+            'topic' => $topic,
+            'shop_domain' => self::SHOP,
+            'api_version' => '2027-01',
+            'resource' => ['id' => 'gid://peaksite/Order/'.$order['id'], 'legacy_resource_id' => $order['id']] + array_diff_key($order, ['id' => true]),
+        ]);
+
+        return $this->call('POST', '/webhooks/'.$connection->id, server: [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_PEAKSITE_TOPIC' => $topic,
+            'HTTP_X_PEAKSITE_EVENT_ID' => 'evt-'.uniqid(),
+            'HTTP_X_PEAKSITE_SHOP_DOMAIN' => self::SHOP,
+            'HTTP_X_PEAKSITE_HMAC_SHA256' => base64_encode(hash_hmac('sha256', $raw, self::SECRET, true)),
+        ], content: $raw);
+    }
+
+    private function processAll(Tenant $tenant): void
+    {
+        $ids = $this->asSystem(fn (): array => InboxMessage::query()->where('status', 'pending')->orderBy('received_at')->pluck('id')->all());
+
+        foreach ($ids as $id) {
+            (new ProcessInboxMessage($tenant->id, $id))->handle();
+        }
+    }
+
+    /** @param  array<string, mixed>  $payload */
+    private function message(string $topic, array $payload): InboxMessage
+    {
+        $message = new InboxMessage;
+        $message->event_type = $topic;
+        $message->external_event_id = 'evt-1';
+        $message->payload = $payload;
+
+        return $message;
+    }
+
+    private function adapter(ChannelConnection $connection): PeaksiteAdapter
+    {
+        return new PeaksiteAdapter($connection, new ChannelHttpClient($connection, app(CredentialVault::class), app(PayloadRedactor::class)));
+    }
+
+    /** @return array{0: Tenant, 1: ChannelConnection, 2: Variant, 3: string} */
+    private function shop(int $stock): array
+    {
+        $this->asSystem(fn () => ChannelType::query()->updateOrCreate(['code' => 'peaksite'], [
+            'name' => 'Peaksite', 'kind' => 'storefront', 'adapter_class' => PeaksiteAdapter::class,
+            'supports_webhooks' => true, 'is_active' => true,
+        ]));
+
+        $tenant = (new CreateTenant)->run(name: 'Peaksite '.uniqid(), owner: User::factory()->create());
+
+        $connection = $this->asTenant($tenant, function (): ChannelConnection {
+            $connection = ChannelConnection::factory()->create([
+                'channel_type_code' => 'peaksite',
+                'external_account_id' => self::SHOP,
+                'status' => 'active',
+                'connected_at' => now()->subDays(2),
+                'settings' => [PeaksiteAdapter::LOCATION_KEY => 'gid://peaksite/Location/1'],
+            ]);
+
+            app(CredentialVault::class)->store($connection, ['access_token' => 'pk-erisim']);
+
+            return $connection;
+        });
+
+        $warehouse = $this->asTenant($tenant, fn () => $tenant->defaultWarehouse()->id);
+        $variant = $this->asTenant($tenant, fn () => Variant::factory()->create());
+
+        $this->asTenant($tenant, fn () => DB::transaction(function () use ($warehouse, $variant, $stock): void {
+            (new LockInventoryRows)->run($warehouse, [$variant->id]);
+            (new ApplyMovement)->run(
+                warehouseId: $warehouse,
+                variantId: $variant->id,
+                type: MovementType::IMPORT,
+                quantity: $stock,
+                idempotencyKey: MovementKey::import((string) new UuidV7),
+                sourceType: 'import_row',
+            );
+        }));
+
+        return [$tenant, $connection, $variant, $warehouse];
+    }
+
+    private function onHand(Tenant $tenant, string $warehouse, Variant $variant): int
+    {
+        return (int) $this->asSystem(fn () => DB::table('inventory_levels')
+            ->where('tenant_id', $tenant->id)
+            ->where('warehouse_id', $warehouse)
+            ->where('variant_id', $variant->id)
+            ->value('on_hand'));
+    }
+}

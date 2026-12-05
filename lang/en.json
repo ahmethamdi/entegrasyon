@@ -2477,5 +2477,10 @@
     "Peaksite erişim anahtarı tanımsız — uygulamayı Peaksite panelinden yeniden aç.": "Peaksite access token is missing — open the app again from your Peaksite admin.",
     "Peaksite mağaza adresi (external_account_id) geçersiz — istek atılacak adres bilinmiyor.": "The Peaksite store address (external_account_id) is invalid — there is no address to send requests to.",
     "Uygulama Peaksite mağazasından kaldırıldı.": "The app was removed from the Peaksite store.",
-    "Peaksite panelinde Uygulamalar'dan \"Peaksite Pazaryeri\"ni kur ve aç; mağazan bu hesaba kendiliğinden bağlanır.": "Install and open \"Peaksite Pazaryeri\" from Apps in your Peaksite admin; your store connects to this account automatically."
+    "Peaksite panelinde Uygulamalar'dan \"Peaksite Pazaryeri\"ni kur ve aç; mağazan bu hesaba kendiliğinden bağlanır.": "Install and open \"Peaksite Pazaryeri\" from Apps in your Peaksite admin; your store connects to this account automatically.",
+    "Peaksite stok konumu (location_gid) tanımsız — stok hangi konuma yazılacağı bilinmeden gönderilemez.": "Peaksite stock location (location_gid) is not set — stock cannot be sent without knowing which location to write to.",
+    "Kargo bildirimi için siparişin Peaksite kimliği yok.": "The order has no Peaksite ID for the shipment notification.",
+    "Sipariş Peaksite'ta bulunamadı.": "The order was not found on Peaksite.",
+    "Sipariş Peaksite'ta iptal edilmiş; kargolanamaz.": "The order is cancelled on Peaksite; it cannot be shipped.",
+    "Sipariş Peaksite'ta beklemede (:reason); beklemeyi kaldırıp tekrar dene.": "The order is on hold on Peaksite (:reason); release the hold and try again."
 }

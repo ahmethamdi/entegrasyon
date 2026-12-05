@@ -158,6 +158,19 @@ final class IngestInboxMessage
      */
     private function resourceId(mixed $decoded): ?string
     {
+        // Peaksite gövdesi zarflıdır (`resource`) ve kimliği gid'dir; KVKK
+        // silme isteği siparişi SAYISAL kimlikle (`legacy_resource_id`) arar.
+        // Mutabakat zarfsız `resource` biçimini yazar. Shopify'da bu alanlar
+        // yoktur, davranış değişmez.
+        if (is_array($decoded)) {
+            $resource = is_array($decoded['resource'] ?? null) ? $decoded['resource'] : $decoded;
+            $legacy = $resource['legacy_resource_id'] ?? null;
+
+            if (is_int($legacy) || (is_string($legacy) && ctype_digit($legacy))) {
+                return (string) $legacy;
+            }
+        }
+
         $id = is_array($decoded) ? ($decoded['id'] ?? null) : null;
 
         return is_int($id) || (is_string($id) && $id !== '') ? mb_substr((string) $id, 0, 191) : null;
