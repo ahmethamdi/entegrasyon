@@ -162,6 +162,17 @@ final class PeaksiteOrderSliceTest extends TestCase
         $this->assertSame(['external_id' => '10', 'carrier' => 'Yurtiçi', 'tracking_number' => 'YK1', 'status' => 'in_transit'], $event?->payload['fulfillment']);
     }
 
+    #[Test]
+    public function the_signed_topic_wins_and_a_mismatched_topic_header_drops_the_message(): void
+    {
+        $resource = ['id' => 'gid://peaksite/Order/5', 'legacy_resource_id' => 5, 'source_name' => 'web'];
+
+        // Eski orders/updated gövdesi "cancelled" başlığıyla tekrar gönderilmiş: alınmaz
+        $this->assertNull(PeaksiteOrderNormalizer::normalize($this->message('orders/cancelled', ['topic' => 'orders/updated', 'resource' => $resource])));
+        // Başlık gövdeyle aynı: gövdedeki konu geçerli
+        $this->assertSame('updated', PeaksiteOrderNormalizer::normalize($this->message('orders/updated', ['topic' => 'orders/updated', 'resource' => $resource]))?->type);
+    }
+
     // ---------------------------------------------------------------- yardımcılar
 
     /** @return array<string, mixed> Peaksite `WebhookPayloads::order` biçimi */

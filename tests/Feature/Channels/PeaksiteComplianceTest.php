@@ -42,6 +42,27 @@ final class PeaksiteComplianceTest extends TestCase
     }
 
     #[Test]
+    public function a_signed_body_replayed_with_another_shop_or_topic_header_is_rejected(): void
+    {
+        [$tenant, $connection] = $this->connected();
+        $this->orders($tenant, $connection, ['1043']);
+
+        // Gövde başka mağazaya imzalı; başlık bizim mağazayı gösteriyor
+        $raw = (string) json_encode(['event_id' => 'e1', 'topic' => 'customers/data_request', 'shop_domain' => 'baska.peaksite.io', 'resource' => []]);
+        $sign = base64_encode(hash_hmac('sha256', $raw, self::SECRET, true));
+
+        $this->call('POST', '/webhooks/peaksite/compliance', server: [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_PEAKSITE_TOPIC' => 'shop/redact',
+            'HTTP_X_PEAKSITE_SHOP_DOMAIN' => 'lavanta.peaksite.io',
+            'HTTP_X_PEAKSITE_HMAC_SHA256' => $sign,
+        ], content: $raw)->assertStatus(401);
+
+        $this->assertSame(1, $this->asSystem(fn (): int => DB::table('orders')->whereNotNull('customer_ref')->count()));
+        $this->assertSame('active', $this->asSystem(fn () => ChannelConnection::query()->findOrFail($connection->id)->status));
+    }
+
+    #[Test]
     public function customers_redact_clears_only_the_listed_orders_found_by_the_storefront_host(): void
     {
         [$tenant, $connection] = $this->connected();

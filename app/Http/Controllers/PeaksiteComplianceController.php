@@ -44,8 +44,23 @@ final class PeaksiteComplianceController extends Controller
         $body = json_decode($raw, true);
         $body = is_array($body) ? $body : [];
         $resource = is_array($body['resource'] ?? null) ? $body['resource'] : [];
-        $topic = (string) ($this->header($request, 'X-Peaksite-Topic') ?? ($body['topic'] ?? ''));
-        $shop = mb_strtolower(trim((string) ($this->header($request, 'X-Peaksite-Shop-Domain') ?? ($body['shop_domain'] ?? ''))));
+        // Konu ve mağaza İMZALI gövdeden okunur. Başlıklar imzanın dışında:
+        // eski, geçerli bir gövde başka mağaza/konu başlığıyla yeniden
+        // gönderilip başka mağazanın verisi sildirilemesin. Başlık varsa
+        // gövdeyle aynı olmak zorunda.
+        $topic = is_string($body['topic'] ?? null) ? $body['topic'] : '';
+        $shop = is_string($body['shop_domain'] ?? null) ? mb_strtolower(trim($body['shop_domain'])) : '';
+
+        $headerTopic = $this->header($request, 'X-Peaksite-Topic');
+        $headerShop = $this->header($request, 'X-Peaksite-Shop-Domain');
+
+        if ($topic === '' || $shop === ''
+            || ($headerTopic !== null && ! hash_equals($topic, $headerTopic))
+            || ($headerShop !== null && ! hash_equals($shop, mb_strtolower(trim($headerShop))))) {
+            Log::warning('peaksite.compliance.envelope_mismatch');
+
+            return response()->noContent(401);
+        }
 
         // Bütün mağazaların gövdesi aynı uygulama sırrıyla imzalanır; mağaza
         // başlıktan bulunur: kalıcı `{slug}.peaksite.io` ya da vitrin adresi.

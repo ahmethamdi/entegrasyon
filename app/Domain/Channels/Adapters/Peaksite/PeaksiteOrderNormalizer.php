@@ -47,6 +47,28 @@ final class PeaksiteOrderNormalizer
      */
     private const OWN_SOURCES = ['web', 'admin'];
 
+    /**
+     * Konu: webhook zarfında İMZALI gövdedeki `topic`; başlıktan gelen
+     * event_type imzanın dışında olduğu için yalnız onunla AYNIYSA kabul
+     * (eski bir orders/updated gövdesi "cancelled" başlığıyla tekrar
+     * gönderilip stok iade ettirilemesin). Zarfsız gövde mutabakatın
+     * kendi yazdığı mesajdır; orada event_type bizimdir.
+     *
+     * @param  array<string, mixed>  $body
+     */
+    private static function topic(array $body, ?string $eventType): string
+    {
+        $header = mb_strtolower(trim((string) $eventType));
+
+        if (! array_key_exists('topic', $body)) {
+            return $header;
+        }
+
+        $signed = is_string($body['topic']) ? mb_strtolower(trim($body['topic'])) : '';
+
+        return $header === '' || hash_equals($signed, $header) ? $signed : '';
+    }
+
     /** Kapıda ödeme: ödeme teslimde alınır, sipariş "ödeme bekliyor" DEĞİLDİR. */
     private const CASH_ON_DELIVERY = 'manual_cod';
 
@@ -55,7 +77,7 @@ final class PeaksiteOrderNormalizer
         $body = is_array($message->payload) ? $message->payload : [];
         $order = self::resource($body);
 
-        $type = self::TOPIC_TO_TYPE[mb_strtolower(trim((string) ($message->event_type ?? '')))] ?? null;
+        $type = self::TOPIC_TO_TYPE[self::topic($body, $message->event_type)] ?? null;
         $orderId = self::orderId($order);
 
         if ($type === null || $orderId === null || ! self::isOwnOrder($order)) {

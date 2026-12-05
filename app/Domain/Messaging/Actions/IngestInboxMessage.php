@@ -169,6 +169,13 @@ final class IngestInboxMessage
             if (is_int($legacy) || (is_string($legacy) && ctype_digit($legacy))) {
                 return (string) $legacy;
             }
+
+            // legacy_resource_id yoksa gid'in sayısal ucu: KVKK silmesi aynı kimlikle eşlesin
+            $gid = $resource['id'] ?? null;
+
+            if (is_string($gid) && preg_match('~^gid://peaksite/[A-Za-z]+/(\d+)$~', $gid, $m) === 1) {
+                return $m[1];
+            }
         }
 
         $id = is_array($decoded) ? ($decoded['id'] ?? null) : null;
