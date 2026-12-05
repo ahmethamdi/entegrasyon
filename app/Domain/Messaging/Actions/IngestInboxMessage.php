@@ -164,6 +164,17 @@ final class IngestInboxMessage
         // yoktur, davranış değişmez.
         if (is_array($decoded)) {
             $resource = is_array($decoded['resource'] ?? null) ? $decoded['resource'] : $decoded;
+
+            // İade/kargo gövdesinin `id`'si o nesnenin kendi kimliğidir;
+            // siparişe ait olduğunu `order_id` söyler. Bu sütunu yalnız KVKK
+            // silmesi kullanır ve SİPARİŞ kimliğiyle arar — iade mesajı da
+            // müşterinin silme talebinde bulunsun.
+            $orderId = $resource['order_id'] ?? null;
+
+            if (is_int($orderId) || (is_string($orderId) && ctype_digit($orderId))) {
+                return (string) $orderId;
+            }
+
             $legacy = $resource['legacy_resource_id'] ?? null;
 
             if (is_int($legacy) || (is_string($legacy) && ctype_digit($legacy))) {

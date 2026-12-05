@@ -162,7 +162,7 @@ final class PeaksiteAdapter implements ChannelAdapter, MapsOrderState, SupportsC
      * `orders/paid` KURULMAZ: Peaksite ödeme değişiminde `orders/updated`'i
      * de gönderir; ikisi kurulsaydı aynı değişiklik iki kez işlenirdi.
      */
-    public const WEBHOOK_TOPICS = ['app/uninstalled', 'orders/create', 'orders/updated', 'orders/cancelled', 'orders/fulfilled'];
+    public const WEBHOOK_TOPICS = ['app/uninstalled', 'orders/create', 'orders/updated', 'orders/cancelled', 'orders/fulfilled', 'refunds/create'];
 
     public function __construct(
         private readonly ChannelConnection $connection,

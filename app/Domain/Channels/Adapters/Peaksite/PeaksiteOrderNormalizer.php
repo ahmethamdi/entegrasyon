@@ -39,6 +39,7 @@ final class PeaksiteOrderNormalizer
         'orders/paid' => 'updated',
         'orders/cancelled' => 'cancelled',
         'orders/fulfilled' => 'fulfilled',
+        'refunds/create' => 'returned',
     ];
 
     /**
@@ -78,6 +79,11 @@ final class PeaksiteOrderNormalizer
         $order = self::resource($body);
 
         $type = self::TOPIC_TO_TYPE[self::topic($body, $message->event_type)] ?? null;
+
+        if ($type === 'returned') {
+            return self::refund($order, $message);
+        }
+
         $orderId = self::orderId($order);
 
         if ($type === null || $orderId === null || ! self::isOwnOrder($order)) {
@@ -90,6 +96,81 @@ final class PeaksiteOrderNormalizer
             externalRef: $message->external_event_id ?? "{$orderId}:{$type}",
             payload: self::toCanonicalPayload($order, $type),
             occurredAt: self::date($order['created_at'] ?? null),
+        );
+    }
+
+    /**
+     * `refunds/create`: kökü İADE nesnesidir — sipariş kimliği `order_id`'de,
+     * `id`/`legacy_resource_id` iadenin KENDİ kimliğidir (Shopify tuzağı).
+     *
+     * - Başka kanaldan aktarılmış siparişin iadesi alınmaz (sipariş de
+     *   alınmamıştı; `order_source_name`).
+     * - `placedAt` siparişin tarihidir: bağlantıdan önceki siparişin iadesi
+     *   router'da beklemeden atlanır; yoksa "sipariş gelsin" diye saatlerce
+     *   ertelenip süresi dolardı.
+     * - STOK yalnız `restock: true` kalemden: hasarlı/kayıp üründe Peaksite
+     *   rafa koymadı, 34Pazar da koymaz. Alan yoksa (eski gövde) koymaz —
+     *   olmayan stoğu göstermek fazla satış doğurur. Para kaydı her kalemi
+     *   taşır.
+     *
+     * @param  array<string, mixed>  $refund
+     */
+    private static function refund(array $refund, InboxMessage $message): ?NormalizedOrderEvent
+    {
+        $orderId = self::numericTail($refund['order_id'] ?? null);
+
+        if ($orderId === null || ! self::isOwnOrder(['source_name' => $refund['order_source_name'] ?? null])) {
+            return null;
+        }
+
+        $refundId = self::orderId($refund);
+        $restocked = [];
+        $recordLines = [];
+
+        foreach ((array) ($refund['line_items'] ?? []) as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $lineId = (string) (self::numericTail($item['order_item_id'] ?? null) ?? '');
+            $quantity = abs((int) ($item['quantity'] ?? 0));
+            $restock = ($item['restock'] ?? false) === true;
+
+            $recordLines[] = [
+                'external_line_id' => $lineId,
+                'quantity' => $quantity,
+                'amount' => is_numeric($item['subtotal'] ?? null) ? (string) $item['subtotal'] : null,
+                'restock' => $restock,
+            ];
+
+            if ($restock && $quantity > 0 && $lineId !== '') {
+                $restocked[] = ['external_line_id' => $lineId, 'quantity' => $quantity];
+            }
+        }
+
+        $record = array_filter([
+            'external_refund_id' => $refundId,
+            'amount' => is_numeric($refund['amount'] ?? null) ? (string) $refund['amount'] : null,
+            'shipping_amount' => is_numeric($refund['shipping_amount'] ?? null) && (float) $refund['shipping_amount'] > 0 ? (string) $refund['shipping_amount'] : null,
+            'reason' => self::nonEmpty($refund['note'] ?? null),
+            'occurred_at' => $refund['created_at'] ?? null,
+            'lines' => $recordLines,
+        ], static fn (mixed $v): bool => $v !== null);
+
+        return new NormalizedOrderEvent(
+            type: 'returned',
+            externalOrderId: $orderId,
+            externalRef: $message->external_event_id ?? ($refundId !== null ? "refund:{$refundId}" : "{$orderId}:returned"),
+            // İade gövdesi sipariş durumu taşımaz: durum kalem sayaçlarından türer.
+            payload: [
+                'type' => 'returned',
+                'status' => null,
+                'financial_status' => null,
+                'lines' => $restocked,
+                'refund_records' => [$record],
+            ],
+            occurredAt: self::date($refund['created_at'] ?? null),
+            placedAt: self::date($refund['order_created_at'] ?? null),
         );
     }
 

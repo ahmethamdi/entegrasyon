@@ -83,6 +83,61 @@ final class PeaksiteOrderSliceTest extends TestCase
     }
 
     #[Test]
+    public function a_refund_put_back_on_the_shelf_restocks_once_and_records_the_money(): void
+    {
+        [$tenant, $connection, $variant, $warehouse] = $this->shop(stock: 10);
+
+        $this->deliver($connection, 'orders/create', $this->order(1060, $variant->sku, 3));
+        $this->processAll($tenant);
+        $this->assertSame(7, $this->onHand($tenant, $warehouse, $variant));
+
+        // Peaksite aynı iadeyi iki kez gönderse de (yeniden deneme) bir kez stoklanır
+        $refund = $this->refund(301, orderId: 1060, lineId: 10600, quantity: 2, restock: true);
+        $this->deliverRefund($connection, $refund);
+        $this->deliverRefund($connection, $refund);
+        $this->processAll($tenant);
+
+        $this->assertSame(9, $this->onHand($tenant, $warehouse, $variant));
+        $refunds = $this->asSystem(fn () => DB::table('order_refunds')->get(['external_refund_id', 'amount', 'shipping_amount', 'reason']));
+        $this->assertCount(1, $refunds);
+        $this->assertSame('301', $refunds[0]->external_refund_id);
+        $this->assertSame('229.90', number_format((float) $refunds[0]->amount, 2, '.', ''));
+        $this->assertSame('29.90', number_format((float) $refunds[0]->shipping_amount, 2, '.', ''));
+        $this->assertSame('Beden uymadı', $refunds[0]->reason);
+    }
+
+    #[Test]
+    public function a_damaged_item_refund_records_the_money_but_does_not_restock(): void
+    {
+        [$tenant, $connection, $variant, $warehouse] = $this->shop(stock: 10);
+
+        $this->deliver($connection, 'orders/create', $this->order(1061, $variant->sku, 2));
+        $this->processAll($tenant);
+
+        $this->deliverRefund($connection, $this->refund(302, orderId: 1061, lineId: 10610, quantity: 1, restock: false));
+        $this->processAll($tenant);
+
+        $this->assertSame(8, $this->onHand($tenant, $warehouse, $variant));
+        $this->assertSame(1, $this->asSystem(fn (): int => DB::table('order_refunds')->count()));
+    }
+
+    #[Test]
+    public function refunds_of_orders_we_never_took_are_skipped_without_waiting(): void
+    {
+        [$tenant, $connection, $variant, $warehouse] = $this->shop(stock: 10);
+
+        // Trendyol'dan Peaksite'a aktarılmış sipariş ve bağlantıdan önce verilmiş sipariş
+        $this->deliverRefund($connection, $this->refund(303, orderId: 2000, lineId: 20000, quantity: 1, restock: true, source: 'trendyol'));
+        $this->deliverRefund($connection, $this->refund(304, orderId: 900, lineId: 9000, quantity: 1, restock: true, placedAt: now()->subDays(30)->toIso8601String()));
+        $this->processAll($tenant);
+
+        $this->assertSame(10, $this->onHand($tenant, $warehouse, $variant));
+        $this->assertSame(0, $this->asSystem(fn (): int => DB::table('order_refunds')->count()));
+        // "Sipariş gelsin" diye ertelenmedi: ikisi de işlendi
+        $this->assertSame(['processed'], $this->asSystem(fn (): array => InboxMessage::query()->distinct()->pluck('status')->all()));
+    }
+
+    #[Test]
     public function a_cancelled_order_puts_the_stock_back_and_a_later_update_does_not_cancel_again(): void
     {
         [$tenant, $connection, $variant, $warehouse] = $this->shop(stock: 10);
@@ -234,6 +289,44 @@ final class PeaksiteOrderSliceTest extends TestCase
             'CONTENT_TYPE' => 'application/json',
             'HTTP_X_PEAKSITE_TOPIC' => $topic,
             'HTTP_X_PEAKSITE_EVENT_ID' => 'evt-'.uniqid(),
+            'HTTP_X_PEAKSITE_SHOP_DOMAIN' => self::SHOP,
+            'HTTP_X_PEAKSITE_HMAC_SHA256' => base64_encode(hash_hmac('sha256', $raw, self::SECRET, true)),
+        ], content: $raw);
+    }
+
+    /** @return array<string, mixed> Peaksite `WebhookPayloads::refund` biçimi (resource) */
+    private function refund(int $id, int $orderId, int $lineId, int $quantity, bool $restock, string $source = 'web', ?string $placedAt = null): array
+    {
+        return [
+            'id' => 'gid://peaksite/Refund/'.$id,
+            'legacy_resource_id' => $id,
+            'order_id' => $orderId,
+            'order_source_name' => $source,
+            'order_created_at' => $placedAt ?? now()->subMinutes(10)->toIso8601String(),
+            'amount' => '229.90',
+            'shipping_amount' => '29.90',
+            'note' => 'Beden uymadı',
+            'created_at' => now()->toIso8601String(),
+            'updated_at' => now()->toIso8601String(),
+            'line_items' => [['order_item_id' => $lineId, 'quantity' => $quantity, 'subtotal' => '200.00', 'restock' => $restock]],
+        ];
+    }
+
+    /** @param  array<string, mixed>  $refund */
+    private function deliverRefund(ChannelConnection $connection, array $refund): TestResponse
+    {
+        $raw = (string) json_encode([
+            'event_id' => 'evt-refund-'.$refund['legacy_resource_id'],
+            'topic' => 'refunds/create',
+            'shop_domain' => self::SHOP,
+            'api_version' => '2027-01',
+            'resource' => $refund,
+        ]);
+
+        return $this->call('POST', '/webhooks/'.$connection->id, server: [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_PEAKSITE_TOPIC' => 'refunds/create',
+            'HTTP_X_PEAKSITE_EVENT_ID' => 'evt-refund-'.$refund['legacy_resource_id'],
             'HTTP_X_PEAKSITE_SHOP_DOMAIN' => self::SHOP,
             'HTTP_X_PEAKSITE_HMAC_SHA256' => base64_encode(hash_hmac('sha256', $raw, self::SECRET, true)),
         ], content: $raw);
