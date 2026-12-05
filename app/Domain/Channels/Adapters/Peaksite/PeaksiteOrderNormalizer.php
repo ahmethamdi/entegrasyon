@@ -267,6 +267,13 @@ final class PeaksiteOrderNormalizer
             return 'cancelled';
         }
 
+        // TAM İADE kargodan önce gelir: parası dönmüş sipariş "kargolanacak"
+        // görünseydi satıcı onu kargoya verebilirdi (stoğa dönmeyen iadede
+        // kalem sayaçları değişmez, durumu yalnız bu söyler).
+        if (($order['financial_status'] ?? null) === 'refunded') {
+            return 'refunded';
+        }
+
         $fulfillment = $order['fulfillment_status'] ?? null;
 
         if ($fulfillment === 'partial' || $fulfillment === 'fulfilled') {

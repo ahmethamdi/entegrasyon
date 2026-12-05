@@ -77,8 +77,11 @@ final class PeaksiteAdapter implements ChannelAdapter, MapsOrderState, SupportsC
 
     /**
      * Ham durum → kanonik durum (ADR-001). Durum `PeaksiteOrderNormalizer::
-     * status()`'tan gelir — kargo önce, sonra ödeme. `refunded` bilinçli
-     * olarak YOK: iade sonucu kalem sayaçlarından türer.
+     * status()`'tan gelir — tam iade, kargo, sonra ödeme. TAM iade
+     * (`refunded`) siparişi kapatır: stoğa dönmeyen iadede kalem sayaçları
+     * değişmez ve sipariş yoksa "kargolanacak" kalırdı. KISMİ iade
+     * (`partially_refunded`) yok: kalanı hâlâ gönderilecek, sonuç kalem
+     * sayaçlarından türer.
      *
      * @var array<string, string>
      */
@@ -91,6 +94,7 @@ final class PeaksiteAdapter implements ChannelAdapter, MapsOrderState, SupportsC
         'partial' => 'awaiting_shipment',
         'fulfilled' => 'shipped',
         'cancelled' => 'cancelled',
+        'refunded' => 'returned',
     ];
 
     /**

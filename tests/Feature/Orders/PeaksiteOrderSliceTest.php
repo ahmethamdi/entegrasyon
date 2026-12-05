@@ -212,6 +212,9 @@ final class PeaksiteOrderSliceTest extends TestCase
         $this->assertSame(OrderState::AWAITING_SHIPMENT, $state(['legacy_resource_id' => 2, 'financial_status' => 'pending', 'gateway' => 'manual_cod', 'fulfillment_status' => 'unfulfilled']));
         $this->assertSame(OrderState::AWAITING_SHIPMENT, $state(['legacy_resource_id' => 3, 'financial_status' => 'paid', 'fulfillment_status' => 'unfulfilled']));
         $this->assertSame(OrderState::SHIPPED, $state(['legacy_resource_id' => 4, 'financial_status' => 'paid', 'fulfillment_status' => 'fulfilled']));
+        // Tam iade siparişi kapatır (stoğa dönmese de "kargolanacak" kalmaz); kısmi iade değiştirmez
+        $this->assertSame(OrderState::RETURNED, $state(['legacy_resource_id' => 5, 'financial_status' => 'refunded', 'fulfillment_status' => 'unfulfilled']));
+        $this->assertNull($state(['legacy_resource_id' => 6, 'financial_status' => 'partially_refunded', 'fulfillment_status' => 'unfulfilled']));
     }
 
     #[Test]
