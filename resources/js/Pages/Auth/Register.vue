@@ -6,6 +6,8 @@ import { watch } from 'vue';
 const props = defineProps({
     // Shopify'dan kuruluyorsa mağaza adı ve sahibinin e-postası (anahtar yok).
     shopifyInstall: { type: Object, default: null },
+    // Peaksite'tan kuruluyorsa mağaza adı, e-posta ve ortaklık indirimi yüzdesi.
+    peaksiteInstall: { type: Object, default: null },
     // Ekip daveti: { email, tenant } — firma sorulmaz, e-posta sabit.
     invitation: { type: Object, default: null },
     // Bot kalkanı: form açılışının imzalı zaman damgası (FormShield).
@@ -14,8 +16,8 @@ const props = defineProps({
 
 const form = useForm({
     name: '',
-    email: props.invitation?.email ?? props.shopifyInstall?.email ?? '',
-    company: props.shopifyInstall?.name ?? '',
+    email: props.invitation?.email ?? props.shopifyInstall?.email ?? props.peaksiteInstall?.email ?? '',
+    company: props.shopifyInstall?.name ?? props.peaksiteInstall?.name ?? '',
     password: '',
     password_confirmation: '',
     website: '',
@@ -59,6 +61,12 @@ function submit() {
             <div v-if="shopifyInstall" class="mt-6 rounded-[10px] border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
                 <p class="font-medium">{{ $t(':shop onaylandı.', { shop: shopifyInstall.name ?? shopifyInstall.shop }) }}</p>
                 <p class="mt-1">{{ $t('34Pazar hesabını aç, Shopify mağazan otomatik bağlansın. Hesabın varsa giriş yap.') }}</p>
+            </div>
+
+            <div v-if="peaksiteInstall" class="mt-6 rounded-[10px] border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
+                <p class="font-medium">{{ $t(':shop onaylandı.', { shop: peaksiteInstall.name ?? peaksiteInstall.shop }) }}</p>
+                <p class="mt-1">{{ $t('34Pazar hesabını aç, Peaksite mağazan otomatik bağlansın. Hesabın varsa giriş yap.') }}</p>
+                <p v-if="peaksiteInstall.discountPercent > 0" class="mt-1 font-medium">{{ $t('Peaksite kullanıcılarına bütün ücretli planlarda %:percent indirim.', { percent: peaksiteInstall.discountPercent }) }}</p>
             </div>
 
             <div v-if="invitation" class="mt-6 rounded-[10px] border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">

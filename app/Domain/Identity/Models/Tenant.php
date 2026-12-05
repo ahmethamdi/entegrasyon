@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $id
  * @property string $name
  * @property string $slug
+ * @property ?string $referral_partner Hesabı getiren ortak (`peaksite`) — fillable DEĞİL; yalnız `RecordTenantReferral` yazar
  */
 class Tenant extends Model
 {
@@ -44,6 +45,7 @@ class Tenant extends Model
         return [
             'trial_ends_at' => 'datetime',
             'is_demo' => 'boolean',
+            'referred_at' => 'datetime',
         ];
     }
 

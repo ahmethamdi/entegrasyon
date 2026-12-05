@@ -13,6 +13,9 @@ const props = defineProps({
     billing: { type: Object, default: () => ({ provider: 'stripe' }) },
     paymentsEnabled: { type: Boolean, default: false },
     cardDeclineHint: { type: String, default: '' },
+    // Ortaklık indirimi (Peaksite'tan gelen hesap): { percent, partner } — yoksa null.
+    // Fiyatlar sunucudan İNDİRİMLİ gelir; liste fiyatı `plan.listPrice`.
+    partnerDiscount: { type: Object, default: null },
 });
 
 const { t } = useI18n();
@@ -172,6 +175,14 @@ const planFeatures = [
             </p>
         </div>
 
+        <!-- Ortaklık indirimi — fiyatlar zaten indirimli; satıcı nedenini bilsin. -->
+        <div
+            v-if="partnerDiscount"
+            class="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
+        >
+            {{ t(':partner kullanıcısı olduğun için bütün ücretli planlarda %:percent indirimlisin. Aşağıdaki fiyatlara indirim uygulandı.', { partner: partnerDiscount.partner, percent: partnerDiscount.percent }) }}
+        </div>
+
         <!-- Shopify faturası — satıcı nerede ödeyeceğini bilmeli. -->
         <div
             v-if="viaShopify"
@@ -268,6 +279,7 @@ const planFeatures = [
 
                     <p class="mt-2 tabular-nums text-stone-900">
                         <template v-if="Number(price(plan) ?? 0) > 0">
+                            <span v-if="!viaShopify && plan.listPrice" class="mr-2 text-base text-stone-400 line-through">{{ formatMoney(plan.listPrice, plan.currency) }}</span>
                             <span class="text-[28px] font-bold tracking-tight">{{ priceText(plan) }}</span>
                             <span class="text-sm text-stone-500"> {{ t('/ ay') }}</span>
                         </template>

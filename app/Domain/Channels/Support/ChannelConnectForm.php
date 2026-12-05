@@ -16,6 +16,7 @@ use App\Domain\Channels\Adapters\Kaufland\KauflandAdapter;
 use App\Domain\Channels\Adapters\N11\N11Adapter;
 use App\Domain\Channels\Adapters\Otto\OttoApp;
 use App\Domain\Channels\Adapters\Pazarama\PazaramaAdapter;
+use App\Domain\Channels\Adapters\Peaksite\PeaksiteAuth;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAuth;
 use App\Domain\Channels\Adapters\Ticimax\TicimaxAdapter;
@@ -611,6 +612,20 @@ final class ChannelConnectForm
                 'Kurulumlar bölümünde Uygulamayı kur\'a bas, mağazanı seç ve onayla.',
                 'Ayarlar sekmesindeki Client ID ve Client secret\'ı kopyala; mağaza adresinle (xxx.myshopify.com) birlikte aşağıdaki forma yapıştır.',
             ],
+        ],
+
+        'peaksite' => [
+            // YALNIZ PEAKSITE'TAN KURULUR (4 Ara 2026): satıcı Peaksite
+            // panelinde "Peaksite Pazaryeri" uygulamasını açar, kurulum
+            // `PeaksiteInstallController`'da biter. Panel formu yok; ekran
+            // App Store düğmesini gösterir (`installUrl`).
+            'secrets' => [],
+            'identity' => [],
+            'oauth' => false,
+            'install_only' => true,
+            'app_configured' => [PeaksiteAuth::class, 'configured'],
+            'writes_on_connect' => true,
+            'help' => 'Peaksite panelinde Uygulamalar\'dan "Peaksite Pazaryeri"ni kur ve aç; mağazan bu hesaba kendiliğinden bağlanır.',
         ],
 
         'etsy' => [

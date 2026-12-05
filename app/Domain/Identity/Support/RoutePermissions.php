@@ -152,6 +152,7 @@ final class RoutePermissions
         'channels.otto.callback' => P::CHANNELS_MANAGE,
         'channels.shopify.callback' => P::CHANNELS_MANAGE,
         'shopify.install.finish' => P::CHANNELS_MANAGE,
+        'peaksite.install.finish' => P::CHANNELS_MANAGE,
 
         // Ayarlar (fatura, kargo hesabı).
         'settings.invoicing' => P::SETTINGS_VIEW,

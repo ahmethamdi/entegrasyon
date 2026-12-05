@@ -9,7 +9,9 @@ use App\Domain\Identity\Actions\CreateTenant;
 use App\Domain\Identity\Actions\SendWelcomeMail;
 use App\Domain\Identity\Models\User;
 use App\Http\Controllers\Controller;
+use App\Domain\Billing\Support\PartnerDiscount;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\PeaksiteInstallController;
 use App\Http\Controllers\ShopifyInstallController;
 use App\Support\Security\FormShield;
 use Illuminate\Auth\Events\Registered;
@@ -48,6 +50,7 @@ final class RegisteredUserController extends Controller
         return Inertia::render('Auth/Register', [
             'formStamp' => FormShield::stamp('register'),
             'shopifyInstall' => self::shopifyPrefill($request),
+            'peaksiteInstall' => self::peaksitePrefill($request),
             // S7 · davetle gelen: e-posta sabit, firma SORULMAZ.
             'invitation' => $invitation === null ? null : [
                 'email' => $invitation['email'],
@@ -70,6 +73,25 @@ final class RegisteredUserController extends Controller
             'shop' => $pending['shop'],
             'name' => $pending['name'],
             'email' => $pending['email'],
+        ];
+    }
+
+    /**
+     * Peaksite'tan kuruluyorsa form mağaza bilgisiyle dolu gelir ve ortaklık
+     * indirimi söylenir. Anahtar GÖNDERİLMEZ. E-posta Shopify'daki gibi
+     * doğrulanmış SAYILMAZ: Peaksite mağaza iletişim adresini doğrulamaz.
+     *
+     * @return array{shop: string, name: ?string, email: ?string, discountPercent: int}|null
+     */
+    public static function peaksitePrefill(Request $request): ?array
+    {
+        $pending = PeaksiteInstallController::pending($request);
+
+        return $pending === null ? null : [
+            'shop' => $pending['shop'],
+            'name' => $pending['name'],
+            'email' => $pending['email'],
+            'discountPercent' => PartnerDiscount::percentFor(PeaksiteInstallController::CHANNEL),
         ];
     }
 

@@ -763,6 +763,49 @@ class ChannelTypeSeeder extends Seeder
                 'is_active' => true,
             ],
         );
+
+        // PEAKSITE (peaksite.io) — Türk e-ticaret altyapısı, 4 Ara 2026.
+        //
+        // YALNIZ PEAKSITE'TAN KURULUR (`install_only`): satıcı Peaksite
+        // panelinde "Peaksite Pazaryeri" uygulamasını açar, imzalı adresle
+        // /peaksite'a gelir (`PeaksiteInstallController`). Peaksite'tan gelen
+        // hesap ortaklık indirimi alır (`tenants.referral_partner`).
+        //
+        // YETENEKLER ADIM ADIM AÇILIR: faz 1 yalnız bağlantı + sağlık + konum
+        // + kaldırma bildirimi. Bayraklar adapter'ın uyguladığı arayüzlerle
+        // AYNI kalır (seeder sürüklenmesi testi).
+        $this->upsert(
+            ['code' => 'peaksite'],
+            [
+                'name' => 'Peaksite',
+                'kind' => 'storefront',
+                'adapter_class' => 'App\\Domain\\Channels\\Adapters\\Peaksite\\PeaksiteAdapter',
+                'capabilities' => [
+                    'catalog' => false,
+                    'catalog_import' => false,
+                    'inventory' => false,
+                    'pricing' => false,
+                    'orders' => false,
+                    'taxonomy' => false,
+                    'approval' => false,
+                    'fulfillment' => false,
+                ],
+                'rate_limit_profile' => [
+                    // Peaksite maliyet kovası: 1.000 puan, saniyede 50
+                    // (devs.peaksite.io › Hız sınırları). Aşımda 429 +
+                    // Retry-After döner.
+                    'strategy' => 'token_bucket',
+                    'requests_per_second' => 50,
+                    'window_seconds' => 1,
+                    'burst_capacity' => 1000,
+                    'max_inventory_batch' => 100,
+                    'max_price_batch' => 100,
+                ],
+                // `X-Peaksite-Hmac-Sha256` (uygulamanın webhook sırrı).
+                'supports_webhooks' => true,
+                'is_active' => true,
+            ],
+        );
     }
 
     /**
