@@ -2482,5 +2482,11 @@
     "Kargo bildirimi için siparişin Peaksite kimliği yok.": "The order has no Peaksite ID for the shipment notification.",
     "Sipariş Peaksite'ta bulunamadı.": "The order was not found on Peaksite.",
     "Sipariş Peaksite'ta iptal edilmiş; kargolanamaz.": "The order is cancelled on Peaksite; it cannot be shipped.",
-    "Sipariş Peaksite'ta beklemede (:reason); beklemeyi kaldırıp tekrar dene.": "The order is on hold on Peaksite (:reason); release the hold and try again."
+    "Sipariş Peaksite'ta beklemede (:reason); beklemeyi kaldırıp tekrar dene.": "The order is on hold on Peaksite (:reason); release the hold and try again.",
+    "İade edilen": "Refunded",
+    "Tutar bildirilmedi": "Amount not reported",
+    ":amount kargo iadesi dahil": "incl. :amount shipping refund",
+    "Kalem": "Item",
+    "Stoğa döndü": "Restocked",
+    "Stoğa dönmedi": "Not restocked"
 }

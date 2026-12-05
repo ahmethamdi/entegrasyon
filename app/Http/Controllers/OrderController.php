@@ -24,9 +24,12 @@ use App\Domain\Orders\Models\Fulfillment;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderEvent;
 use App\Domain\Orders\Models\OrderLine;
+use App\Domain\Orders\Models\OrderRefund;
+use App\Domain\Orders\Models\OrderRefundLine;
 use App\Domain\Returns\Models\ReturnRequest;
 use App\Domain\Shipping\Models\CarrierAccount;
 use App\Domain\Shipping\Models\CarrierShipment;
+use App\Support\Money\Money;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -186,6 +189,8 @@ final class OrderController extends Controller
                     'pushedAt' => $fulfillment->pushed_at?->toIso8601String(),
                 ])->all(),
 
+                ...$this->presentRefunds($order),
+
                 'canShip' => $this->channelSupportsFulfillment($order),
 
                 // Fatura: alıcı verisi YOK — yalnız durum, tür ve numara.
@@ -229,6 +234,43 @@ final class OrderController extends Controller
                 'returnInvoiceCandidates' => $this->returnInvoiceCandidates($order),
             ],
         ]);
+    }
+
+    /**
+     * Kanaldan gelen PARA iadeleri (`order_refunds`; Shopify, Woo, Peaksite).
+     * Stoğa dönmeyen (hasarlı/kayıp) iade de burada görünür — yalnız stok
+     * sayaçlarına bakılsaydı o iade panelde hiç iz bırakmazdı. Pazaryeri iade
+     * TALEPLERİ ayrı ekrandadır (İadeler).
+     *
+     * @return array{refunds: list<array<string, mixed>>, refundedTotal: ?string}
+     */
+    private function presentRefunds(Order $order): array
+    {
+        $refunds = OrderRefund::query()
+            ->where('order_id', $order->id)
+            ->with(['lines' => fn ($q) => $q->orderBy('created_at')])
+            ->orderBy('occurred_at')
+            ->get();
+
+        $titles = $order->lines->pluck('title', 'id');
+        $known = $refunds->pluck('amount')->filter(static fn (mixed $a): bool => $a !== null)->map(static fn (mixed $a): string => (string) $a)->all();
+
+        return [
+            'refunds' => $refunds->map(fn (OrderRefund $refund): array => [
+                'id' => $refund->id,
+                'amount' => $refund->amount,
+                'shippingAmount' => $refund->shipping_amount,
+                'currency' => $refund->currency,
+                'reason' => $refund->reason,
+                'occurredAt' => $refund->occurred_at?->toIso8601String(),
+                'lines' => $refund->lines->map(fn (OrderRefundLine $line): array => [
+                    'title' => $titles[$line->order_line_id] ?? null,
+                    'quantity' => $line->quantity,
+                    'restock' => $line->restock,
+                ])->values()->all(),
+            ])->values()->all(),
+            'refundedTotal' => $known === [] ? null : Money::add(...$known),
+        ];
     }
 
     /** @return array<string, mixed>|null */

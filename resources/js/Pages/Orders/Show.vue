@@ -323,7 +323,43 @@ function stamp(value) {
                 <dt>{{ t('Genel toplam') }}</dt>
                 <dd class="tabular-nums">{{ money(order.grandTotal, order.currency) }}</dd>
             </div>
+            <div v-if="order.refundedTotal" class="flex justify-between gap-4 text-red-700">
+                <dt>{{ t('İade edilen') }}</dt>
+                <dd class="tabular-nums">−{{ money(order.refundedTotal, order.currency) }}</dd>
+            </div>
         </dl>
+        </section>
+
+        <!--
+            PARA İADELERİ — kanaldan gelen iade kayıtları. Stoğa dönmeyen
+            (hasarlı/kayıp) iade de burada görünür; pazaryeri iade TALEPLERİ
+            ayrı ekrandadır.
+        -->
+        <section v-if="order.refunds.length" class="rounded-[14px] border border-stone-200 bg-white">
+        <h2 class="px-5 pb-2 pt-4 text-base font-semibold text-stone-900">{{ t('İadeler') }}</h2>
+
+        <ul class="border-t border-stone-100">
+            <li v-for="refund in order.refunds" :key="refund.id" class="border-b border-stone-100 px-5 py-3 last:border-b-0">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <p class="text-sm font-medium text-stone-900 tabular-nums">
+                        {{ refund.amount !== null ? money(refund.amount, refund.currency) : t('Tutar bildirilmedi') }}
+                        <span v-if="refund.shippingAmount" class="text-xs font-normal text-stone-500">
+                            · {{ t(':amount kargo iadesi dahil', { amount: money(refund.shippingAmount, refund.currency) }) }}
+                        </span>
+                    </p>
+                    <p class="font-mono text-[11px] text-stone-500">{{ stamp(refund.occurredAt) }}</p>
+                </div>
+                <p v-if="refund.reason" class="mt-0.5 text-xs text-stone-600">{{ refund.reason }}</p>
+                <ul v-if="refund.lines.length" class="mt-1.5 space-y-0.5">
+                    <li v-for="(line, i) in refund.lines" :key="i" class="flex flex-wrap justify-between gap-2 text-xs">
+                        <span class="text-stone-700">{{ line.title ?? t('Kalem') }} · {{ t(':count adet', { count: line.quantity }) }}</span>
+                        <span :class="line.restock ? 'text-emerald-700' : 'text-stone-500'">
+                            {{ line.restock ? t('Stoğa döndü') : t('Stoğa dönmedi') }}
+                        </span>
+                    </li>
+                </ul>
+            </li>
+        </ul>
         </section>
 
         <!-- olay geçmişi -->

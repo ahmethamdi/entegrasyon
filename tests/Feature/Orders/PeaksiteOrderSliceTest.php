@@ -47,6 +47,8 @@ final class PeaksiteOrderSliceTest extends TestCase
 
     private const SHOP = 'lavanta.peaksite.io';
 
+    private User $owner;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -119,6 +121,15 @@ final class PeaksiteOrderSliceTest extends TestCase
 
         $this->assertSame(8, $this->onHand($tenant, $warehouse, $variant));
         $this->assertSame(1, $this->asSystem(fn (): int => DB::table('order_refunds')->count()));
+
+        // Stok değişmese de iade sipariş ekranında görünür
+        $order = $this->asTenant($tenant, fn () => Order::query()->where('external_id', '1061')->firstOrFail());
+        $this->actingAs($this->owner)->get('/orders/'.$order->id)->assertInertia(fn ($page) => $page
+            ->where('order.refundedTotal', '229.90')
+            ->where('order.refunds.0.reason', 'Beden uymadı')
+            ->where('order.refunds.0.shippingAmount', '29.90')
+            ->where('order.refunds.0.lines.0.quantity', 1)
+            ->where('order.refunds.0.lines.0.restock', false));
     }
 
     #[Test]
@@ -365,7 +376,8 @@ final class PeaksiteOrderSliceTest extends TestCase
             'supports_webhooks' => true, 'is_active' => true,
         ]));
 
-        $tenant = (new CreateTenant)->run(name: 'Peaksite '.uniqid(), owner: User::factory()->create());
+        $this->owner = User::factory()->create();
+        $tenant = (new CreateTenant)->run(name: 'Peaksite '.uniqid(), owner: $this->owner);
 
         $connection = $this->asTenant($tenant, function (): ChannelConnection {
             $connection = ChannelConnection::factory()->create([
