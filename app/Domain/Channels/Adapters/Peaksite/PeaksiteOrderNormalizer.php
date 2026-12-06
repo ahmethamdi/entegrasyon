@@ -160,7 +160,10 @@ final class PeaksiteOrderNormalizer
         return new NormalizedOrderEvent(
             type: 'returned',
             externalOrderId: $orderId,
-            externalRef: $message->external_event_id ?? ($refundId !== null ? "refund:{$refundId}" : "{$orderId}:returned"),
+            // Çıpa İADENİN kimliği, olayın değil: aynı iade webhook'tan ve
+            // mutabakattan farklı olay kimlikleriyle gelir; olay kimliğine
+            // bağlansaydı stok iki kez geri eklenirdi.
+            externalRef: $refundId !== null ? "refund:{$refundId}" : ($message->external_event_id ?? "{$orderId}:returned"),
             // İade gövdesi sipariş durumu taşımaz: durum kalem sayaçlarından türer.
             payload: [
                 'type' => 'returned',

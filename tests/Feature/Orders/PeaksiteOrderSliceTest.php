@@ -109,6 +109,58 @@ final class PeaksiteOrderSliceTest extends TestCase
     }
 
     #[Test]
+    public function a_missed_refund_webhook_is_recovered_by_reconciliation_exactly_once(): void
+    {
+        [$tenant, $connection, $variant, $warehouse] = $this->shop(stock: 10);
+
+        $node = $this->graphqlOrder(5003, $variant->sku, 3) + ['refunds' => [[
+            'id' => 'gid://peaksite/Refund/401', 'note' => 'Kusurlu', 'createdAt' => now()->toIso8601String(),
+            'totalRefunded' => ['amount' => '100.00'], 'shippingRefunded' => ['amount' => '0.00'],
+            'refundLineItems' => [['lineItemId' => 'gid://peaksite/LineItem/50031', 'quantity' => 2, 'restocked' => true, 'subtotal' => ['amount' => '100.00']]],
+        ]]];
+        Http::fake(fn () => Http::response(['data' => ['orders' => [
+            'edges' => [['node' => $node]],
+            'pageInfo' => ['hasNextPage' => false, 'endCursor' => 'c1'],
+        ]]]));
+
+        // Sipariş de iadesi de kaçmış: tarama ikisini birden getirir
+        $this->artisan('reconcile:orders')->assertSuccessful();
+        $this->processAll($tenant);
+
+        $this->assertSame(9, $this->onHand($tenant, $warehouse, $variant));   // 10 − 3 + 2
+        $this->assertSame(['401'], $this->asSystem(fn (): array => DB::table('order_refunds')->pluck('external_refund_id')->all()));
+
+        // Sonraki tarama ve geç gelen webhook iadeyi ikinci kez uygulamaz
+        $this->artisan('reconcile:orders')->assertSuccessful();
+        $this->deliverRefund($connection, $this->refund(401, orderId: 5003, lineId: 50031, quantity: 2, restock: true));
+        $this->processAll($tenant);
+
+        $this->assertSame(9, $this->onHand($tenant, $warehouse, $variant));
+        $this->assertSame(1, $this->asSystem(fn (): int => DB::table('order_refunds')->count()));
+    }
+
+    #[Test]
+    public function reconciliation_skips_a_refund_we_already_recorded(): void
+    {
+        [$tenant, $connection, $variant] = $this->shop(stock: 10);
+
+        $this->deliver($connection, 'orders/create', $this->order(1070, $variant->sku, 1));
+        $this->deliverRefund($connection, $this->refund(402, orderId: 1070, lineId: 10700, quantity: 1, restock: true));
+        $this->processAll($tenant);
+
+        $node = $this->graphqlOrder(1070, $variant->sku, 1) + ['refunds' => [[
+            'id' => 'gid://peaksite/Refund/402', 'note' => null, 'createdAt' => now()->toIso8601String(),
+            'totalRefunded' => ['amount' => '229.90'], 'shippingRefunded' => ['amount' => '29.90'],
+            'refundLineItems' => [['lineItemId' => 'gid://peaksite/LineItem/10700', 'quantity' => 1, 'restocked' => true, 'subtotal' => ['amount' => '200.00']]],
+        ]]];
+        Http::fake(fn () => Http::response(['data' => ['orders' => ['edges' => [['node' => $node]], 'pageInfo' => ['hasNextPage' => false, 'endCursor' => null]]]]));
+
+        // Kayıtlı iade (eski referansla işlenmiş olabilir) için olay üretilmez
+        $page = $this->asTenant($tenant, fn () => $this->adapter($connection)->fetchOrdersForReconciliation(now()->subHour()));
+        $this->assertSame(['orders/create'], array_map(static fn ($e) => $e->eventType, $page->events));
+    }
+
+    #[Test]
     public function a_damaged_item_refund_records_the_money_but_does_not_restock(): void
     {
         [$tenant, $connection, $variant, $warehouse] = $this->shop(stock: 10);

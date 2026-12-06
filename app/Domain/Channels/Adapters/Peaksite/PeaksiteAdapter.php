@@ -25,6 +25,7 @@ use App\Domain\Channels\Support\MapsOrderStateFromTable;
 use App\Domain\Messaging\Models\InboxMessage;
 use App\Domain\Orders\Models\Fulfillment;
 use App\Domain\Orders\Models\Order;
+use App\Domain\Orders\Models\OrderRefund;
 use App\Domain\Sync\Enums\ErrorClass;
 use App\Domain\Sync\Models\Listing;
 use App\Domain\Sync\Support\InventoryPushBatch;
@@ -818,6 +819,7 @@ final class PeaksiteAdapter implements ChannelAdapter, MapsOrderState, SupportsC
                   cancelledAt createdAt updatedAt
                   lineItems { id title variantTitle sku quantity price { amount } totalPrice { amount } variantId }
                   fulfillments { id status shipmentStatus trackingCompany trackingNumber createdAt }
+                  refunds { id note createdAt totalRefunded { amount } shippingRefunded { amount } refundLineItems { lineItemId quantity restocked subtotal { amount } } }
                 } }
                 pageInfo { hasNextPage endCursor }
               }
@@ -834,8 +836,10 @@ final class PeaksiteAdapter implements ChannelAdapter, MapsOrderState, SupportsC
         );
 
         $events = [];
+        $nodes = self::nodes($data['orders'] ?? null);
+        $known = $this->recordedRefundIds($nodes);
 
-        foreach (self::nodes($data['orders'] ?? null) as $node) {
+        foreach ($nodes as $node) {
             $order = self::resourceFromGraphql($node);
 
             if ($order === null || ! PeaksiteOrderNormalizer::isOwnOrder($order)) {
@@ -848,12 +852,94 @@ final class PeaksiteAdapter implements ChannelAdapter, MapsOrderState, SupportsC
             if ($order['cancelled_at'] !== null) {
                 $events[] = new RecoveredOrderEvent('orders/cancelled', "reconcile:{$id}:cancelled", $id, $order);
             }
+
+            // Kaçan iade: bizde kaydı olmayan her iade, webhook gövdesi
+            // biçiminde. Kayıtlı olan atlanır — referansı `refund:{id}`'ye
+            // geçmeden işlenmiş iade yeniden uygulanıp stok İKİ KEZ artmasın.
+            foreach (self::refundsFromGraphql($node, $order) as $refund) {
+                if (! isset($known[(string) $refund['legacy_resource_id']])) {
+                    $events[] = new RecoveredOrderEvent('refunds/create', "reconcile:refund:{$refund['legacy_resource_id']}", $id, $refund);
+                }
+            }
         }
 
         $pageInfo = (array) ($data['orders']['pageInfo'] ?? []);
         $hasMore = ($pageInfo['hasNextPage'] ?? false) === true && is_string($pageInfo['endCursor'] ?? null);
 
         return new RecoveredOrderPage(events: $events, nextCursor: $hasMore ? $pageInfo['endCursor'] : null, hasMore: $hasMore);
+    }
+
+    /**
+     * Sayfadaki iadelerden 34Pazar'da kaydı olanlar (`order_refunds`).
+     *
+     * @param  list<array<string, mixed>>  $nodes
+     * @return array<string, true>
+     */
+    private function recordedRefundIds(array $nodes): array
+    {
+        $ids = [];
+
+        foreach ($nodes as $node) {
+            foreach ((array) ($node['refunds'] ?? []) as $refund) {
+                $id = is_array($refund) ? PeaksiteOrderNormalizer::numericTail($refund['id'] ?? null) : null;
+
+                if ($id !== null) {
+                    $ids[] = $id;
+                }
+            }
+        }
+
+        if ($ids === []) {
+            return [];
+        }
+
+        return array_fill_keys(TenantContext::runAsSystem(fn (): array => OrderRefund::query()
+            ->where('channel_connection_id', $this->connection->id)
+            ->whereIn('external_refund_id', $ids)
+            ->pluck('external_refund_id')
+            ->map(static fn (mixed $id): string => (string) $id)
+            ->all()), true);
+    }
+
+    /**
+     * GraphQL siparişinin iadeleri → `refunds/create` webhook `resource` biçimi.
+     *
+     * @param  array<string, mixed>  $node
+     * @param  array<string, mixed>  $order  `resourceFromGraphql` çıktısı
+     * @return list<array<string, mixed>>
+     */
+    public static function refundsFromGraphql(array $node, array $order): array
+    {
+        $amount = static fn (mixed $money): ?string => is_array($money) && is_numeric($money['amount'] ?? null) ? (string) $money['amount'] : null;
+        $refunds = [];
+
+        foreach ((array) ($node['refunds'] ?? []) as $refund) {
+            $id = is_array($refund) ? PeaksiteOrderNormalizer::numericTail($refund['id'] ?? null) : null;
+
+            if ($id === null) {
+                continue;
+            }
+
+            $refunds[] = [
+                'id' => $refund['id'],
+                'legacy_resource_id' => (int) $id,
+                'order_id' => $order['legacy_resource_id'],
+                'order_source_name' => $order['source_name'],
+                'order_created_at' => $order['created_at'],
+                'amount' => $amount($refund['totalRefunded'] ?? null),
+                'shipping_amount' => $amount($refund['shippingRefunded'] ?? null),
+                'note' => $refund['note'] ?? null,
+                'created_at' => $refund['createdAt'] ?? null,
+                'line_items' => array_map(static fn (array $item): array => [
+                    'order_item_id' => PeaksiteOrderNormalizer::numericTail($item['lineItemId'] ?? null),
+                    'quantity' => (int) ($item['quantity'] ?? 0),
+                    'subtotal' => $amount($item['subtotal'] ?? null),
+                    'restock' => ($item['restocked'] ?? false) === true,
+                ], array_values(array_filter((array) ($refund['refundLineItems'] ?? []), 'is_array'))),
+            ];
+        }
+
+        return $refunds;
     }
 
     /**
