@@ -209,7 +209,8 @@ final class SiteSprintOneTest extends TestCase
         $html = $this->get('/')->getContent();
         $footer = explode('<footer', $html, 2)[1] ?? '';
 
-        $this->assertStringContainsString(e(config('site.operator')), $footer);
+        $this->assertStringNotContainsString(config('site.owner'), $footer);
+        $this->assertStringNotContainsString('wa.me', $footer);
         $this->assertStringContainsString(config('site.street'), $footer);
         $this->assertStringContainsString('Künye', $footer);
         $this->assertStringNotContainsString('Vergi', $footer);
