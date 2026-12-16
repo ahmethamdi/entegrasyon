@@ -39,4 +39,9 @@ return [
     // Blog yazılarının Markdown dizini. Ayar olarak durur ki testler
     // gerçek içeriğe dokunmadan fikstür dizinine çevirebilsin.
     'blog_path' => resource_path('content/blog'),
+
+    // Yardım yazıları (/yardim/{slug}): "nasıl yapılır" soruları. Blog ile
+    // aynı biçim ve ayrıştırıcı; ayrı dizin, çünkü adresleri /yardim altında
+    // ve blog listesine karışmazlar.
+    'help_path' => resource_path('content/help'),
 ];

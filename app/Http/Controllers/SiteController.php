@@ -273,6 +273,7 @@ final class SiteController extends Controller
     public function helpIndex(Request $request): View
     {
         return $this->page('site.help.index', $request, [
+            'articles' => $this->helpArticles()->all(),
             'guides' => array_values(array_filter($this->channelList(), fn (array $c): bool => $this->hasGuide($c['code']))),
         ]);
     }
@@ -281,7 +282,20 @@ final class SiteController extends Controller
     {
         $type = ChannelType::query()->where('code', $channel)->first(['code', 'name', 'kind', 'adapter_class', 'is_active']);
 
-        abort_if($type === null || ! $this->hasGuide($type->code), 404);
+        if ($type === null || ! $this->hasGuide($type->code)) {
+            // Kanal rehberi değilse aynı adres alanındaki yardım yazısı
+            // (/yardim/{slug}). Kapalı bir kanalın kodu yazı adı olamaz:
+            // yazı adları kanal kodlarıyla çakışmayacak biçimde seçilir.
+            $articles = $this->helpArticles();
+            $article = $articles->find($channel);
+
+            abort_if($article === null, 404);
+
+            return $this->page('site.help.article', $request, [
+                'post' => $article,
+                'related' => $articles->related($article, 3),
+            ]);
+        }
 
         return $this->page('site.help.channel', $request, [
             'channel' => $this->presentChannel($type),
@@ -290,6 +304,11 @@ final class SiteController extends Controller
             'installPublic' => (bool) config("services.{$type->code}.listing_public", false),
             'faqs' => HelpController::channelQuestions(),
         ]);
+    }
+
+    private function helpArticles(): Blog
+    {
+        return new Blog((string) config('site.help_path', resource_path('content/help')));
     }
 
     /** Rehber yalnız AÇIK ve panelden bağlanma tanımı olan kanal için. */
@@ -336,6 +355,9 @@ final class SiteController extends Controller
             if ($this->hasGuide($channel['code'])) {
                 $urls[] = ['loc' => route('site.help.channel', $channel['code']), 'lastmod' => null];
             }
+        }
+        foreach ($this->helpArticles()->all() as $article) {
+            $urls[] = ['loc' => route('site.help.channel', $article->slug), 'lastmod' => $article->updatedAt ?? $article->publishedAt];
         }
 
         foreach (Solutions::all() as $slug => $solution) {

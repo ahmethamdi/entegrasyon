@@ -86,4 +86,36 @@ final class ChannelGuideTest extends TestCase
         $this->assertStringContainsString(route('site.help').'</loc>', $xml);
         $this->assertStringContainsString(route('site.help.channel', 'trendyol').'</loc>', $xml);
     }
+
+    /**
+     * Yardım yazıları (/yardim/{slug}) kanal rehberleriyle aynı adres
+     * alanında: kanal değilse yazı aranır, ikisi de yoksa 404. Gelecek
+     * tarihli yazı gizli kalır; yazılar listede ve site haritasında.
+     */
+    #[Test]
+    public function help_articles_share_the_address_space_with_guides(): void
+    {
+        config(['site.help_path' => base_path('tests/Fixtures/help')]);
+
+        $this->get('/yardim/ornek-nasil-yapilir')->assertOk()
+            ->assertSee('Örnek nasıl yapılır?')
+            ->assertSee('Birinci adım')
+            ->assertSee('<link rel="canonical" href="'.route('site.help.channel', 'ornek-nasil-yapilir').'"', false)
+            ->assertSee('"@type":"Article"', false);
+
+        $this->get('/yardim/gelecek-yazi')->assertNotFound();
+        $this->get('/yardim/olmayan')->assertNotFound();
+        $this->get('/yardim/trendyol')->assertOk()->assertSee('Trendyol nasıl bağlanır');
+
+        $this->get('/yardim')->assertOk()
+            ->assertSee('/yardim/ornek-nasil-yapilir')
+            ->assertDontSee('/yardim/gelecek-yazi');
+
+        $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
+        $this->assertStringContainsString(route('site.help.channel', 'ornek-nasil-yapilir').'</loc>', $xml);
+        $this->assertStringNotContainsString('gelecek-yazi', $xml);
+
+        // Blog listesine karışmaz.
+        $this->get('/blog')->assertOk()->assertDontSee('ornek-nasil-yapilir');
+    }
 }

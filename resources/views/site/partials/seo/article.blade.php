@@ -7,14 +7,16 @@
 --}}
 @php
     /** @var \App\Support\Site\BlogPost $post */
+    // Yardım yazıları aynı şemayı kendi adresleriyle kullanır ($articleUrl).
+    $articleUrl ??= route('site.blog.show', $post->slug);
     $article = [
         '@context' => 'https://schema.org',
-        '@type' => 'BlogPosting',
+        '@type' => $articleType ?? 'BlogPosting',
         'headline' => $post->title,
         'description' => $post->description,
         'inLanguage' => 'tr',
-        'url' => route('site.blog.show', $post->slug),
-        'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => route('site.blog.show', $post->slug)],
+        'url' => $articleUrl,
+        'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $articleUrl],
         'datePublished' => $post->publishedAt->toAtomString(),
         'dateModified' => $post->modifiedAt()->toAtomString(),
         'wordCount' => $post->wordCount,
