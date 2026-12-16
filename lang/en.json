@@ -544,7 +544,7 @@
     "Shopify yetkilendirmesi tamamlanmadı.": "Shopify authorization wasn't completed.",
     "Shopify'da onay verilmedi; planın değişmedi.": "The charge wasn't approved in Shopify; your plan didn't change.",
     "Shopify'da onayla": "Approve in Shopify",
-    "Silmez, taslağa çeker. Silme geri alınamaz ve kanaldaki yorumları, sıralamayı ve arama geçmişini de götürürdü.": "No, it moves it to draft. Deleting can't be undone and would also wipe out its reviews, ranking and search history on the channel.",
+    "Silmez. Kaldırmayı destekleyen kanallarda ürün yalnız yayından çekilir: Shopify'da arşivlenir, WooCommerce'te taslağa alınır, Etsy'de pasife alınır. Silme geri alınamaz ve kanaldaki yorumları, sıralamayı ve arama geçmişini de götürürdü. Trendyol, Hepsiburada, N11, Çiçeksepeti ve Pazarama'da kaldırma bu sürümde 34Pazar'dan yapılmaz; ürünü kanalın kendi panelinden satışa kapatın.": "No. On channels that support removal the product is only taken offline: archived on Shopify, set to draft on WooCommerce, deactivated on Etsy. Deleting can't be undone and would also wipe out its reviews, ranking and search history on the channel. On Trendyol, Hepsiburada, N11, Çiçeksepeti and Pazarama removal isn't done from 34Pazar in this version; take the product off sale in the channel's own panel.",
     "Sipariş": "Order",
     "Sipariş alındı": "Order received",
     "Sipariş ara": "Search orders",

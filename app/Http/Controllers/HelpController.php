@@ -188,7 +188,7 @@ final class HelpController extends Controller
                     ],
                     [
                         'q' => __('Ürünü kanaldan kaldırmak siler mi?'),
-                        'a' => __('Silmez, taslağa çeker. Silme geri alınamaz ve kanaldaki yorumları, sıralamayı ve arama geçmişini de götürürdü.'),
+                        'a' => __('Silmez. Kaldırmayı destekleyen kanallarda ürün yalnız yayından çekilir: Shopify\'da arşivlenir, WooCommerce\'te taslağa alınır, Etsy\'de pasife alınır. Silme geri alınamaz ve kanaldaki yorumları, sıralamayı ve arama geçmişini de götürürdü. Trendyol, Hepsiburada, N11, Çiçeksepeti ve Pazarama\'da kaldırma bu sürümde 34Pazar\'dan yapılmaz; ürünü kanalın kendi panelinden satışa kapatın.'),
                     ],
                     [
                         'q' => __('Ürünüm “gönderilecek bir şey yok” diyor.'),
