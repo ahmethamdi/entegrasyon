@@ -522,6 +522,7 @@ final class SiteController extends Controller
             'wordmark' => ChannelLogo::isWordmark($type->code),
             'icon' => ChannelLogo::icon($type->code),
             'marketplace' => $type->kind === 'marketplace',
+            'erp' => $type->kind === 'erp',
             // S15 · sitede "çalışır" denen her satır sertifikasyon matrisinden
             // (adaptör arayüzü + test + kanıt); elle yazılmaz.
             'cargoPush' => $works[ChannelCapability::SHIPMENT->value],

@@ -20,6 +20,7 @@ Dosyalar yerelde durur (CDN'den yüklenmez).
 | Amazon | amazon.png | https://www.amazon.com.tr/favicon.ico | Resmî favicon (48×48); simple-icons'ta yok |
 | İdefix | idefix.png | https://asset.idefix.com/images/app-icons/180x180.png | Resmî apple-touch-icon (180×180), 24 Eki 2026 |
 | Ticimax | — | ticimax.com Cloudflare doğrulaması arkasında, logo alınamadı | Kartta yalnız ad gösterilir |
+| JTL-Wawi | jtl.png | https://www.jtl-software.com/wp-content/themes/jtl/dist/images/favicons/apple-touch-icon-180x180.png | Resmî apple-touch-icon (180×180), 17 Ara 2026 |
 
 ## Kare ikonlar (`icon/`) — kartlar ve menü için (21 Eki 2026)
 
@@ -38,6 +39,7 @@ Kartlarda aynı boyutlu kare kutu kullanılır; yazı-logosu yerine markanın ka
 | eBay | icon/ebay.png | https://pages.ebay.com/favicon.ico (64×64) |
 | İdefix | icon/idefix.png | https://asset.idefix.com/images/app-icons/180x180.png (128'e küçültüldü) |
 | Ticimax | — | Logo alınamadı; kartta gri kare içinde "T" harf rozeti (logo değil) |
+| JTL-Wawi | icon/jtl.png | Yukarıdaki apple-touch-icon (128'e küçültüldü), 17 Ara 2026 |
 
 ## Kargo ve fatura/ERP firmaları (`icon/`) — 13 Kas 2026
 

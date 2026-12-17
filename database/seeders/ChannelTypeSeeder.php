@@ -808,6 +808,41 @@ class ChannelTypeSeeder extends Seeder
                 'is_active' => true,
             ],
         );
+
+        // JTL-Wawi — Alman ERP'si (17 Ara 2026 kullanıcı kararı: sitede
+        // "Yakında" görünsün). ADAPTER YOK → `adapter_class` NULL
+        // (uydurma sınıf adı sertifikasyon sözleşme testini bozar; NULL
+        // satırı o test dışarıda bırakır). Bütün yetenekler kapalı; kanal KAPALI doğar → panelde bağlanma
+        // seçeneği çıkmaz, sitede yalnız "Yakında" listesinde görünür.
+        // API: JTL ERP API (OnPremise anahtar ya da Cloud OAuth),
+        // developer.jtl-software.com.
+        $this->upsert(
+            ['code' => 'jtl'],
+            [
+                'name' => 'JTL-Wawi',
+                'kind' => 'erp',
+                'adapter_class' => null,
+                'capabilities' => [
+                    'catalog' => false,
+                    'catalog_import' => false,
+                    'inventory' => false,
+                    'pricing' => false,
+                    'orders' => false,
+                    'taxonomy' => false,
+                    'approval' => false,
+                    'fulfillment' => false,
+                ],
+                'rate_limit_profile' => [
+                    'requests_per_second' => 1,
+                    'burst_capacity' => 1,
+                    'max_concurrent' => 1,
+                    'max_inventory_batch' => 50,
+                    'max_price_batch' => 50,
+                ],
+                'supports_webhooks' => false,
+                'is_active' => false,
+            ],
+        );
     }
 
     /**

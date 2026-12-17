@@ -30,10 +30,10 @@
     $locative = [
         'trendyol' => "Trendyol'da", 'shopify' => "Shopify'da", 'woocommerce' => "WooCommerce'te",
         'etsy' => "Etsy'de", 'ebay' => "eBay'de", 'hepsiburada' => "Hepsiburada'da",
-        'kaufland' => "Kaufland'da", 'idefix' => "İdefix'te",
+        'kaufland' => "Kaufland'da", 'idefix' => "İdefix'te", 'jtl' => "JTL-Wawi'de",
     ];
     $loc = $locative[$code] ?? "{$name} mağazanda";
-    $kind = $channel['marketplace'] ? 'Pazaryeri' : 'E-ticaret sitesi';
+    $kind = ($channel['erp'] ?? false) ? 'ERP / stok yazılımı' : ($channel['marketplace'] ? 'Pazaryeri' : 'E-ticaret sitesi');
 
     $w = $channel['works'] ?? [];
     $st = $channel['status'] ?? [];
@@ -156,6 +156,8 @@
     </section>
 
     {{-- ═══════════════════════════════════ NE ÇALIŞIR (matristen) --}}
+    {{-- Hiçbir yeteneği hazır olmayan yakında kanalında tablo yalnız "kanalın panelinde" satırlarından oluşurdu (JTL-Wawi, 17 Ara 2026). --}}
+    @if ($isOn || in_array(true, $w, true))
     <section class="section" aria-labelledby="calisan-h2">
         <div class="wrap">
             <div class="section-head">
@@ -178,6 +180,7 @@
             @include('site.partials.proof-legend')
         </div>
     </section>
+    @endif
 
     {{-- ═══════════════════════════════════ BAĞLANTI (panelin gerçek formundan) --}}
     <section class="section bg-soft home-band" aria-labelledby="baglanti-h2">

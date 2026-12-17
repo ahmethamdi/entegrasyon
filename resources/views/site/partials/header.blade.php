@@ -24,7 +24,8 @@
     $abroad = ['amazon', 'ebay', 'etsy', 'otto', 'kaufland'];
     $byCode = collect($channels ?? [])->keyBy('code');
     $pick = fn (array $codes) => collect($codes)->map(fn ($c) => $byCode->get($c))->filter()->values()->all();
-    $stores = collect($channels ?? [])->filter(fn ($c) => ! $c['marketplace'])->values()->all();
+    // ERP (JTL-Wawi) e-ticaret altyapısı değil; menüde rozet de yok → yalnız Entegrasyonlar sayfasında "Yakında".
+    $stores = collect($channels ?? [])->filter(fn ($c) => ! $c['marketplace'] && ! ($c['erp'] ?? false))->values()->all();
 
     $groups = [
         'pazaryerleri' => [
