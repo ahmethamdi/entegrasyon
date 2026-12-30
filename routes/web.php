@@ -57,6 +57,7 @@ use App\Http\Controllers\ShopifyInstallController;
 use App\Http\Controllers\ShopifyOAuthController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SmsSettingsController;
+use App\Http\Controllers\StockForecastController;
 use App\Http\Controllers\SupplierSourceController;
 use App\Http\Controllers\SyncFailureController;
 use App\Http\Controllers\TeamController;
@@ -482,6 +483,10 @@ Route::middleware(['auth', 'verified', 'tenant', 'tenant.can'])->group(function 
 
     // S11 · "Fazla satış yok" kanıt ekranı — son 30 günün ölçülmüş rakamları.
     Route::get('/reports/oversell', [OversellReportController::class, 'index'])->name('reports.oversell');
+
+    // Stok bitiş tahmini — satış hızından kalan gün ve sipariş önerisi.
+    // Salt okunur; ?format=csv sipariş listesini indirir.
+    Route::get('/reports/stock-forecast', [StockForecastController::class, 'index'])->name('reports.stock-forecast');
 
     // Kargo bildirimi — satıcı takip numarasını TEK yerden girer, sipariş
     // geldiği kanala gönderilir (Shopify, Woo). Siparişin kendisi yine

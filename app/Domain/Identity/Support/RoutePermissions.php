@@ -82,6 +82,7 @@ final class RoutePermissions
         'approvals.index' => P::CATALOG_VIEW,
         'reconciliation.index' => P::CATALOG_VIEW,
         'reports.oversell' => P::CATALOG_VIEW,
+        'reports.stock-forecast' => P::STOCK_VIEW,
         'failures.index' => P::CATALOG_VIEW,
         'metrics.index' => P::CATALOG_VIEW,
 

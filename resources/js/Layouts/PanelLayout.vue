@@ -93,6 +93,8 @@ const navGroups = [
         heading: k('Katalog'),
         icon: ICONS.catalog,
         items: [
+            // Satış hızından kalan gün ve sipariş önerisi (salt okunur).
+            { href: '/reports/stock-forecast', label: k('Stok tahmini'), perm: 'stock.view' },
             { href: '/suppliers', label: k('Tedarikçi XML'), perm: 'catalog.view' },
             // Onaylar günlük işe yakın: Trendyol'un red sebebi burada.
             { href: '/approvals', label: k('Kanal onayları'), perm: 'catalog.view' },
