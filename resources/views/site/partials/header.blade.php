@@ -28,6 +28,7 @@
     $links = fn (array $items): array => array_map(fn ($i) => [$i['label'], $i['url'], $i['hint'] ?? '', $i['icon'] ?? null], $items);
     $serviceIcons = ['kurulum-ve-veri-tasima' => 'upload', 'shopify-magaza-kurulumu' => 'store', 'woocommerce-magaza-ve-entegrasyon' => 'store', 'egitim' => 'people'];
     $demo = ($demoAvailable ?? false) && ! $loggedIn;
+    $tools = \App\Support\Site\Landing::menu($lang);
 
     $groups = [
         'ozellikler' => [
@@ -53,7 +54,7 @@
         'kaynaklar' => [
             'label' => $t('Kaynaklar', 'Resources', 'Ressourcen'),
             'match' => ['faq', 'docs', 'changelog', 'getting-started'],
-            'columns' => [['title' => null, 'links' => $tr ? [
+            'columns' => array_values(array_filter([['title' => $tr ? 'Rehberler' : null, 'links' => $tr ? [
                 ['Kanal bağlama rehberleri', route('site.help'), 'Her kanal için adım adım anlatım', 'link'],
                 ['Sık sorulanlar', $u('faq'), 'Kısa cevaplar', 'question'],
                 ['Blog', route('site.blog'), 'E-ticaret ve pazaryeri yazıları', 'pen'],
@@ -64,7 +65,10 @@
                 [$t('', 'Documentation', 'Dokumentation'), $u('docs'), $t('', 'Every screen of the panel', 'Alle Bereiche des Panels'), 'book'],
                 [$t('', 'FAQ', 'Häufige Fragen'), $u('faq'), $t('', 'Short answers', 'Kurz beantwortet'), 'question'],
                 [$t('', 'Changelog', 'Neuerungen'), $u('changelog'), $t('', 'What we added recently', 'Was zuletzt dazukam'), 'calendar'],
-            ]]],
+            ]],
+                // Hesaplama araçları ve sözlük yalnız Türkçe (`Landing::menu`).
+                ['title' => 'Ücretsiz araçlar', 'links' => array_map(fn ($i) => [...$i, null], $tools)],
+            ], fn ($c) => $c['links'] !== [])),
         ],
         'kurumsal' => [
             'label' => $t('Kurumsal', 'Company', 'Unternehmen'),

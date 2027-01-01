@@ -40,6 +40,7 @@
             ['Sık sorulanlar', $u('faq')],
             ['Belgeler', route('site.en.docs')],
             ['Sürüm notları', route('site.en.changelog')],
+            ...array_map(fn ($i) => [$i[0], $i[1]], \App\Support\Site\Landing::menu('tr')),
         ] : [
             [$t('', 'Getting started', 'Erste Schritte'), $u('getting-started')],
             [$t('', 'Documentation', 'Dokumentation'), $u('docs')],
