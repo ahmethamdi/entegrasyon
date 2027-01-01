@@ -6,6 +6,8 @@ namespace Tests\Feature\Site;
 
 use App\Support\Security\FormShield;
 use App\Support\Site\ContactForm;
+use App\Support\Site\Landing;
+use App\Support\Site\Pairs;
 use App\Support\Site\Services;
 use App\Support\Site\SiteText;
 use App\Support\Site\SiteUrl;
@@ -67,6 +69,9 @@ final class ThreeLanguageSiteTest extends TestCase
                 'solution' => [...array_keys(Solutions::all()), ...array_keys(Solutions::problems())],
                 // Ayrı sayfası olmayan hizmet, hizmetler sayfasının bölümüdür.
                 'service' => array_keys(array_filter(Services::all(), fn (array $s): bool => $s['detail'])),
+                // İkili sayfası: burada açık olan iki kanalınki, yazıldığı dillerde.
+                'pair' => array_values(array_filter(['shopify-trendyol', 'shopify-kaufland'], fn (string $slug): bool => Pairs::has($slug, $lang))),
+                'tool' => array_column(Landing::tools(), 'slug'),
                 default => [null],
             };
             foreach ($params as $param) {

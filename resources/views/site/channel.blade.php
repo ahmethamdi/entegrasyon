@@ -309,6 +309,7 @@
             <div class="mt-7">
                 @include('site.partials.channel-list', ['channels' => $others, 'mini' => true])
             </div>
+            @include('site.partials.ilgili', ['links' => $pairLinks, 'class' => 'mt-8 flex flex-wrap gap-x-8 gap-y-3', 'bag' => 'fk-link'])
         </section>
     @endif
 

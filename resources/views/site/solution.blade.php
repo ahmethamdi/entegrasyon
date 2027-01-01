@@ -219,6 +219,10 @@
                 @endforeach
             </ul>
             @include('site.partials.ilgili', ['links' => $relatedArticles])
+            @if ($lang === 'tr' && $solution['slug'] === 'fiyat-kurallari')
+                {{-- Fiyatı belirlemenin aracı: kural yazmadan önce hedef fiyat hesaplanır. --}}
+                @include('site.partials.ilgili', ['links' => array_map(fn ($m) => ['label' => $m[0], 'url' => $m[1]], array_slice(\App\Support\Site\Landing::menu('tr'), 0, 2)), 'class' => 'mt-3 flex flex-wrap gap-x-8 gap-y-3'])
+            @endif
         </div>
     </section>
 

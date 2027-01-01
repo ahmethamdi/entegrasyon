@@ -99,6 +99,21 @@ return [
     ],
 
     // ─────────────────────────────── hizmetler
+    'tools' => [
+        'tr' => ['Pazaryeri hesaplama araçları: kâr, fiyat, barkod', 'Pazaryerinde satış yapanlar için ücretsiz araçlar: ürün başına kâr, hedef kâra göre satış fiyatı ve EAN-13 barkod kontrolü. Üyelik gerekmez.'],
+    ],
+    'tool:kar-hesaplama' => [
+        'tr' => ['Pazaryeri kâr hesaplama: komisyon, kargo, KDV', 'Satış fiyatını, komisyon oranını, kargoyu, KDV oranını ve alış maliyetini gir; bir satıştan elinde ne kaldığını ve kâr yüzdeni kalem kalem gör.'],
+    ],
+    'tool:satis-fiyati-hesaplama' => [
+        'tr' => ['Satış fiyatı hesaplama: hedef kâra göre fiyat', 'Ürünün maliyetini ve hedeflediğin kârı gir; komisyon, kargo ve KDV düşüldükten sonra o kârı bırakan satış fiyatını ve başabaş fiyatını öğren.'],
+    ],
+    'tool:barkod-kontrol' => [
+        'tr' => ['Barkod kontrol aracı: EAN-13 doğrulama', 'EAN-13, EAN-8 ve UPC barkodlarını tek tek ya da liste hâlinde doğrula. 12 haneli kodun kontrol rakamını bul, hatalı satırları sebebiyle gör.'],
+    ],
+    'glossary' => [
+        'tr' => ['E-ticaret terimleri sözlüğü: SKU, barkod, buybox', 'SKU nedir, buybox ne demek, mutabakat ne işe yarar? Pazaryerinde satış yaparken karşına çıkan terimlerin kısa ve anlaşılır açıklamaları tek sayfada.'],
+    ],
     'services' => [
         'tr' => ['E-ticaret entegrasyon ve Shopify kurulum hizmeti', 'Shopify Partner ajansı 34Devs\'ten 34Pazar kurulumu, Shopify ve WooCommerce mağaza kurulumu, ERP, depo ve tedarikçi entegrasyonu. Fiyat yazılı teklifle.'],
         'en' => ['Marketplace integration and Shopify setup services', 'From Shopify Partner agency 34Devs: 34Pazar setup, Shopify and WooCommerce stores, and ERP, warehouse and supplier integrations. Priced by written quote.'],

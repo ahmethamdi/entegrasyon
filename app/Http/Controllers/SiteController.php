@@ -19,6 +19,8 @@ use App\Support\Security\FormShield;
 use App\Support\Site\Blog;
 use App\Support\Site\ContactForm;
 use App\Support\Site\Faq;
+use App\Support\Site\Landing;
+use App\Support\Site\Pairs;
 use App\Support\Site\Related;
 use App\Support\Site\Seo;
 use App\Support\Site\Services;
@@ -98,7 +100,49 @@ final class SiteController extends Controller
 
     public function channels(Request $request, string $lang = 'tr'): View
     {
-        return $this->page('site.channels', $request, $lang, 'channels');
+        return $this->page('site.channels', $request, $lang, 'channels', ['pairLinks' => Pairs::links($this->channelList(), $lang)]);
+    }
+
+    /**
+     * Kanal ikilisi sayfası ("Shopify + Trendyol"). İki kanaldan biri kapalıysa
+     * ya da metin bu dilde yazılmadıysa 404: bağlanamayan ikili vaat edilmez.
+     */
+    public function pair(Request $request, string $slug, string $lang = 'tr'): View
+    {
+        $channels = $this->channelList();
+        $pair = Pairs::find($slug, $lang, $channels);
+
+        abort_if($pair === null, 404);
+
+        return $this->page('site.pair', $request, $lang, ['pair', $slug], [
+            'seo' => ['title' => $pair['seo'][0], 'description' => $pair['seo'][1]],
+            'pair' => $pair,
+            'otherPairs' => Pairs::related($slug, $channels, $lang),
+            'guideLink' => $lang === 'tr' && $pair['guide'] !== null ? $this->helpArticles()->find($pair['guide']) : null,
+        ]);
+    }
+
+    /** Hesaplama araçları: tarayıcıda çalışır, sunucuya veri gelmez. */
+    public function tools(Request $request, string $lang = 'tr'): View
+    {
+        return $this->page('site.tools.index', $request, $lang, 'tools', ['tools' => Landing::tools()]);
+    }
+
+    public function tool(Request $request, string $slug, string $lang = 'tr'): View
+    {
+        $tool = Landing::tool($slug);
+
+        abort_if($tool === null, 404);
+
+        return $this->page("site.tools.{$slug}", $request, $lang, ['tool', $slug], [
+            'tool' => $tool,
+            'otherTools' => array_values(array_filter(Landing::tools(), fn (array $t): bool => $t['slug'] !== $slug)),
+        ]);
+    }
+
+    public function glossary(Request $request, string $lang = 'tr'): View
+    {
+        return $this->page('site.glossary', $request, $lang, 'glossary', ['terms' => Landing::glossary()]);
     }
 
     /**
@@ -133,6 +177,7 @@ final class SiteController extends Controller
             'hasGuide' => $this->hasGuide($type->code),
             'relatedSolutions' => Related::channelSolutions($presented, $lang),
             'relatedArticles' => $this->related()->channelArticles($type->code, $lang),
+            'pairLinks' => Pairs::links($this->channelList(), $lang, $type->code),
             'channelFaqs' => SiteText::panelNames(HelpController::channelQuestions(), $lang),
         ]);
     }
@@ -368,6 +413,8 @@ final class SiteController extends Controller
                 'channel' => array_map(fn (array $c): array => [$page, $c['code']], $this->channelList()),
                 'solution' => array_map(fn (string $slug): array => [$page, $slug], [...array_keys(Solutions::all()), ...array_keys(Solutions::problems())]),
                 'service' => array_map(fn (string $slug): array => [$page, $slug], array_keys(array_filter(Services::all(), fn (array $s): bool => $s['detail']))),
+                'pair' => array_map(fn (string $slug): array => [$page, $slug], Pairs::open($this->channelList())),
+                'tool' => array_map(fn (array $t): array => [$page, $t['slug']], Landing::tools()),
                 default => [[$page, null]],
             }];
         }

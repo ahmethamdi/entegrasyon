@@ -52,5 +52,10 @@
         </ul>
     </section>
 
+    <section class="wrap pb-12 lg:pb-16" aria-labelledby="yardim-araclar">
+        <h2 id="yardim-araclar" class="heading-2">Hesaplama araçları ve sözlük</h2>
+        @include('site.partials.ilgili', ['links' => array_map(fn ($m) => ['label' => $m[0], 'url' => $m[1]], \App\Support\Site\Landing::menu('tr')), 'bag' => 'fk-link'])
+    </section>
+
     @include('site.partials.cta')
 @endsection

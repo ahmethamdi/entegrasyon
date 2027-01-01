@@ -66,6 +66,8 @@
     @include('site.partials.seo.organization')
     @stack('jsonld')
     @vite(['resources/css/site.css', 'resources/js/site.js'])
+    {{-- Yalnız o sayfanın dosyaları (hesaplama araçları). --}}
+    @stack('varliklar')
 </head>
 <body>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-ink focus:px-4 focus:py-3 focus:font-semibold focus:text-white">

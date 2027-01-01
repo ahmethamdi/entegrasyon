@@ -55,6 +55,7 @@
                     @endforeach
                 </ol>
             @endif
+            @include('site.partials.ilgili', ['links' => array_map(fn ($m) => ['label' => $m[0], 'url' => $m[1]], \App\Support\Site\Landing::menu('tr')), 'class' => 'mt-16 flex flex-wrap gap-x-8 gap-y-3', 'bag' => 'fk-link'])
         </div>
     </section>
 
