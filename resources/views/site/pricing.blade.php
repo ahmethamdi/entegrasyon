@@ -27,7 +27,7 @@
 
 @php
     $en = ($lang ?? 'tr') === 'en';
-    $t = fn (string $tr, string $enText): string => $en ? $enText : $tr;
+    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
 
     $freePlan = collect($plans)->first(fn ($p) => (float) $p['priceMonthly'] === 0.0);
     $limit = fn (?int $v, string $unit): string => $v === null ? $t('sınırsız', 'unlimited')." {$unit}" : number_format($v, 0, ',', '.')." {$unit}";

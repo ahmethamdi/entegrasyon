@@ -182,15 +182,20 @@ final class SiteSprintOneTest extends TestCase
     }
 
     #[Test]
-    public function a_channel_without_an_official_icon_shows_no_letter_logo(): void
+    public function every_listed_channel_shows_its_icon_and_a_missing_one_is_never_a_letter(): void
     {
-        DB::table('channel_types')->where('code', 'ticimax')->update(['is_active' => true]);
+        DB::table('channel_types')->whereIn('code', ['ticimax', 'peaksite'])->update(['is_active' => true]);
 
         $html = $this->get('/entegrasyonlar')->assertOk()->getContent();
 
-        $this->assertStringContainsString('Ticimax', $html);
-        $this->assertStringNotContainsString('channel-icon__letter', $html);
-        $this->assertStringContainsString('channel-icon--none', $html);
+        // 1 Oca 2027: bu iki kart boş kutuydu.
+        $this->assertStringContainsString('images/channels/icon/ticimax.png', $html);
+        $this->assertStringContainsString('images/channels/icon/peaksite.svg', $html);
+        $this->assertStringNotContainsString('channel-icon--none', $html);
+
+        $missing = view('site.partials.channel-icon', ['ch' => ['code' => 'yok', 'name' => 'Yok', 'icon' => null]])->render();
+        $this->assertStringContainsString('channel-icon--none', $missing);
+        $this->assertSame('', trim(strip_tags($missing)));
     }
 
     #[Test]

@@ -12,7 +12,7 @@
 
 @php
     $en = $lang === 'en';
-    $t = fn (string $tr, string $enText): string => $en ? $enText : $tr;
+    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
     $faqs = $copy['faqs'];
     $proofSource = app(\App\Support\Site\SiteProof::class);
     $ruleCapability = [

@@ -11,8 +11,8 @@
  * 2022) bunu izinsiz veri aktarımı saydı. Fontsource dosyaları derlemeye
  * girer ve kendi alan adımızdan sunulur.
  */
-@import '@fontsource-variable/archivo/wdth.css';
-@import '@fontsource-variable/inter-tight/wght.css';
+@import '@fontsource-variable/stack-sans-headline/wght.css';
+@import '@fontsource-variable/stack-sans-text/wght.css';
 
 /*
  * `source(none)` + açık kaynak listesi: Tailwind yalnız site görünümlerini
@@ -20,13 +20,17 @@
  * panelde kullanılan yüzlerce sınıfla şişerdi.
  */
 @import 'tailwindcss' source(none);
+/* Sayfa gruplarının kendi dosyaları (1 Oca 2027): ortak bileşen burada, sayfaya özel stil orada. */
+@import './site/ana.css';
+@import './site/fiyat-kanal.css';
+@import './site/ozellik-cozum.css';
 @source '../views/site';
 @source '../js/site.js';
 
 @theme {
     /* Yazı ve zemin — nötr, hafif soğuk gri ailesi. */
-    --color-ink: #15171c;
-    --color-ink-2: #262a33;
+    --color-ink: #17151f;
+    --color-ink-2: #2b2836;
     --color-paper: #ffffff;
     --color-soft: #f6f7f9;
     /* Kontrast ölçüldü: #545a67 beyazda 6.9:1, soft (#f6f7f9) üstünde 6.45:1. */
@@ -44,6 +48,16 @@
     --color-brand-50: #fdf3f0;
     --color-brand-100: #fbe3dc;
 
+    /*
+     * Bölüm ve görsel zeminleri (1 Oca 2027): gri bant yerine renkli, açık
+     * tonlar. Panel ekranı bu zeminlerin üstünde durur. Hepsinde ink metin
+     * ve muted metin AA (4.5:1) geçer. Aynı sayfada en çok üçü kullanılır.
+     */
+    --color-tint-red: #ffe6de;
+    --color-tint-blue: #dfeafb;
+    --color-tint-green: #dcf1e4;
+    --color-tint-yellow: #fdedbf;
+
     /* Durum: "Aktif" rozeti. #067647 açık yeşil zeminde 5.4:1 (ölçüldü). */
     --color-ok: #067647;
     --color-ok-soft: #ecfdf3;
@@ -51,8 +65,8 @@
     /* 6 Kas 2026: koyu zemin tokenları (lacivert, koyu alt bilgi) kaldırıldı —
      * tam genişlik koyu zemin yok; koyu yalnız yazı ve ince çizgide. */
 
-    --font-display: 'Archivo Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
-    --font-sans: 'Inter Tight Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Stack Sans Headline Variable', 'Helvetica Neue', Arial, system-ui, sans-serif;
+    --font-sans: 'Stack Sans Text Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* ───────────────────────────────────────────────────── temel */
@@ -478,8 +492,9 @@
         display: inline-flex;
         align-items: center;
         min-height: 2.75rem;
-        font-size: 0.9875rem;
+        font-size: 0.9375rem;
         font-weight: 500;
+        white-space: nowrap;
         color: var(--color-ink-2);
     }
 
@@ -1135,25 +1150,9 @@
 @layer components {
     /*
      * 6 Kas 2026 · site sprint 1: tam genişlik lacivert/siyah zemin YOK
-     * (kullanıcının kesin kuralı). Üst çubuk, giriş, şerit ve alt bilgi açık
+     * (kullanıcının kesin kuralı). Giriş, şerit ve alt bilgi açık
      * zeminde; bölümler 1px çizgi + zemin tonuyla ayrılır.
      */
-    .topbar {
-        border-bottom: 1px solid var(--color-line);
-        background: var(--color-soft);
-        color: var(--color-muted);
-    }
-
-    .topbar a {
-        color: var(--color-ink);
-        font-weight: 600;
-    }
-
-    .topbar a:hover {
-        text-decoration: underline;
-        text-underline-offset: 0.2em;
-    }
-
     .site-footer {
         border-top: 1px solid var(--color-line);
         background: var(--color-soft);
@@ -1173,7 +1172,7 @@
 
     .home-hero__title {
         font-family: var(--font-display);
-        font-weight: 800;
+        font-weight: 700;
         font-size: clamp(2rem, 1.3rem + 2vw, 2.875rem);
         line-height: 1.1;
         letter-spacing: -0.025em;
@@ -1394,7 +1393,7 @@
     .home-step {
         font-family: var(--font-display);
         font-size: 2.25rem;
-        font-weight: 800;
+        font-weight: 700;
         line-height: 1;
         color: var(--color-brand-700);
     }
@@ -1402,7 +1401,7 @@
     /* Kanal logoları: yalnız logo + ad, durum rozeti yok. */
     .home-logos {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
         gap: 0.75rem;
     }
 
@@ -1453,7 +1452,7 @@
         color: #fff;
         font-family: var(--font-display);
         font-size: 0.875rem;
-        font-weight: 800;
+        font-weight: 700;
         line-height: 1;
         outline: 2px solid var(--color-brand);
         outline-offset: 3px;

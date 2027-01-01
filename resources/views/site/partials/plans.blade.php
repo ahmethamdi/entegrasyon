@@ -21,7 +21,7 @@
 @php
     $loggedIn = $isLoggedIn ?? false;
     $en = ($lang ?? 'tr') === 'en';
-    $t = fn (string $tr, string $enText): string => $en ? $enText : $tr;
+    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
     $href = $loggedIn ? url('/billing') : route('register');
     // Notlar RAKAM İÇERMEZ: limit veritabanında değişince not yalan kalmasın.
     $notes = $en

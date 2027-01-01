@@ -25,7 +25,7 @@
 
 @php
     $en = ($lang ?? 'tr') === 'en';
-    $t = fn (string $tr, string $enText): string => $en ? $enText : $tr;
+    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
     $proof = app(\App\Support\Site\SiteProof::class);
 
     $available = array_values(array_filter($channels, fn ($c) => $c['available']));

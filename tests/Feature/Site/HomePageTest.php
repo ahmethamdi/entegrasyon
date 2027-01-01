@@ -97,8 +97,8 @@ final class HomePageTest extends TestCase
     /**
      * Site sprint 1 (6 Kas 2026): giriş AÇIK zeminde ve panelin GERÇEK
      * ekranını gösterir (telefonda panelin kendi mobil görüntüsü); çizgili
-     * logo diyagramı ve "Nilvera ile e-fatura" şeridi YOK. Üst çubukta
-     * telefon YOK (kullanıcı kararı).
+     * logo diyagramı ve "Nilvera ile e-fatura" şeridi YOK. Üst şerit
+     * ve telefon numarası YOK (kullanıcı kararı).
      */
     #[Test]
     public function home_hero_is_light_and_shows_the_real_panel(): void
@@ -112,8 +112,10 @@ final class HomePageTest extends TestCase
         $this->assertStringNotContainsString('class="dg', $html);
         $this->assertStringNotContainsString('Nilvera ile e-fatura', $html);
         $this->assertStringNotContainsString('on-navy', $html);
-        $this->assertStringContainsString('class="topbar"', $html);
-        $this->assertStringNotContainsString('tel:', explode('<header', $html, 2)[0]);
+        // 1 Oca 2027: kişisel numaralı üst şerit kaldırıldı (kullanıcı kararı).
+        $this->assertStringNotContainsString('class="topbar"', $html);
+        $this->assertStringNotContainsString(config('site.whatsapp_display'), $html);
+        $this->assertStringNotContainsString('tel:', $html);
     }
 
     /**

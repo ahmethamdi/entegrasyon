@@ -18,7 +18,7 @@
 @php
     $en = ($lang ?? 'tr') === 'en';
     $loggedIn = $isLoggedIn ?? false;
-    $t = fn (string $tr, string $enText): string => $en ? $enText : $tr;
+    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
 
     $turkey = ['trendyol', 'hepsiburada', 'n11', 'pazarama', 'ciceksepeti', 'idefix'];
     $abroad = ['amazon', 'ebay', 'etsy', 'otto', 'kaufland'];
@@ -86,7 +86,7 @@
         </a>
 
         <nav aria-label="{{ $t('Ana gezinme', 'Main navigation') }}" class="hidden self-stretch xl:flex">
-            <ul class="flex items-stretch gap-6">
+            <ul class="flex items-stretch gap-4 2xl:gap-6">
                 @foreach ($groups as $key => $group)
                     <li class="mega-item flex items-center" data-mega>
                         <button type="button" class="nav-link gap-1" aria-expanded="false" aria-controls="mega-{{ $key }}" data-mega-button @if ($group['match'] && request()->routeIs(...$group['match'])) aria-current="page" @endif>

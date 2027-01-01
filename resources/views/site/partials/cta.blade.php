@@ -17,7 +17,7 @@
 @php
     $loggedIn = $isLoggedIn ?? false;
     $en = ($lang ?? 'tr') === 'en';
-    $t = fn (string $tr, string $enText): string => $en ? $enText : $tr;
+    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
     $hasFree = collect($plans ?? [])->contains(fn ($p) => (float) $p['priceMonthly'] === 0.0);
 @endphp
 <section class="cta-band" aria-labelledby="cta-baslik">

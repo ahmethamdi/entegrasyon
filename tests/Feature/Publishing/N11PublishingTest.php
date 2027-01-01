@@ -117,7 +117,8 @@ final class N11PublishingTest extends TestCase
             $this->assertSame('pending_approval', $listing->lifecycle_status);
         }
 
-        $this->assertMatchesRegularExpression('/"salePrice":100\.00/', $this->created[0]['raw'], 'Fiyat iki ondalıklı SAYI.');
+        // Varyantların gönderim sırası sözleşme değil: bütün istekler birlikte aranır.
+        $this->assertMatchesRegularExpression('/"salePrice":100\.00/', implode("\n", array_column($this->created, 'raw')), 'Fiyat iki ondalıklı SAYI.');
         $this->assertSame(0, DB::table('inventory_movements')->count());
     }
 
