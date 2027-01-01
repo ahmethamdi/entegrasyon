@@ -199,6 +199,45 @@ final class SiteSprintOneTest extends TestCase
     }
 
     #[Test]
+    public function the_address_is_only_on_the_imprint_and_legal_pages(): void
+    {
+        // 1 Oca 2027 kullanıcı kararı: adres, şehir ve ülke dolgu bilgi olarak yazılmaz.
+        // Alt bilgi ve JSON-LD layout'un; burada sayfanın KENDİ gövdesi ölçülür.
+        foreach (['/hakkimizda', '/iletisim', '/hizmetler', '/hizmetler/kurulum-ve-veri-tasima', '/ozellikler', '/sss'] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $main = explode('</main>', explode('<main', $html, 2)[1] ?? '', 2)[0];
+            $this->assertNotSame('', $main, "{$url}: <main> bulunamadı");
+
+            preg_match('#<meta name="description" content="([^"]*)"#', $html, $meta);
+            foreach ([config('site.street'), config('site.city'), config('site.postal_code')] as $part) {
+                $this->assertStringNotContainsString($part, $main.($meta[1] ?? ''), "{$url}: {$part}");
+            }
+        }
+
+        $this->get('/yasal/kunye')->assertSee(config('site.street'));
+    }
+
+    #[Test]
+    public function every_solution_page_shows_its_panel_shots_and_the_files_exist(): void
+    {
+        $sizes = require resource_path('content/panel-shots.php');
+        $pages = require resource_path('content/page-shots.php');
+
+        // Yeni çözüm eklenince görünümü de tanımlanmalı; eksikse sayfa sessizce görselsiz kalırdı.
+        $this->assertEqualsCanonicalizing([...array_keys(Solutions::all()), ...array_keys(Solutions::problems())], array_keys($pages));
+
+        foreach ($pages as $slug => $page) {
+            $html = $this->get("/cozumler/{$slug}")->assertOk()->getContent();
+            $this->assertCount(3, $page['adimlar'], $slug);
+            foreach ([$page['giris'][0], ...$page['adimlar']] as $name) {
+                $this->assertArrayHasKey($name, $sizes, "{$slug}: {$name}");
+                $this->assertFileExists(public_path("images/site/ozellik/{$name}.webp"));
+                $this->assertStringContainsString("images/site/ozellik/{$name}.webp", $html, "{$slug}: {$name}");
+            }
+        }
+    }
+
+    #[Test]
     public function the_footer_carries_no_address_and_links_to_the_imprint_that_does(): void
     {
         $html = $this->get('/')->getContent();

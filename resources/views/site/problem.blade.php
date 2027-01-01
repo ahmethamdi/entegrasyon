@@ -1,24 +1,33 @@
 {{--
     /cozumler/{slug} — İŞ SORUNUNA göre çözüm sayfası (6 Kas 2026 · site sprint 1).
-    İçerik `resources/content/problems.php`'den.
+    Metin `resources/content/problems.php`, kadrajlar `content/page-shots.php`.
 
-    Kalıp: sorun → çözüm → nasıl çalışır (gerçek ekran) → kanıt → çağrı.
-    KANIT tablosu sertifikasyon matrisinden (`$proofRows`, `$proofServices`
-    — SiteController::proofRows, SiteProof); sayfada elle durum yazılmaz.
+    Kalıp: sorun → bugün / 34Pazar ile → nasıl çalışır (gerçek ekran) → kanal
+    tablosu → çağrı. Tablo sertifikasyon matrisinden (`$proofRows`,
+    `$proofServices` — SiteController::proofRows, SiteProof); elle durum yazılmaz.
 --}}
 @extends('site.layout')
 
 @php
+    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
     $capLabels = [
-        'inventory' => 'Stok',
-        'order_import' => 'Sipariş alma',
-        'shipment' => 'Kargo bildirimi',
-        'product_import' => 'Ürün içe aktarma',
-        'publishing' => 'Ürün gönderme',
-        'price' => 'Fiyat',
+        'inventory' => $t('Stok', 'Stock'),
+        'order_import' => $t('Sipariş alma', 'Order import'),
+        'shipment' => $t('Kargo bildirimi', 'Shipment tracking'),
+        'product_import' => $t('Ürün içe aktarma', 'Product import'),
+        'publishing' => $t('Ürün gönderme', 'Publishing'),
+        'price' => $t('Fiyat', 'Price'),
     ];
     $caps = $problem['proof']['capabilities'];
-    $howShots = \App\Support\Site\StepShots::row($problem['how_shots'] ?? [], count($problem['how']), 'tr');
+    $g = (require resource_path('content/page-shots.php'))[$problem['slug']] ?? ['zemin' => 'mavi', 'giris' => ['urunler', 'urunler-tablo'], 'adimlar' => []];
+    $olcu = require resource_path('content/panel-shots.php');
+    // Kadrajın boyuna göre sahne: dar kart ortada, orta boy alttan, geniş ekran yandan taşar.
+    $sahne = fn (string $ad, string $genis): string => match (true) {
+        ($olcu[$ad][0] ?? 0) < 500 => 'sahne--dar',
+        ($olcu[$ad][0] ?? 0) < 720 => 'sahne--alt',
+        default => $genis,
+    };
+    $ikinci = $g['zemin'] === 'mavi' ? 'yesil' : 'mavi';
     $feature = $problem['feature'] ? collect($solutionMenu)->firstWhere('slug', $problem['feature']) : null;
 @endphp
 
@@ -28,91 +37,102 @@
 
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
-        ['name' => 'Ana sayfa', 'url' => route('home')],
-        ['name' => 'Çözümler', 'url' => route('home').'#cozumler'],
+        ['name' => $t('Ana sayfa', 'Home'), 'url' => route('home')],
+        ['name' => $t('Çözümler', 'Solutions'), 'url' => route('home').'#cozumler'],
         ['name' => $problem['title'], 'url' => url()->current()],
     ]])
 @endpush
 
 @section('content')
     {{-- ═══════════════════════════════════ SORUN --}}
-    <section class="border-b border-line" aria-labelledby="sorun-h1">
-        <div class="wrap grid items-center gap-10 pt-10 pb-14 lg:grid-cols-12 lg:pt-14 lg:pb-16">
-            <div class="lg:col-span-5">
-                <nav aria-label="Konum" class="text-sm muted">
-                    <ol class="flex flex-wrap items-center gap-2">
-                        <li><a href="{{ route('home') }}" class="link-u hover:text-ink">Ana sayfa</a></li>
-                        <li aria-hidden="true">/</li>
-                        <li><a href="{{ route('home') }}#cozumler" class="link-u hover:text-ink">Çözümler</a></li>
-                        <li aria-hidden="true">/</li>
-                        <li aria-current="page" class="font-semibold text-ink">{{ $problem['title'] }}</li>
-                    </ol>
-                </nav>
-                <h1 id="sorun-h1" class="h-page mt-6">{{ $problem['h1'] }}</h1>
-                <p class="lead mt-5 max-w-[52ch]">{{ $problem['lead'] }}</p>
-                <ul class="mt-6 grid gap-2">
-                    @foreach ($problem['problems'] as $item)
-                        <li class="flex gap-3"><span class="muted" aria-hidden="true">—</span><span>{{ $item }}</span></li>
-                    @endforeach
-                </ul>
+    <section class="oz-giris zemin-{{ $g['zemin'] }}" aria-labelledby="sorun-h1">
+        <div class="wrap pt-8 lg:pt-10">
+            @include('site.partials.yol', ['yol' => [[$t('Ana sayfa', 'Home'), route('home')], [$t('Çözümler', 'Solutions'), route('home').'#cozumler'], [$problem['title'], null]]])
+            <h1 id="sorun-h1" class="oz-baslik mt-8 max-w-[17ch] lg:mt-12">{{ $problem['h1'] }}</h1>
+            <div class="mt-6 grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
+                <p class="lead lg:col-span-7">{{ $problem['lead'] }}</p>
+                <div class="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-lg">{{ $t('Ücretsiz dene', 'Try free') }}</a>
+                    @if ($demoAvailable)
+                        <a href="{{ route('demo') }}" class="btn btn-secondary btn-lg" rel="nofollow">{{ $t('Demo paneli gör', 'See the demo panel') }}</a>
+                    @endif
+                </div>
             </div>
-            <div class="lg:col-span-7">
-                @include('site.partials.shot', ['src' => $problem['shot'], 'alt' => $problem['shot_alt'], 'eager' => true])
-                <p class="mt-2 text-xs muted">Panelden gerçek ekran görüntüsü (demo mağaza).</p>
+            <div class="mt-10 lg:mt-12">
+                @include('site.partials.kadraj', ['ad' => $g['giris'][0], 'm' => $g['giris'][1], 'eager' => true, 'class' => 'kadraj--altsiz max-h-[23rem] md:max-h-[29rem]', 'alt' => $problem['shot_alt']])
             </div>
         </div>
     </section>
 
-    {{-- ═══════════════════════════════════ ÇÖZÜM --}}
+    @include('site.partials.guven-satiri')
+
+    {{-- ═══════════════════════════════════ BUGÜN / 34PAZAR İLE --}}
     <section class="section" aria-labelledby="cozum-h2">
-        <div class="wrap grid gap-10 lg:grid-cols-12">
-            <div class="lg:col-span-4">
-                <h2 id="cozum-h2" class="heading-2">34Pazar ne yapar?</h2>
-                @if ($feature)
-                    <p class="mt-4"><a href="{{ $feature['url'] }}" class="plain-link">Özellik ayrıntısı: {{ $feature['label'] }}</a></p>
-                @endif
+        <div class="wrap">
+            <h2 id="cozum-h2" class="heading-2">{{ $t('Ne değişir?', 'What changes?') }}</h2>
+            <div class="mt-8 grid gap-5 lg:grid-cols-12">
+                <div class="renkli-kutu kutu-ic zemin-{{ $ikinci }} lg:col-span-5">
+                    <h3 class="heading-3">{{ $t('Bugün', 'Today') }}</h3>
+                    <ul class="mt-5 grid">
+                        @foreach ($problem['problems'] as $item)
+                            <li class="py-4 first:pt-0 last:pb-0 {{ $loop->first ? '' : 'border-t border-ink/15' }}">{{ $item }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                <div class="kutu-mavi kutu-ic lg:col-span-7">
+                    <h3 class="heading-3">{{ $t('34Pazar ile', 'With 34Pazar') }}</h3>
+                    <ul class="onay-liste mt-5 gap-4 text-lg leading-snug">
+                        @foreach ($problem['solution'] as $item)
+                            <li>{{ $item }}</li>
+                        @endforeach
+                    </ul>
+                    @if ($feature)
+                        <p class="mt-7"><a href="{{ $feature['url'] }}" class="mavi-bag">{{ $t('Özellik ayrıntısı:', 'Feature details:') }} {{ $feature['label'] }}</a></p>
+                    @endif
+                </div>
             </div>
-            <ul class="plain-list lg:col-span-8">
-                @foreach ($problem['solution'] as $item)
-                    <li>{{ $item }}</li>
-                @endforeach
-            </ul>
         </div>
     </section>
 
-    {{-- ═══════════════════════════════════ NASIL ÇALIŞIR --}}
-    <section class="section bg-soft home-band" aria-labelledby="nasil-h2">
+    {{-- ═══════════════════════════════════ NASIL ÇALIŞIR: sırayla sağ / sol --}}
+    <section class="pb-16 lg:pb-24" aria-labelledby="nasil-h2">
         <div class="wrap">
-            <h2 id="nasil-h2" class="heading-2">Nasıl çalışır?</h2>
-            <ol class="mt-10 grid gap-6 md:grid-cols-3">
+            <h2 id="nasil-h2" class="heading-2">{{ $t('Nasıl çalışır?', 'How it works') }}</h2>
+            <ol class="mt-8 grid gap-14 lg:mt-10 lg:gap-16">
                 @foreach ($problem['how'] as $i => [$title, $body])
-                    <li class="step-card">
-                        @if ($howShots)
-                            @include('site.partials.step-shot', ['shot' => $howShots[$i], 'n' => $i + 1, 'alt' => 'Panelden ekran: '.$title])
+                    @php $ad = $g['adimlar'][$i] ?? null; $ters = $i % 2 === 1; @endphp
+                    <li class="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
+                        <div class="lg:col-span-4 {{ $ters ? 'lg:order-2' : '' }}">
+                            <span class="adim-no" aria-hidden="true">{{ $i + 1 }}</span>
+                            <h3 class="heading-2 mt-3">{{ $title }}</h3>
+                            <p class="mt-3 text-lg muted">{{ $body }}</p>
+                        </div>
+                        @if ($ad)
+                            <div class="sahne {{ $sahne($ad, $ters ? 'sahne--alt' : 'sahne--sag') }} zemin-{{ $ters ? $ikinci : $g['zemin'] }} lg:col-span-8">
+                                @include('site.partials.kadraj', ['ad' => $ad, 'class' => ($olcu[$ad][0] ?? 0) < 500 ? '' : 'max-h-[30rem]', 'alt' => $t('Panelden ekran: ', 'Panel screen: ').$title])
+                            </div>
                         @endif
-                        <h3 class="heading-3 mt-5"><span class="muted">{{ $i + 1 }}.</span> {{ $title }}</h3>
-                        <p class="mt-2 muted">{{ $body }}</p>
                     </li>
                 @endforeach
             </ol>
         </div>
     </section>
 
-    {{-- ═══════════════════════════════════ KANIT (matristen) --}}
-    <section class="section" aria-labelledby="kanit-h2">
+    {{-- ═══════════════════════════════════ KANAL TABLOSU (matristen) --}}
+    <section class="section zemin zemin-{{ $ikinci }}" aria-labelledby="kanit-h2">
         <div class="wrap">
-            <div class="section-head">
-                <h2 id="kanit-h2" class="heading-2">Hangi kanalda neler yapılır?</h2>
-                <p class="lead">Her kanalda stok, sipariş, fiyat ve kargodan hangisini 34Pazar panelinden yönetebileceğin.</p>
+            <div class="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12">
+                <h2 id="kanit-h2" class="heading-2 lg:col-span-5">{{ $t('Hangi kanalda neler yapılır?', 'What works on which channel?') }}</h2>
+                <p class="lg:col-span-7">{{ $t('"Destekleniyor" yazan işi 34Pazar panelinden yaparsın. "Kanalın panelinde" yazan işi kanalın kendi satıcı panelinden sürdürürsün.', 'Supported tasks are done from the 34Pazar panel. For the others you keep using the channel\'s own seller panel.') }}</p>
             </div>
 
             @if (count($proofRows))
-                <div class="mt-8 overflow-x-auto rounded-xl border border-line">
-                    <table class="proof-table min-w-[32rem]">
-                        <caption class="sr-only">Kanallara göre doğrulama durumu</caption>
+                <div class="mt-8 overflow-x-auto rounded-2xl">
+                    <table class="kanal-tablo">
+                        <caption class="sr-only">{{ $t('Kanallara göre yapılabilen işler', 'What is supported per channel') }}</caption>
                         <thead>
                             <tr>
-                                <th scope="col">Kanal</th>
+                                <th scope="col">{{ $t('Kanal', 'Channel') }}</th>
                                 @foreach ($caps as $cap)
                                     <th scope="col">{{ $capLabels[$cap] ?? $cap }}</th>
                                 @endforeach
@@ -120,16 +140,18 @@
                         </thead>
                         <tbody>
                             @foreach ($proofRows as $row)
+                                @continue(! $row['available'])
+                                @php $kanal = collect($channels)->firstWhere('code', $row['code']); @endphp
                                 <tr>
                                     <th scope="row">
-                                        <a href="{{ route('site.channel', $row['code']) }}" class="link-u hover:text-brand-700">{{ $row['name'] }}</a>
-                                        @unless ($row['available'])
-                                            <span class="block text-xs font-normal muted">Panelde henüz açık değil</span>
-                                        @endunless
+                                        <a href="{{ route('site.channel', $row['code']) }}" class="flex items-center gap-3 hover:underline">
+                                            @if ($kanal)<span class="hidden sm:inline-flex">@include('site.partials.channel-icon', ['ch' => $kanal, 'size' => 'sm'])</span>@endif
+                                            {{ $row['name'] }}
+                                        </a>
                                     </th>
                                     @foreach ($caps as $cap)
                                         @php $s = $row['cells'][$cap]; @endphp
-                                        <td><span class="badge badge--{{ $s->publicTone() }}" data-status="{{ $s->value }}">{{ $s->publicLabel() }}</span></td>
+                                        <td data-status="{{ $s->value }}"><span class="{{ $s->works() ? 'tablo-var' : 'muted text-sm' }}">{{ $s->publicLabel() }}</span></td>
                                     @endforeach
                                 </tr>
                             @endforeach
@@ -139,22 +161,16 @@
             @endif
 
             @if (count($proofServices))
-                <h3 class="heading-3 mt-10">Kargo firmaları</h3>
-                <ul class="plain-list mt-4">
+                <h3 class="heading-3 mt-10">{{ $t('Kargo firmaları', 'Carriers') }}</h3>
+                <ul class="mt-4 grid gap-3 sm:grid-cols-2">
                     @foreach ($proofServices as $service)
-                        <li class="flex flex-wrap items-center justify-between gap-3">
-                            <span class="font-semibold text-ink">{{ $service['name'] }}</span>
-                            <span class="flex flex-wrap items-center gap-3">
-                                <span class="text-sm muted">{{ $service['status']->publicNote() }}</span>
-                                <span class="badge badge--{{ $service['status']->publicTone() }}" data-status="{{ $service['status']->value }}">{{ $service['status']->publicLabel() }}</span>
-                            </span>
+                        <li class="rounded-2xl bg-white p-5" data-status="{{ $service['status']->value }}">
+                            <p class="heading-3">{{ $service['name'] }}</p>
+                            <p class="mt-1 {{ $service['status']->works() ? 'tablo-var' : 'muted' }}">{{ $service['status']->publicLabel() }}</p>
+                            <p class="mt-1 text-sm muted">{{ $service['status']->publicNote() }}</p>
                         </li>
                     @endforeach
                 </ul>
-            @endif
-
-            @if ($demoAvailable)
-                <p class="mt-8">Kendin bakmak istersen <a href="{{ route('demo') }}" class="plain-link" rel="nofollow">demo hesabını aç</a>: kayıt gerekmez, salt okunurdur.</p>
             @endif
         </div>
     </section>

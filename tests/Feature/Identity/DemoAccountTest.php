@@ -267,12 +267,12 @@ final class DemoAccountTest extends TestCase
     #[Test]
     public function the_site_links_to_the_demo_only_when_it_exists(): void
     {
-        $this->get('/fiyatlar')->assertOk()->assertDontSee('Demoyu incele');
+        $this->get('/fiyatlar')->assertOk()->assertDontSee('Demo paneli gör');
 
         // Önbellek "demo yok" ile ısınmışken kurulum onu temizlemeli.
         $this->artisan('demo:install')->assertSuccessful();
 
-        $this->get('/fiyatlar')->assertSee('Demoyu incele')->assertSee('href="'.route('demo').'"', false);
+        $this->get('/fiyatlar')->assertSee('Demo paneli gör')->assertSee('href="'.route('demo').'"', false);
     }
 
     #[Test]

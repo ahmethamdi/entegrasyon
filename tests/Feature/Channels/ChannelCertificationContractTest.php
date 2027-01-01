@@ -183,15 +183,14 @@ final class ChannelCertificationContractTest extends TestCase
             $html = $this->get(route('site.channel', $type->code))->assertOk()->getContent();
             // Site sprint 1: rozet "Çalışır" değil, hücrenin DURUMU (data-status)
             // ve etiketi matrisin aynısı olmalı — sahte testli iş "canlı" geçmez.
-            preg_match_all('#<dt class="heading-3[^"]*">([^<]+)</dt>.*?<span class="badge badge--(\w+)" data-status="(\w+)">([^<]+)</span>#s', $html, $m, PREG_SET_ORDER);
+            preg_match_all('#<(?:dt|h3) class="heading-3">([^<]+)</(?:dt|h3)>(?:(?!class="heading-3").)*?data-status="(\w+)">([^<]+)</#s', $html, $m, PREG_SET_ORDER);
 
             $this->assertCount(5, $m, "{$type->code}: yetenek satırları okunamadı");
-            foreach ($m as [, $title, $tone, $status, $label]) {
+            foreach ($m as [, $title, $status, $label]) {
                 $capability = ChannelCapability::from($rowTitles[trim($title)]);
                 $cell = $c->cell($type->code, $capability)['status'];
                 $this->assertSame($cell->value, $status, "{$type->code} · {$title}: sitedeki durum matristen farklı");
                 $this->assertSame($cell->publicLabel(), trim($label), "{$type->code} · {$title}");
-                $this->assertSame($cell->publicTone(), $tone, "{$type->code} · {$title}");
             }
             $checked++;
         }
@@ -207,7 +206,7 @@ final class ChannelCertificationContractTest extends TestCase
 
         $html = $this->get(route('site.channel', 'idefix'))->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('#Ürün yayınlama</dt>.*?badge--off#s', $html);
+        $this->assertMatchesRegularExpression('#Ürün yayınlama</dt>\s*<dd class="[^"]*\bmuted\b[^"]*" data-status="'.(new ChannelCertification)->cell('idefix', ChannelCapability::PUBLISHING)['status']->value.'"#s', $html);
         $this->assertStringContainsString('mevcut ilanlarının stok ve fiyatını yönetir', $html);
     }
 
