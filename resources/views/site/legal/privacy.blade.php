@@ -28,7 +28,7 @@
     <h2>2. What data we process</h2>
 
     <h3>2.1. When you visit the website</h3>
-    <p>To display the website and keep it secure, our server processes technical information with every request: IP address, date and time of the request, the requested address, and browser and operating system information (user agent). Only cookies that are strictly necessary for sessions and security are used; see the <a href="{{ route('site.legal', 'cerez') }}">cookie policy</a> (Turkish). No third-party analytics, advertising or tracking tools are used on the website.</p>
+    <p>To display the website and keep it secure, our server processes technical information with every request: IP address, date and time of the request, the requested address, and browser and operating system information (user agent). Only cookies that are strictly necessary for sessions and security are used; see the <a href="{{ route('site.legal', 'cerez') }}">cookie policy</a>. No third-party analytics, advertising or tracking tools are used on the website.</p>
     <p>To see how many people visit the website, we keep only daily totals on our own server: how often each page was viewed, which site a visit came from (domain name only) and the daily number of unique visitors. No cookies are used for this and IP addresses are not stored; a unique visitor is counted using a one-way digest of the IP address and browser information combined with the date and a secret key; the digest changes every day, so the same visitor cannot be linked across days. These totals are not shared with third parties; the legal basis is our legitimate interest in operating the website (Art. 6(1)(f) GDPR; Art. 5(2)(f) KVKK).</p>
 
     <h3>2.2. When you create an account</h3>

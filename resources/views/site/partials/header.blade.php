@@ -25,7 +25,9 @@
     $abroadCodes = ['amazon', 'ebay', 'etsy', 'otto', 'kaufland'];
     $turkey = $shown->filter(fn ($c) => $c['marketplace'] && ! in_array($c['code'], $abroadCodes, true))->values()->all();
     $stores = $shown->filter(fn ($c) => ! $c['marketplace'] && ! ($c['erp'] ?? false))->values()->all();
-    $links = fn (array $items): array => array_map(fn ($i) => [$i['label'], $i['url'], $i['hint'] ?? ''], $items);
+    $links = fn (array $items): array => array_map(fn ($i) => [$i['label'], $i['url'], $i['hint'] ?? '', $i['icon'] ?? null], $items);
+    $serviceIcons = ['kurulum-ve-veri-tasima' => 'upload', 'shopify-magaza-kurulumu' => 'store', 'woocommerce-magaza-ve-entegrasyon' => 'store', 'egitim' => 'people'];
+    $demo = ($demoAvailable ?? false) && ! $loggedIn;
 
     $groups = [
         'ozellikler' => [
@@ -33,7 +35,7 @@
             'match' => ['solution', 'features'],
             'columns' => [
                 ['title' => $t('Panelde yaptıkların', 'What you do in the panel', 'Ihre Arbeit im Panel'), 'links' => $links($solutionMenu ?? []), 'wide' => true],
-                ['title' => $t('İşine göre', 'By task', 'Nach Aufgabe'), 'links' => array_map(fn ($i) => [$i['label'], $i['url'], ''], $problemMenu ?? [])],
+                ['title' => $t('İşine göre', 'By task', 'Nach Aufgabe'), 'links' => array_map(fn ($i) => [$i['label'], $i['url'], '', null], $problemMenu ?? [])],
             ],
             'footer' => [$t('Bütün özellikler', 'All features', 'Alle Funktionen'), $u('features')],
         ],
@@ -52,16 +54,16 @@
             'label' => $t('Kaynaklar', 'Resources', 'Ressourcen'),
             'match' => ['faq', 'docs', 'changelog', 'getting-started'],
             'columns' => [['title' => null, 'links' => $tr ? [
-                ['Kanal bağlama rehberleri', route('site.help'), 'Her kanal için adım adım anlatım'],
-                ['Sık sorulanlar', $u('faq'), 'Kısa cevaplar'],
-                ['Blog', route('site.blog'), 'E-ticaret ve pazaryeri yazıları'],
-                ['Belgeler (İngilizce)', route('site.en.docs'), 'Panel ekranlarının tek tek anlatımı'],
-                ['Sürüm notları (İngilizce)', route('site.en.changelog'), 'Panele son eklenenler'],
+                ['Kanal bağlama rehberleri', route('site.help'), 'Her kanal için adım adım anlatım', 'link'],
+                ['Sık sorulanlar', $u('faq'), 'Kısa cevaplar', 'question'],
+                ['Blog', route('site.blog'), 'E-ticaret ve pazaryeri yazıları', 'pen'],
+                ['Belgeler', route('site.en.docs'), 'Panel ekranlarının tek tek anlatımı', 'book'],
+                ['Sürüm notları', route('site.en.changelog'), 'Panele son eklenenler', 'calendar'],
             ] : [
-                [$t('', 'Getting started', 'Erste Schritte'), $u('getting-started'), $t('', 'From sign-up to your first sync', 'Vom Konto bis zum ersten Abgleich')],
-                [$t('', 'Documentation', 'Dokumentation'), $u('docs'), $t('', 'Every screen of the panel', 'Alle Bereiche des Panels')],
-                [$t('', 'FAQ', 'Häufige Fragen'), $u('faq'), $t('', 'Short answers', 'Kurz beantwortet')],
-                [$t('', 'Changelog', 'Neuerungen'), $u('changelog'), $t('', 'What we added recently', 'Was zuletzt dazukam')],
+                [$t('', 'Getting started', 'Erste Schritte'), $u('getting-started'), $t('', 'From sign-up to your first sync', 'Vom Konto bis zum ersten Abgleich'), 'upload'],
+                [$t('', 'Documentation', 'Dokumentation'), $u('docs'), $t('', 'Every screen of the panel', 'Alle Bereiche des Panels'), 'book'],
+                [$t('', 'FAQ', 'Häufige Fragen'), $u('faq'), $t('', 'Short answers', 'Kurz beantwortet'), 'question'],
+                [$t('', 'Changelog', 'Neuerungen'), $u('changelog'), $t('', 'What we added recently', 'Was zuletzt dazukam'), 'calendar'],
             ]]],
         ],
         'kurumsal' => [
@@ -69,20 +71,37 @@
             'match' => ['about', 'contact', 'security', 'services', 'service'],
             'columns' => [
                 ['title' => '34Pazar', 'links' => [
-                    [$t('Hakkımızda', 'About us', 'Über uns'), $u('about'), $t('34Pazar\'ı kim yapıyor', 'Who builds 34Pazar', 'Wer hinter 34Pazar steht')],
-                    [$t('Güvenlik ve KVKK', 'Security and privacy', 'Sicherheit und Datenschutz'), $u('security'), $t('Verin nerede, nasıl korunuyor', 'Where your data is and how it is protected', 'Wo Ihre Daten liegen und wie sie geschützt sind')],
-                    [$t('İletişim', 'Contact', 'Kontakt'), $u('contact'), $t('Bize yaz', 'Write to us', 'Schreiben Sie uns')],
-                    [$t('Görüşme planla', 'Book a call', 'Gespräch vereinbaren'), $u('contact', null, ['konu' => 'gorusme']).'#form', $t('Paneli birlikte gezelim', 'See the panel with us', 'Wir zeigen Ihnen das Panel')],
+                    [$t('Hakkımızda', 'About us', 'Über uns'), $u('about'), $t('34Pazar\'ı kim yapıyor', 'Who builds 34Pazar', 'Wer hinter 34Pazar steht'), 'people'],
+                    [$t('Güvenlik ve KVKK', 'Security and privacy', 'Sicherheit und Datenschutz'), $u('security'), $t('Verin nerede, nasıl korunuyor', 'Where your data is and how it is protected', 'Wo Ihre Daten liegen und wie sie geschützt sind'), 'shield'],
+                    [$t('İletişim', 'Contact', 'Kontakt'), $u('contact'), $t('Bize yaz', 'Write to us', 'Schreiben Sie uns'), 'mail'],
+                    [$t('Görüşme planla', 'Book a call', 'Gespräch vereinbaren'), $u('contact', null, ['konu' => 'gorusme']).'#form', $t('Paneli birlikte gezelim', 'See the panel with us', 'Wir zeigen Ihnen das Panel'), 'calendar'],
                 ]],
-                ['title' => $t('Hizmetler', 'Services', 'Leistungen'), 'links' => $links($serviceMenu ?? []), 'wide' => true],
+                ['title' => $t('Hizmetler', 'Services', 'Leistungen'), 'links' => $links(array_map(fn ($i) => [...$i, 'icon' => $serviceIcons[$i['slug']] ?? 'link'], $serviceMenu ?? [])), 'wide' => true],
             ],
             'footer' => [$t('Bütün hizmetler', 'All services', 'Alle Leistungen'), $u('services')],
         ],
+    ];
+    // Menünün sağındaki kart: fotoğraf ve tek çağrı. Demo kapalıysa kart fiyatlara gider.
+    $promos = [
+        'ozellikler' => $demo
+            ? [$t('Paneli içeriden gör', 'See the panel from inside', 'Das Panel von innen sehen'), $t('Örnek mağazayla dolu, kayıt istemez.', 'Filled with a sample store, no sign-up.', 'Mit Beispielshop gefüllt, ohne Anmeldung.'), route('demo'), $t('Demo paneli aç', 'Open the demo panel', 'Demo-Panel öffnen')]
+            : [$t('Bütün özellikler her pakette', 'Every feature in every plan', 'Alle Funktionen in jedem Tarif'), $t('Paketler yalnız sayıyla ayrılır.', 'Plans differ only by volume.', 'Die Tarife unterscheiden sich nur in den Mengen.'), $u('pricing'), $t('Paketleri gör', 'See the plans', 'Tarife ansehen')],
+        'entegrasyonlar' => [$t('Kanalın listede yok mu?', 'Channel not on the list?', 'Ihr Kanal fehlt?'), $t('Hangisi olduğunu yaz, sana dönelim.', 'Tell us which one and we will get back to you.', 'Schreiben Sie uns, welcher es ist.'), $u('contact'), $t('Bize yaz', 'Write to us', 'Schreiben Sie uns')],
+        'kaynaklar' => [$t('Takıldığın yerde yanındayız', 'We help when you get stuck', 'Wir helfen, wenn Sie nicht weiterkommen'), $t('Paneli birlikte gezelim, sorularını cevaplayalım.', 'Walk through the panel with us and ask anything.', 'Wir zeigen Ihnen das Panel und beantworten Ihre Fragen.'), $u('contact', null, ['konu' => 'gorusme']).'#form', $t('Görüşme planla', 'Book a call', 'Gespräch vereinbaren')],
+        'kurumsal' => [$t('Kurulumu birlikte yapalım', 'We set it up with you', 'Wir richten es mit Ihnen ein'), $t('Kanallarını bağlar, ürünlerini aktarırız.', 'We connect your channels and import your products.', 'Wir verbinden Ihre Kanäle und übernehmen Ihre Produkte.'), $u('services'), $t('Hizmetleri gör', 'See the services', 'Leistungen ansehen')],
     ];
     // TR'de yardım ve blog sayfalarının `SiteUrl` anahtarı yok; menüde "Kaynaklar" yanar.
     $isCurrent = fn (array $match): bool => in_array($sitePage, $match, true)
         || (in_array('faq', $match, true) && request()->routeIs('site.blog', 'site.blog.show', 'site.help', 'site.help.*'));
 @endphp
+@if ($demo)
+    {{-- En üst şerit: bütünü demo panele gider (kullanıcı kararı, 1 Oca 2027). Telefon ya da adres taşımaz. --}}
+    <a href="{{ route('demo') }}" class="ust-serit" rel="nofollow">
+        <span class="ust-serit__not">{{ $t('Kayıt olmadan dene:', 'Try it without signing up:', 'Ohne Anmeldung testen:') }}</span>
+        <strong>{{ $t('Demo paneli aç', 'Open the demo panel', 'Demo-Panel öffnen') }}</strong>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+@endif
 <header class="site-header ust">
     <div class="wrap ust__sira">
         <a href="{{ $u('home') }}" class="inline-flex min-h-11 shrink-0 items-center" aria-label="{{ $t('34Pazar ana sayfa', '34Pazar home', '34Pazar Startseite') }}">
@@ -104,7 +123,8 @@
                             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
                         </button>
                         <div id="mega-{{ $key }}" class="mega-panel" data-mega-panel>
-                            <div class="wrap py-8">
+                            <div class="wrap ust__panel">
+                                <div>
                                 <div class="ust__sutunlar">
                                     @foreach ($group['columns'] as $column)
                                         <div class="{{ ($column['wide'] ?? false) ? 'ust__genis' : '' }} {{ $column['title'] ? '' : 'ust__tam' }}">
@@ -120,13 +140,18 @@
                                                         </a>
                                                     </li>
                                                 @endforeach
-                                                @foreach ($column['links'] ?? [] as [$label, $url, $hint])
+                                                @foreach ($column['links'] ?? [] as [$label, $url, $hint, $icon])
                                                     <li>
-                                                        <a href="{{ $url }}" class="mega-link flex-col items-start gap-0.5">
-                                                            <span class="font-semibold text-ink">{{ $label }}</span>
-                                                            @if ($hint !== '')
-                                                                <span class="text-sm muted">{{ $hint }}</span>
+                                                        <a href="{{ $url }}" class="mega-link">
+                                                            @if ($icon)
+                                                                <span class="ust__ikon">@include('site.partials.icon', ['name' => $icon])</span>
                                                             @endif
+                                                            <span class="grid">
+                                                                <span class="font-semibold text-ink">{{ $label }}</span>
+                                                                @if ($hint !== '')
+                                                                    <span class="text-sm muted">{{ $hint }}</span>
+                                                                @endif
+                                                            </span>
                                                         </a>
                                                     </li>
                                                 @endforeach
@@ -137,6 +162,14 @@
                                 @if ($group['footer'] ?? null)
                                     <p class="ust__hepsi"><a href="{{ $group['footer'][1] }}">{{ $group['footer'][0] }} <span aria-hidden="true">→</span></a></p>
                                 @endif
+                                </div>
+                                @php [$promoTitle, $promoText, $promoUrl, $promoCta] = $promos[$key]; @endphp
+                                <a href="{{ $promoUrl }}" class="ust__kart" @if ($promoUrl === route('demo')) rel="nofollow" @endif>
+                                    <img src="{{ asset("images/site/ana/menu-{$key}.webp") }}" alt="" width="640" height="400" loading="lazy" decoding="async">
+                                    <span class="ust__kart-baslik">{{ $promoTitle }}</span>
+                                    <span class="text-sm muted">{{ $promoText }}</span>
+                                    <span class="ust__kart-cagri">{{ $promoCta }} <span aria-hidden="true">→</span></span>
+                                </a>
                             </div>
                         </div>
                     </li>

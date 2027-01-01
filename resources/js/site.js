@@ -210,7 +210,26 @@ function setupMega() {
     });
 }
 
+// Dil listesi <details>'dir; burada yalnız dışarı tıklama ve Escape kapatır.
+function setupLanguage() {
+    const list = document.querySelector('[data-dil]');
+
+    document.addEventListener('click', (event) => {
+        if (list?.open && !list.contains(event.target)) {
+            list.open = false;
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (list?.open && event.key === 'Escape') {
+            list.open = false;
+            list.querySelector('summary').focus();
+        }
+    });
+}
+
 setupMenu();
+setupLanguage();
 setupMega();
 setupHeroVideo();
 setupSliders();

@@ -37,7 +37,7 @@
                             </li>
                         @endforeach
                         <li><a class="flex min-h-10 items-center hover:underline" href="{{ $u('faq') }}">{{ $t('Sık sorulanlar', 'FAQ', 'Häufige Fragen') }}</a></li>
-                        <li><a class="flex min-h-10 items-center hover:underline" href="{{ route('site.legal', 'privacy') }}">{{ $t('Gizlilik', 'Privacy Policy', 'Datenschutz (Englisch)') }}</a></li>
+                        <li><a class="flex min-h-10 items-center hover:underline" href="{{ route('site.legal', 'privacy') }}">{{ $t('Gizlilik', 'Privacy Policy', 'Datenschutz') }}</a></li>
                         <li><a class="flex min-h-10 items-center hover:underline" href="{{ $u('contact', null, ['konu' => 'destek']) }}#form">{{ $t('Desteğe yaz', 'Contact support', 'Support kontaktieren') }}</a></li>
                     </ul>
                 </div>

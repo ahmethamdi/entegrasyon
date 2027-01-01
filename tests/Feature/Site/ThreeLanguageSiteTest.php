@@ -161,6 +161,23 @@ final class ThreeLanguageSiteTest extends TestCase
         return $first;
     }
 
+    /**
+     * Üst menüde bayraklı açılır liste; bağlantı adlarında "(İngilizce)",
+     * "(Türkisch)" gibi dil etiketi yok (kullanıcı kararı, 1 Oca 2027).
+     */
+    #[Test]
+    public function the_header_switcher_is_a_flag_dropdown_and_links_carry_no_language_label(): void
+    {
+        foreach (['/', '/en', '/de', '/iletisim', '/de/preise', '/en/docs', '/yasal/privacy'] as $url) {
+            $html = (string) $this->get($url)->assertOk()->getContent();
+
+            $this->assertSame(1, preg_match('#<nav class="dil dil--ust".*?</nav>#s', $html, $nav), $url);
+            $this->assertStringContainsString('<details data-dil>', $nav[0]);
+            $this->assertSame(4, substr_count($nav[0], 'class="bayrak"'), $url);
+            $this->assertDoesNotMatchRegularExpression('#\((İngilizce|English|Englisch|Türkisch|Turkish)\)#u', $html, $url);
+        }
+    }
+
     #[Test]
     public function the_browser_language_never_redirects(): void
     {
