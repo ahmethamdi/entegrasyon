@@ -49,7 +49,7 @@ class LandingPagesTest extends TestCase
 
                 foreach ($pair['channels'] as $code) {
                     foreach (['inventory', 'order_import', 'price', 'publishing', 'shipment'] as $is) {
-                        $works = ChannelCertification::cell($code, ChannelCapability::from($is))['status']->works();
+                        $works = app(ChannelCertification::class)->cell($code, ChannelCapability::from($is))['status']->works();
                         $this->assertSame(1, preg_match('#data-is="'.$code.':'.$is.'">\s*<span class="(fk-tick|fk-none)"#', $html, $m), "{$slug} {$lang} {$code} {$is}");
                         $this->assertSame($works ? 'fk-tick' : 'fk-none', $m[1], "{$slug} {$lang} {$code} {$is}");
                     }
@@ -67,7 +67,7 @@ class LandingPagesTest extends TestCase
                 foreach ($pair[$key] as $code => $capabilities) {
                     $this->assertContains($code, $pair['channels'], $slug);
                     foreach ($capabilities as $capability) {
-                        $this->assertSame($expected, ChannelCertification::cell($code, ChannelCapability::from($capability))['status']->works(), "{$slug}: {$code} {$capability}");
+                        $this->assertSame($expected, app(ChannelCertification::class)->cell($code, ChannelCapability::from($capability))['status']->works(), "{$slug}: {$code} {$capability}");
                     }
                 }
             }
@@ -130,7 +130,8 @@ class LandingPagesTest extends TestCase
                     $this->assertArrayNotHasKey($bare, $seen, "{$slug} ({$lang}) ile ".($seen[$bare] ?? '').' aynı metni taşıyor: '.$text);
                     $seen[$bare] = "{$slug} ({$lang})";
                 }
-                $this->assertGreaterThan(300, str_word_count(implode(' ', [...$texts, ...array_column($page['steps'], 1), ...$page['limits']]), 0, 'çğıöşüÇĞİÖŞÜäÄß’0123456789'), "{$slug} {$lang} dolu bir sayfa değil.");
+                $body = implode(' ', [...$texts, $page['h1'], ...array_column($page['parts'], 0), ...array_column($page['faqs'], 'q'), ...array_merge(...$page['steps']), ...$page['limits']]);
+                $this->assertGreaterThan(300, count((array) preg_split('/\s+/u', trim($body))), "{$slug} {$lang} dolu bir sayfa değil.");
             }
         }
     }

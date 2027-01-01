@@ -33,13 +33,13 @@
     <section class="section" aria-label="Açıklama">
         <div class="wrap grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
             <div class="prose-site lg:col-span-8">@yield('aciklama')</div>
-            <aside class="kutu-mavi kutu-ic lg:col-span-4" aria-labelledby="arac-yan">
+            <aside class="renkli-kutu kutu-ic lg:col-span-4" aria-labelledby="arac-yan">
                 <h2 id="arac-yan" class="heading-3">Diğer araçlar</h2>
                 <ul class="mt-5 grid gap-4">
                     @foreach ($otherTools as $diger)
-                        <li><a href="{{ $diger['url'] }}" class="mavi-bag">{{ $diger['menu'] }}</a><span class="acik block text-sm">{{ $diger['hint'] }}</span></li>
+                        <li><a href="{{ $diger['url'] }}" class="mavi-bag">{{ $diger['menu'] }}</a><span class="muted block text-sm">{{ $diger['hint'] }}</span></li>
                     @endforeach
-                    <li><a href="{{ $u('glossary') }}" class="mavi-bag">E-ticaret sözlüğü</a><span class="acik block text-sm">Bu sayfadaki terimler ve diğerleri</span></li>
+                    <li><a href="{{ $u('glossary') }}" class="mavi-bag">E-ticaret sözlüğü</a><span class="muted block text-sm">Bu sayfadaki terimler ve diğerleri</span></li>
                 </ul>
             </aside>
         </div>

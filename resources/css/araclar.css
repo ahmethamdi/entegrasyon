@@ -72,7 +72,7 @@
 }
 .arac__liste td:first-child {
     font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
 }
 .arac__liste tr[data-durum='ok'] td:nth-child(2) {
     color: var(--color-ok);
@@ -81,6 +81,27 @@
 .arac__liste tr:not([data-durum='ok']) td:nth-child(2) {
     color: var(--color-brand-700);
     font-weight: 600;
+}
+/* Telefonda açıklama kodun altına iner; yan yana sığmıyor. */
+@media (max-width: 39.99rem) {
+    .arac__liste thead {
+        position: absolute;
+        clip-path: inset(50%);
+    }
+    .arac__liste tbody tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        border-bottom: 1px solid var(--color-line);
+        padding: 0.625rem 0;
+    }
+    .arac__liste tbody td {
+        border: 0;
+        padding: 0.125rem 0;
+    }
+    .arac__liste tbody td:nth-child(3) {
+        grid-column: 1 / -1;
+        color: var(--color-muted);
+    }
 }
 @media (min-width: 40rem) {
     .arac__alanlar {

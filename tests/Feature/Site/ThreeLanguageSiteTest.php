@@ -103,7 +103,13 @@ final class ThreeLanguageSiteTest extends TestCase
             $this->assertSame(1, preg_match('#<title>(.+?)</title>#s', $html, $title), $url);
             $this->assertSame(1, preg_match('#<meta name="description" content="[^"]{30,}"#', $html), $url);
             $this->assertStringContainsString("<loc>{$url}</loc>", $sitemap, $url);
-            foreach (SiteUrl::alternates($key, $param) as $other => $address) {
+            $alternates = SiteUrl::alternates($key, $param);
+            if (count($alternates) === 1) {
+                // Tek dilde yazılmış sayfa (araçlar, sözlük, bazı ikililer) karşılık İLAN ETMEZ.
+                $this->assertStringNotContainsString('rel="alternate" hreflang=', $html, $url);
+                $alternates = [];
+            }
+            foreach ($alternates as $other => $address) {
                 $this->assertStringContainsString("hreflang=\"{$other}\" href=\"{$address}\"", $html, $url);
             }
             $titles[] = $title[1];

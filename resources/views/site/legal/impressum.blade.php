@@ -9,8 +9,6 @@
 @section('lang', 'de')
 @section('og_locale', 'de_DE')
 
-@section('description', 'Impressum von 34Pazar: Anbieter, Anschrift, Kontakt und verantwortliche Person. 34Pazar ist ein Produkt von 34Devs.')
-
 @section('legal_body')
     <p>Angaben gemäß § 5 DDG. <strong>{{ config('site.brand') }}</strong> ist ein Produkt von 34Devs.</p>
 
