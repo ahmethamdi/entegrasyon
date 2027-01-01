@@ -82,8 +82,8 @@
     }
 
     .ana-kutu--mavi :focus-visible,
-    .ana-giris__kutu :focus-visible,
-    .alt__kutu :focus-visible {
+    .ana-acilis :focus-visible,
+    .alt :focus-visible {
         outline-color: #fff;
     }
 
@@ -105,85 +105,149 @@
         }
     }
 
-    /* ── giriş */
-    .ana-giris {
-        padding-block: 1rem clamp(2.5rem, 4vw, 4rem);
-    }
-
-    .ana-giris__kutu {
+    /* ── açılış: kenardan kenara video */
+    .ana-acilis {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        min-height: clamp(34rem, calc(100svh - 4.5rem), 64rem);
         overflow: hidden;
-        border-radius: var(--ana-kose);
-        background: var(--ana-mavi);
+        background: #14181f;
         color: #fff;
-        padding: clamp(2.25rem, 1.25rem + 3.6vw, 4rem) clamp(1.5rem, 0.5rem + 4vw, 4rem) 0;
     }
 
-    .ana-giris__ust {
+    .ana-acilis__kare img,
+    .ana-acilis__video {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .ana-acilis__video {
+        opacity: 0;
+        transition: opacity 0.6s ease;
+    }
+
+    .ana-acilis__video[data-hazir] {
+        opacity: 1;
+    }
+
+    /* Yazının altı koyu, üst yarı videonun kendi rengi. */
+    .ana-acilis::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(to top, rgb(12 14 20 / 0.86) 0%, rgb(12 14 20 / 0.62) 32%, rgb(12 14 20 / 0.12) 68%, transparent 100%);
+    }
+
+    .ana-acilis__ic {
         display: grid;
-        gap: 1.5rem;
+        align-content: end;
+        gap: clamp(1.5rem, 2.5vw, 2.25rem);
+        width: 100%;
+        padding: 7rem clamp(1.25rem, 4vw, 4.5rem) clamp(1.75rem, 3.4vw, 3.5rem);
     }
 
-    .ana-giris h1 {
-        font-size: clamp(2.625rem, 1.6rem + 3.6vw, 4.375rem);
-        line-height: 1.04;
-        letter-spacing: -0.01em;
+    .ana-acilis h1 {
+        font-size: clamp(2.875rem, 1rem + 8vw, 10rem);
+        line-height: 0.98;
+        letter-spacing: -0.02em;
         color: #fff;
     }
 
-    .ana-giris p {
-        max-width: 42ch;
-        font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
-        line-height: 1.6;
+    .ana-acilis__alt {
+        display: grid;
+        gap: 1.5rem 3rem;
     }
 
-    .ana-giris .ana-giris__not {
-        margin-top: 1rem;
-        font-size: 1rem;
-        color: #dbe7f6;
+    .ana-acilis p {
+        max-width: 46ch;
+        font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem);
+        line-height: 1.5;
     }
 
-    .ana-giris__dugme {
+    .ana-acilis__dugme {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
         gap: 0.75rem;
-        margin-top: 1.5rem;
     }
 
-    /* Panel kutunun altından taşar: köşeler yalnız üstte. */
-    .ana-giris__ekran {
-        display: block;
-        aspect-ratio: 1.9;
-        margin-top: clamp(2rem, 1.5rem + 1.5vw, 3rem);
+    .ana-acilis__dur {
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        border-radius: 999px;
+        color: #fff;
+        cursor: pointer;
+    }
+
+    .ana-acilis__dur[hidden] {
+        display: none;
+    }
+
+    .ana-acilis__dur:hover {
+        background: rgb(255 255 255 / 0.16);
+    }
+
+    .ana-acilis__dur svg {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    .ana-acilis__dur [data-oyna],
+    .ana-acilis__dur[data-durdu] [data-dur] {
+        display: none;
+    }
+
+    .ana-acilis__dur[data-durdu] [data-oyna] {
+        display: inline;
+    }
+
+    @media (min-width: 64rem) {
+        .ana-acilis__alt {
+            grid-template-columns: 1fr auto;
+            align-items: end;
+        }
+    }
+
+    /* ── panel: gerçek ekran renkli zeminin altından taşar */
+    .ana-panel {
         overflow: hidden;
-        border-radius: 1rem 1rem 0 0;
+        padding-top: clamp(3.5rem, 2rem + 5vw, 6.5rem);
+        background: var(--color-tint-yellow);
+    }
+
+    .ana-panel .ana-ikili > p {
+        color: var(--color-ink);
+    }
+
+    .ana-panel__ekran {
+        display: block;
+        width: min(92vw, 100rem);
+        aspect-ratio: 2;
+        margin: clamp(2rem, 4vw, 3.5rem) auto 0;
+        overflow: hidden;
+        border-radius: 1.25rem 1.25rem 0 0;
         background: #fafaf9;
     }
 
-    .ana-giris__ekran img {
+    .ana-panel__ekran img {
         display: block;
         width: 100%;
         height: auto;
     }
 
     @media (max-width: 47.99rem) {
-        .ana-giris__ekran {
-            width: min(100%, 20rem);
-            height: 26rem;
+        .ana-panel__ekran {
+            width: min(84vw, 22rem);
+            height: 30rem;
             aspect-ratio: auto;
-            margin-inline: auto;
-            border-radius: 1.5rem 1.5rem 0 0;
-        }
-    }
-
-    @media (min-width: 64rem) {
-        .ana-giris__ust {
-            grid-template-columns: 7.5fr 5fr;
-            align-items: start;
-            gap: 2.5rem;
-        }
-
-        .ana-giris__ust > div {
-            padding-top: 0.5rem;
         }
     }
 
@@ -833,36 +897,63 @@
         }
     }
 
-    /* ── alt bilgi: tek mavi kutu, altından taşan logo */
+    /* ── alt bilgi: kenardan kenara fotoğraf + marka kırmızısı */
     .alt {
-        width: 100%;
-        max-width: 76rem;
-        margin: clamp(2.5rem, 5vw, 5rem) auto 0;
-        padding: 0 clamp(1.25rem, 4vw, 2.5rem) clamp(1.25rem, 2vw, 2rem);
-    }
-
-    .alt__kutu {
-        overflow: hidden;
-        border-radius: var(--ana-kose);
-        background: var(--ana-mavi);
+        background: var(--color-brand);
         color: #fff;
-        padding: clamp(2.25rem, 1rem + 4vw, 4rem) clamp(1.5rem, 0.5rem + 4vw, 4rem) 0;
     }
 
     .alt a {
         color: inherit;
     }
 
+    .alt a.btn-primary {
+        background: #fff;
+        color: var(--color-ink);
+    }
+
+    .alt a.btn-primary:hover {
+        background: var(--color-tint-yellow);
+    }
+
+    .alt__foto {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        align-items: end;
+        min-height: clamp(32rem, 78svh, 54rem);
+        overflow: hidden;
+        background: #14181f;
+    }
+
+    .alt__foto > img {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .alt__foto::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(to top, rgb(12 14 20 / 0.88), rgb(12 14 20 / 0.5) 45%, rgb(12 14 20 / 0.08));
+    }
+
     .alt__kapanis {
         display: grid;
         gap: 1.5rem 3rem;
+        padding-block: 6rem clamp(2.5rem, 5vw, 4.5rem);
     }
 
     .alt__kapanis h2 {
-        max-width: 14ch;
-        font-size: clamp(2.5rem, 1.4rem + 4.6vw, 4.75rem);
-        line-height: 1.04;
-        letter-spacing: -0.01em;
+        max-width: 13ch;
+        font-size: clamp(2.625rem, 1.2rem + 5.6vw, 6.5rem);
+        line-height: 1;
+        letter-spacing: -0.02em;
         color: #fff;
     }
 
@@ -878,10 +969,13 @@
         margin-top: 1.25rem;
     }
 
+    .alt__zemin {
+        padding-top: clamp(3rem, 6vw, 5.5rem);
+    }
+
     .alt__orta {
         display: grid;
         gap: 2.5rem clamp(2rem, 6vw, 6rem);
-        margin-top: clamp(3rem, 6vw, 5.5rem);
     }
 
     .alt__ana a {
@@ -902,7 +996,7 @@
         width: 1.5rem;
         height: 1.5rem;
         flex-shrink: 0;
-        opacity: 0.6;
+        opacity: 0.8;
         translate: -0.5rem 0;
         transition:
             translate 0.3s ease,
@@ -921,7 +1015,7 @@
 
     .alt__iletisim > p {
         max-width: 40ch;
-        color: #dbe7f6;
+        color: #fff;
     }
 
     .alt__eposta {
@@ -1004,7 +1098,7 @@
     .alt__yasal li a {
         display: inline-block;
         line-height: 1.75rem;
-        color: #dbe7f6;
+        color: #fff;
     }
 
     .alt__ikincil li a:hover,
@@ -1031,9 +1125,9 @@
         display: none;
     }
 
-    /* Logo kutunun alt kenarında kesilir. */
+    /* Logo ekran genişliğinde, sayfanın alt kenarında kesilir. */
     .alt__isaret {
-        margin-top: clamp(2rem, 4vw, 3.5rem);
+        margin: clamp(2.5rem, 5vw, 4.5rem) clamp(1.25rem, 2.5vw, 3rem) 0;
         aspect-ratio: 7832 / 1440;
         overflow: hidden;
     }

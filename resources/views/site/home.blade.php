@@ -96,31 +96,31 @@
 @endpush
 
 @section('content')
-    {{-- ═══════════════════════ GİRİŞ --}}
-    <section aria-labelledby="hero-baslik" class="ana-giris">
-        <div class="wrap">
-            <div class="ana-giris__kutu">
-                <div class="ana-giris__ust">
-                    <h1 id="hero-baslik">{{ $t('Bütün mağazaların, tek panel.', 'All your stores, one panel.') }}</h1>
-                    <div>
-                        <p>{{ $t('Pazaryerlerini ve e-ticaret siteni 34Pazar\'a bağla. Stok, sipariş, fiyat, kargo ve fatura tek yerden yürüsün.', 'Connect your marketplaces and online store to 34Pazar. Run stock, orders, prices, shipping and invoices from one place.') }}</p>
-                        <div class="ana-giris__dugme">
-                            <a href="{{ $signupUrl }}" class="btn btn-primary btn-lg">{{ $signupLabel }}</a>
-                            @if ($demoAvailable ?? false)
-                                <a href="{{ route('demo') }}" class="btn btn-ghost-light btn-lg" rel="nofollow">{{ $t('Demo paneli gör', 'See the demo panel') }}</a>
-                            @else
-                                <a href="#kanallar" class="btn btn-ghost-light btn-lg">{{ $t('Kanalları gör', 'See the channels') }}</a>
-                            @endif
-                        </div>
-                        @if ($freePlan)
-                            <p class="ana-giris__not">{{ $t("Kart gerekmez. Taahhüt yok. Ücretli pakette {$refundDays} gün içinde tam iade.", "No card. No contract. {$refundDays}-day full refund on paid plans.") }}</p>
-                        @endif
-                    </div>
+    {{-- ═══════════════════════ GİRİŞ: kenardan kenara video --}}
+    {{-- Video süstür (bir siparişin raftan kargoya yolu); anlam metinde. Kare
+         <picture> ile ilk boyamada gelir, video site.js'te eklenir: hareket
+         azaltma ya da veri tasarrufu açıksa hiç inmez, durdurma düğmesi var. --}}
+    <section aria-labelledby="hero-baslik" class="ana-acilis" data-acilis>
+        <picture class="ana-acilis__kare">
+            <source media="(max-width: 47.99rem)" srcset="{{ asset('images/site/ana/acilis-mobil.webp') }}" width="720" height="1280">
+            <img src="{{ asset('images/site/ana/acilis.webp') }}" width="1920" height="1080" fetchpriority="high" alt="">
+        </picture>
+        <video class="ana-acilis__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-genis="{{ asset('videos/acilis.mp4') }}" data-dar="{{ asset('videos/acilis-mobil.mp4') }}"></video>
+        <div class="ana-acilis__ic">
+            <h1 id="hero-baslik">{{ $t('Bütün mağazaların,', 'All your stores,') }}<br> {{ $t('tek panel.', 'one panel.') }}</h1>
+            <div class="ana-acilis__alt">
+                <p>{{ $t('Pazaryerlerini ve e-ticaret siteni bağla. Stok, sipariş, fiyat, kargo ve fatura 34Pazar\'dan yürüsün.', 'Connect your marketplaces and online store. Run stock, orders, prices, shipping and invoices from 34Pazar.') }}</p>
+                <div class="ana-acilis__dugme">
+                    <a href="{{ $signupUrl }}" class="btn btn-primary btn-lg">{{ $signupLabel }}</a>
+                    @if ($demoAvailable ?? false)
+                        <a href="{{ route('demo') }}" class="btn btn-ghost-light btn-lg" rel="nofollow">{{ $t('Demo paneli gör', 'See the demo panel') }}</a>
+                    @else
+                        <a href="#kanallar" class="btn btn-ghost-light btn-lg">{{ $t('Kanalları gör', 'See the channels') }}</a>
+                    @endif
+                    <button type="button" class="ana-acilis__dur" data-acilis-dur data-durdur="{{ $t('Videoyu durdur', 'Pause video') }}" data-oynat="{{ $t('Videoyu oynat', 'Play video') }}" aria-label="{{ $t('Videoyu durdur', 'Pause video') }}" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path data-dur d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path data-oyna d="M8 5l11 7-11 7z"/></svg>
+                    </button>
                 </div>
-                <picture class="ana-giris__ekran">
-                    <source media="(max-width: 47.99rem)" srcset="{{ $img('heromob') }}" width="780" height="1560">
-                    <img src="{{ $img('hero') }}" width="{{ $en ? 2840 : 2560 }}" height="{{ $en ? 1540 : 1490 }}" fetchpriority="high" alt="{{ $t('34Pazar panelinden gerçek ekran: günün satışı, kesintiler, katkı ve Hepsiburada, Shopify, Trendyol siparişleri tek tabloda', 'Real 34Pazar panel screen: the day\'s sales, fees, contribution and orders from Hepsiburada, Shopify and Trendyol in one table') }}">
-                </picture>
             </div>
         </div>
     </section>
@@ -149,6 +149,20 @@
             </div>
         </section>
     @endif
+
+    {{-- ═══════════════════════ PANEL: gerçek ekran, tam genişlik renkli zemin --}}
+    <section aria-labelledby="panel-baslik" class="ana-panel">
+        <div class="wrap">
+            <div class="ana-ikili">
+                <h2 id="panel-baslik" class="ana-h2">{{ $t('Gün sonunda ne kazandığını gör.', 'See what you really earned today.') }}</h2>
+                <p>{{ $t('Satıştan komisyon, kargo ve alış maliyeti düşülür; her siparişin katkısı ayrı satırda yazar.', 'Commission, shipping and purchase cost come off each sale, so every order shows its own contribution.') }}</p>
+            </div>
+        </div>
+        <picture class="ana-panel__ekran">
+            <source media="(max-width: 47.99rem)" srcset="{{ $img('heromob') }}" width="780" height="1560">
+            <img src="{{ $img('hero') }}" width="{{ $en ? 2840 : 2560 }}" height="{{ $en ? 1540 : 1490 }}" loading="lazy" decoding="async" alt="{{ $t('34Pazar panelinden gerçek ekran: günün satışı, kesintiler, katkı ve Hepsiburada, Shopify, Trendyol siparişleri tek tabloda', 'Real 34Pazar panel screen: the day\'s sales, fees, contribution and orders from Hepsiburada, Shopify and Trendyol in one table') }}">
+        </picture>
+    </section>
 
     {{-- ═══════════════════════ KOŞULLAR (güven) --}}
     <section aria-labelledby="kosul-baslik" class="ana-bolum">

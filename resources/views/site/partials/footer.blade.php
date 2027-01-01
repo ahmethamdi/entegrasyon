@@ -1,9 +1,9 @@
 {{--
     Alt bilgi: sayfanın kapanışı (1 Oca 2027, kullanıcı kararı).
 
-    Tek kompozisyon, tek mavi kutu: kapanış cümlesi + ana düğme → büyük ana
-    bağlantılar ve e-posta → kanal logoları → sakin ikincil bağlantılar →
-    yasal satır → kutunun altından taşan logo işareti.
+    Kutu YOK, kenardan kenara iki kat: fotoğraf üstünde kapanış cümlesi ve ana
+    düğme → marka kırmızısı zeminde büyük bağlantılar, e-posta, kanal logoları,
+    ikincil bağlantılar, yasal satır → ekran genişliğinde logo işareti.
 
     KURAL: adres, şehir, ülke, telefon, saat ve işletmeci adı BURADA YOK;
     yasal bilgi künyede durur. Tek iletişim bilgisi e-postadır.
@@ -50,8 +50,9 @@
     ]);
 @endphp
 <footer class="alt">
-    <div class="alt__kutu">
-        <div class="alt__kapanis">
+    <div class="alt__foto">
+        <img src="{{ asset('images/site/ana/kapanis.webp') }}" alt="" width="1920" height="1080" loading="lazy" decoding="async">
+        <div class="wrap alt__kapanis">
             <h2>@hasSection('kapanis_baslik')@yield('kapanis_baslik')@else{{ $t('Mağazalarını bugün tek panele topla.', 'Bring your stores into one panel today.') }}@endif</h2>
             <div>
                 <p>@hasSection('kapanis_metin')@yield('kapanis_metin')@else{{ $hasFree ? $t('Ücretsiz paketle başla, kart bilgisi gerekmez.', 'Start on the free plan, no card required.') : $t('Hesabını aç, kanallarını bağla.', 'Sign up and connect your channels.') }}@endif</p>
@@ -67,7 +68,9 @@
                 </div>
             </div>
         </div>
-
+    </div>
+    <div class="alt__zemin">
+        <div class="wrap">
         <div class="alt__orta">
             <nav aria-label="{{ $t('Alt gezinme', 'Footer navigation') }}">
                 <ul class="alt__ana">
@@ -125,9 +128,10 @@
             <div class="alt__dil">@stack('dil-secici-alt')</div>
         </div>
 
+        </div>
         {{-- Gerçek logonun vektör hâli (public/images/34pazar-logo-beyaz.png'den). Süs: marka adı metinde zaten var. --}}
         <div class="alt__isaret" aria-hidden="true">
-            <img src="{{ asset('images/site/ana/34pazar-isaret.svg') }}" alt="" width="7832" height="1792" loading="lazy" decoding="async">
+            <img src="{{ asset('images/site/ana/34pazar-isaret-beyaz.svg') }}" alt="" width="7832" height="1792" loading="lazy" decoding="async">
         </div>
     </div>
 </footer>

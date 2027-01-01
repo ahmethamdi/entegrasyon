@@ -95,20 +95,30 @@ final class HomePageTest extends TestCase
     }
 
     /**
-     * Giriş panelin GERÇEK ekranını gösterir (telefonda panelin kendi mobil
-     * görüntüsü); çizgili logo diyagramı ve "Nilvera ile e-fatura" şeridi
-     * YOK. 1 Oca 2027: giriş yuvarlak güven mavisi kutuda, tek kanalın adı
-     * sloganda geçmez. Üst şerit ve telefon numarası YOK.
+     * Ana sayfa kenardan kenara videoyla açılır (kullanıcı kararı, 1 Oca 2027).
+     * Kare ilk boyamada <picture> ile gelir; video adresi `data-`dadır, yani
+     * hareket azaltan ya da JS'siz ziyaretçiye hiç inmez ve durdurulabilir
+     * (WCAG 2.2.2). Panelin GERÇEK ekranı kendi bölümünde durur (telefonda
+     * panelin mobil görüntüsü). Üst şerit ve telefon numarası YOK.
      */
     #[Test]
-    public function home_hero_shows_the_real_panel(): void
+    public function home_opens_with_a_pausable_video_and_shows_the_real_panel(): void
     {
         $this->seedChannels();
 
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString('images/site/ana/hero.webp', $html);
-        $this->assertStringContainsString('images/site/ana/heromob.webp', $html);
+        $files = ['videos/acilis.mp4', 'videos/acilis-mobil.mp4', 'images/site/ana/acilis.webp', 'images/site/ana/acilis-mobil.webp', 'images/site/ana/hero.webp', 'images/site/ana/heromob.webp', 'images/site/ana/kapanis.webp', 'images/site/ana/34pazar-isaret-beyaz.svg'];
+        foreach ($files as $file) {
+            $this->assertStringContainsString($file, $html);
+            $this->assertFileExists(public_path($file));
+        }
+
+        $this->assertSame(1, preg_match('#<video[^>]*>#', $html, $video));
+        $this->assertStringContainsString(' muted', $video[0]);
+        $this->assertStringNotContainsString('autoplay', $video[0]);
+        $this->assertDoesNotMatchRegularExpression('#\ssrc=#', $video[0]);
+        $this->assertStringContainsString('data-acilis-dur', $html);
         $this->assertStringNotContainsString('class="dg', $html);
         $this->assertStringNotContainsString('Nilvera ile e-fatura', $html);
         $this->assertStringNotContainsString('on-navy', $html);
@@ -176,7 +186,7 @@ final class HomePageTest extends TestCase
         $this->get('/en')
             ->assertOk()
             ->assertSee('<html lang="en">', false)
-            ->assertSee('All your stores, one panel.')
+            ->assertSeeText('All your stores, one panel.')
             ->assertSee('E-invoices / month')
             ->assertSee('hreflang="tr"', false);
 

@@ -51,6 +51,53 @@ function setupMenu() {
     });
 }
 
+// Ana sayfa açılış videosu. Kare zaten <picture> ile boyandı; video ancak
+// sayfa yüklendikten sonra iner. Hareket azaltma ya da veri tasarrufu
+// istenmişse hiç inmez ve kare kalır.
+function setupHeroVideo() {
+    const hero = document.querySelector('[data-acilis]');
+    const video = hero?.querySelector('video');
+    const button = hero?.querySelector('[data-acilis-dur]');
+
+    if (!video || !button || window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) {
+        return;
+    }
+
+    let userPaused = false;
+
+    const start = () => {
+        video.src = window.matchMedia('(max-width: 47.99rem)').matches ? video.dataset.dar : video.dataset.genis;
+        video.muted = true;
+        video.addEventListener('playing', () => {
+            video.dataset.hazir = '';
+            button.hidden = false;
+        }, { once: true });
+        // Tarayıcı otomatik oynatmayı reddederse kare kalır.
+        video.play().catch(() => {});
+    };
+
+    const show = (paused) => {
+        button.toggleAttribute('data-durdu', paused);
+        button.setAttribute('aria-label', paused ? button.dataset.oynat : button.dataset.durdur);
+    };
+
+    button.addEventListener('click', () => {
+        userPaused = !video.paused;
+        show(userPaused);
+        userPaused ? video.pause() : video.play().catch(() => {});
+    });
+
+    // Ekrandan çıkınca çözme işi dursun; kullanıcı durdurduysa geri açılmaz.
+    new IntersectionObserver(([entry]) => {
+        if (!video.src || userPaused) {
+            return;
+        }
+        entry.isIntersecting ? video.play().catch(() => {}) : video.pause();
+    }).observe(hero);
+
+    document.readyState === 'complete' ? start() : window.addEventListener('load', start, { once: true });
+}
+
 // Mega menü: düğme tıklamayla açar/kapatır (dokunmatik + klavye), Escape
 // kapatır. Hover/odakla açılma CSS'te; JS yoksa da menü çalışır.
 function setupMega() {
@@ -114,3 +161,4 @@ function setupMega() {
 
 setupMenu();
 setupMega();
+setupHeroVideo();
