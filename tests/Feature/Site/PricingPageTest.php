@@ -94,7 +94,7 @@ final class PricingPageTest extends TestCase
             $free = str_contains($card, 'Kart bilgisi gerekmez');
             $this->assertSame(! $free, str_contains($card, 'Kurulum ve ilk ürün aktarımı birlikte, ücretsiz'));
             $this->assertSame(! $free, str_contains($card, 'gün içinde tam iade'));
-            $this->assertStringContainsString('WhatsApp ve e-posta destek', $card);
+            $this->assertStringContainsString('Her gün e-posta desteği', $card);
         }
     }
 
@@ -116,7 +116,7 @@ final class PricingPageTest extends TestCase
 
             $this->assertStringContainsString(url($contact), $main);
             $this->assertStringNotContainsString('KDV', $main);
-            foreach (['wa.me', (string) config('site.whatsapp'), '08:30–19:30', 'Korschenbroich', 'Almanya', 'Germany'] as $filler) {
+            foreach (['wa.me', 'WhatsApp', '08:30–19:30', 'Korschenbroich', 'Almanya', 'Germany'] as $filler) {
                 $this->assertStringNotContainsString($filler, $main, "{$url}: {$filler}");
             }
         }

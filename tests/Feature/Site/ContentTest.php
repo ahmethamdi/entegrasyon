@@ -119,7 +119,7 @@ final class ContentTest extends TestCase
             $this->get(route('site.legal', $page))
                 ->assertOk()
                 ->assertSee(config('site.owner'))
-                ->assertSee($page === 'privacy' ? 'Last updated' : 'Son güncelleme');
+                ->assertSee(['privacy' => 'Last updated', 'impressum' => 'Stand:'][$page] ?? 'Son güncelleme');
         }
     }
 

@@ -44,7 +44,7 @@
                 <a class="link" href="/panel">Panele git</a>
             @show
         </div>
-        <p class="help">Sorun sürerse yaz: <a href="https://wa.me/4917676798125">WhatsApp</a> · <a href="mailto:info@34devs.com">info@34devs.com</a> (her gün 09.00–18.00)</p>
+        <p class="help">Sorun sürerse yaz: <a href="mailto:info@34devs.com">info@34devs.com</a> (her gün 09.00–18.00)</p>
     </main>
 </body>
 </html>

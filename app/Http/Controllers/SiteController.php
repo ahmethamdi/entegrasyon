@@ -55,6 +55,8 @@ final class SiteController extends Controller
         // Gizlilik metninin İngilizce çevirisi — Shopify App Store
         // incelemesi ve İngilizce panel kullanıcıları için.
         'privacy' => 'Privacy Policy',
+        // Künyenin Almancası — DE alt bilgisi buraya gider.
+        'impressum' => 'Impressum',
     ];
 
     /**
@@ -71,13 +73,16 @@ final class SiteController extends Controller
             'mesafeli-satis' => 'Distance service contract',
         ],
         'de' => [
-            'kunye' => 'Impressum',
+            'impressum' => 'Impressum',
             'privacy' => 'Datenschutz',
             'cerez' => 'Cookies',
             'kullanim-kosullari' => 'Nutzungsbedingungen',
             'mesafeli-satis' => 'Fernabsatzvertrag',
         ],
     ];
+
+    /** Türkçe olmayan yasal sayfalar kendi dillerinin menüsüyle açılır. */
+    private const LEGAL_PAGE_LANG = ['privacy' => 'en', 'impressum' => 'de'];
 
     public function home(Request $request, string $lang = 'tr'): View
     {
@@ -250,8 +255,7 @@ final class SiteController extends Controller
     {
         abort_unless(array_key_exists($page, self::LEGAL_PAGES), 404);
 
-        // Gizlilik metninin İngilizcesi İngilizce menüyle açılır; metin değişmez.
-        return $this->page("site.legal.{$page}", $request, $page === 'privacy' ? 'en' : 'tr', null, ['legalTitle' => self::LEGAL_PAGES[$page]]);
+        return $this->page("site.legal.{$page}", $request, self::LEGAL_PAGE_LANG[$page] ?? 'tr', null, ['legalTitle' => self::LEGAL_PAGES[$page]]);
     }
 
     /**

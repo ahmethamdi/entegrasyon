@@ -129,7 +129,7 @@ final class ChannelConnectionController extends Controller
                     // Uygulama kaydı eksik kanal (Amazon/OTTO/Etsy) yetki
                     // adımında 500'e düşerdi — kapıda Türkçe reddedilir.
                     if (is_string($value) && $value !== '' && ChannelType::isWithheld($value)) {
-                        $fail(__('Bu kanal şu an yeni bağlantıya kapalı. Bize WhatsApp ya da e-postayla yazın, birlikte bakalım.'));
+                        $fail(__('Bu kanal şu an yeni bağlantıya kapalı. Bize info@34devs.com adresinden yazın, birlikte bakalım.'));
 
                         return;
                     }

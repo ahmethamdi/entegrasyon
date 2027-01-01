@@ -49,7 +49,7 @@
     $perks = function (array $p) use ($isFree, $t, $refundDays): array {
         $list = [
             $t('Bütün kanallar ve bütün özellikler', 'Every channel and every feature', 'Alle Kanäle und alle Funktionen'),
-            $t('WhatsApp ve e-posta destek', 'WhatsApp and email support', 'Support per WhatsApp und E-Mail'),
+            $t('Her gün e-posta desteği', 'Email support every day', 'Täglicher Support per E-Mail'),
         ];
         if (! $isFree($p)) {
             $list[] = $t('Kurulum ve ilk ürün aktarımı birlikte, ücretsiz', 'Free setup and first product import, done together', 'Einrichtung und erster Produktimport gemeinsam, kostenlos');

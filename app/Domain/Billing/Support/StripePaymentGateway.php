@@ -26,7 +26,7 @@ final class StripePaymentGateway implements PaymentGateway
      * dışı satıcıyı ilk denemede sık reddeder (Stripe hesabı Almanya'da);
      * satıcı "site çalışmıyor" sanmasın.
      */
-    public const CARD_DECLINE_HINT = 'Kartın reddedilirse: ödeme Almanya\'daki hizmet sağlayıcımız üzerinden alınır. Bankanın mobil uygulamasından kartının yurt dışı ve internet alışverişi iznini açıp tekrar dene. Sorun sürerse WhatsApp\'tan yaz: +49 176 76798125.';
+    public const CARD_DECLINE_HINT = 'Kartın reddedilirse: ödeme Almanya\'daki hizmet sağlayıcımız üzerinden alınır. Bankanın mobil uygulamasından kartının yurt dışı ve internet alışverişi iznini açıp tekrar dene. Sorun sürerse bize yaz: info@34devs.com.';
 
     public function isConfigured(): bool
     {

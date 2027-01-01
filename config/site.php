@@ -18,7 +18,8 @@ return [
     'postal_code' => '41352',
     'city' => 'Korschenbroich',
     'country' => 'Almanya',
-    'phone' => '+49 176 76798125',
+    // Faturadakiyle aynı (entegrasyon.stripe.invoice_footer).
+    'vat_id' => 'DE450498414',
     'contact_email' => env('SITE_CONTACT_EMAIL', 'info@34devs.com'),
 
     // İletişim formunun alıcısı (6 Kas 2026 · site sprint 1). AYRI ve AÇIK
@@ -26,10 +27,9 @@ return [
     // form onlara bağlansaydı mesajlar sessizce hiçbir yere gitmezdi.
     'contact_form_to' => env('CONTACT_FORM_TO', 'info@34devs.com'),
 
-    // Destek sözü (kullanıcı kararı 24 Eki 2026): WhatsApp + e-posta,
-    // hafta sonu dahil her gün, Türkiye saatiyle. Telefon araması vaadi YOK.
-    'whatsapp' => '4917676798125',
-    'whatsapp_display' => '+49 176 76798125',
+    // Destek e-posta ve iletişim formuyladır, hafta sonu dahil her gün,
+    // Türkiye saatiyle. TELEFON VE WHATSAPP NUMARASI YOK: sitede, postada ve
+    // yasal metinlerde hiç geçmez (kullanıcı kararı, 1 Oca 2027).
     'support_hours' => '09:00–18:00',
 
     // Ücretli paketlerde ilk ödemeden itibaren tam iade süresi (gün).
