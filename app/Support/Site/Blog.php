@@ -22,7 +22,7 @@ use Throwable;
  * git geçmişiyle birlikte gözden geçirilir ve yayına deploy ile çıkar.
  * Panelde içerik yönetimi kurmak bu ölçekte gereksiz yük olurdu.
  *
- * Dosya biçimi: `---` arasında basit ön bilgi (title, description,
+ * Dosya biçimi: `---` arasında basit ön bilgi (title, seo_title, description,
  * published_at, updated_at, tags, image), ardından Markdown gövde.
  *
  * ÖN BİLGİ İÇİN symfony/yaml KULLANILMAZ: paket yalnız `require-dev`'de;
@@ -37,7 +37,7 @@ final class Blog
      * DTO alanı değişince artırılır; yoksa dosya değişmediği için eski
      * HTML önbellekten gelmeye devam ederdi.
      */
-    private const PARSER_VERSION = 1;
+    private const PARSER_VERSION = 2;
 
     /** Okuma süresi hesabı — Türkçe düzyazı için yaygın kabul edilen hız. */
     private const WORDS_PER_MINUTE = 200;
@@ -185,6 +185,7 @@ final class Blog
             readingMinutes: max(1, (int) ceil($words / self::WORDS_PER_MINUTE)),
             image: isset($meta['image']) ? (string) $meta['image'] : null,
             wordCount: $words,
+            seoTitle: isset($meta['seo_title']) ? (string) $meta['seo_title'] : null,
         );
     }
 

@@ -8,8 +8,6 @@
 --}}
 @extends('site.layout')
 
-@section('title', $post->title)
-@section('description', $post->description)
 @section('canonical', route('site.help.channel', $post->slug))
 @if ($post->image)
     @section('og_image', url($post->image))
@@ -55,7 +53,7 @@
             <div class="prose-site">
                 {!! $post->html !!}
             </div>
-
+            @include('site.partials.ilgili', ['links' => $relatedPages, 'class' => 'mt-10 flex max-w-[68ch] flex-wrap gap-x-8 gap-y-3 border-t border-line pt-6', 'bag' => 'fk-link'])
         </div>
     </article>
 

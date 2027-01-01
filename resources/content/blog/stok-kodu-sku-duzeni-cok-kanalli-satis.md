@@ -1,5 +1,6 @@
 ---
 title: "Stok kodu (SKU) düzeni: çok kanallı satışın görünmeyen temeli"
+seo_title: "Stok kodu (SKU) nedir, nasıl oluşturulur?"
 description: "SKU nedir, barkoddan farkı ne, iyi bir stok kodu nasıl kurulur? Çok kanallı satışta tutarlı SKU düzeninin kuralları, örnekleri ve sık hatalar."
 published_at: 2026-10-03
 tags: [sku, stok yönetimi, çok kanallı satış]

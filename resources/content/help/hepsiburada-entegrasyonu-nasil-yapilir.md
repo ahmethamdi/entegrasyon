@@ -1,5 +1,6 @@
 ---
 title: "Hepsiburada entegrasyonu nasıl yapılır? API bilgileriyle adım adım kurulum"
+seo_title: "Hepsiburada entegrasyonu nasıl yapılır? Adım adım"
 description: "Hepsiburada entegratör yetkisini al, Servis Anahtarı ve Merchant ID ile mağazanı 34Pazar'a bağla. KDV ayarı, ürün gönderme, sipariş ve sık takılınan yerler."
 published_at: 2026-12-16
 tags: [hepsiburada, hepsiburada api, entegrasyon, pazaryeri]

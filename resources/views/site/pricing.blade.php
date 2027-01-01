@@ -165,9 +165,6 @@
     $tableCount = count($plans);
 @endphp
 
-@section('title', $t('Fiyatlar: aylık paketler, bütün kanallar her pakette', 'Pricing: monthly plans, every channel on every plan', 'Preise: Monatstarife, alle Kanäle in jedem Tarif'))
-@section('description', $t('Aylık ödeme, taahhüt yok. Bütün kanallar her pakette; ücretli paketlerde ücretsiz kurulum ve tam iade süresi. Başlamak için kart gerekmez.', 'Monthly billing, no contract. Every channel on every plan; free setup and a full refund window on paid plans. No card needed to start.', 'Monatliche Zahlung ohne Vertragsbindung. Alle Kanäle in jedem Tarif, kostenlose Einrichtung und Erstattungsfrist in kostenpflichtigen Tarifen. Start ohne Karte.'))
-
 @push('jsonld')
     @include('site.partials.seo.software', ['plans' => $plans])
     @include('site.partials.seo.faq', ['faqs' => $faqs])

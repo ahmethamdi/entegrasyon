@@ -12,8 +12,6 @@
 --}}
 @extends('site.legal.layout')
 
-@section('description', '34Pazar künyesi: işletmeci, adres, iletişim bilgileri ve içerikten sorumlu kişi. 34Pazar, 34Devs\'in bir ürünüdür.')
-
 @section('legal_body')
     <p><strong>{{ config('site.brand') }}</strong>, 34Devs'in bir ürünüdür. Bu sayfa, Almanya'da yerleşik işletmeci için yasal olarak zorunlu bilgileri içerir (§ 5 DDG).</p>
 

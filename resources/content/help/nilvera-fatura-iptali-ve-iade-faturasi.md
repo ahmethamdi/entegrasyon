@@ -1,5 +1,6 @@
 ---
 title: "Nilvera fatura iptali ve iade faturası 34Pazar'da nasıl yapılır?"
+seo_title: "Nilvera fatura iptali ve iade faturası rehberi"
 description: "34Pazar'dan Nilvera ile kestiğin faturayı iptal etme adımları: e-arşiv ne zaman iptal edilir, e-fatura neden edilmez, iade faturası ve iade kaydı nerede açılır."
 published_at: 2026-12-16
 tags: [nilvera, e-fatura, e-arşiv, fatura iptali, iade]

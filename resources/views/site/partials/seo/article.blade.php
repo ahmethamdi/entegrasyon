@@ -21,10 +21,11 @@
         'dateModified' => $post->modifiedAt()->toAtomString(),
         'wordCount' => $post->wordCount,
         'keywords' => implode(', ', $post->tags),
-        'image' => $post->image ? url($post->image) : asset('images/site/panel-ana-sayfa.png'),
-        'author' => ['@type' => 'Organization', 'name' => config('site.brand'), 'url' => url('/')],
+        'image' => $post->image ? url($post->image) : asset('images/site/og/34pazar-tr.png'),
+        'author' => ['@type' => 'Organization', '@id' => url('/').'#organization', 'name' => config('site.brand'), 'url' => url('/')],
         'publisher' => [
             '@type' => 'Organization',
+            '@id' => url('/').'#organization',
             'name' => config('site.brand'),
             'logo' => ['@type' => 'ImageObject', 'url' => asset('images/34pazar-logo.png')],
         ],

@@ -1,5 +1,6 @@
 ---
 title: "N11 entegrasyonu nasıl yapılır? API hesabı, mağaza ayarları ve Shopify ile kullanım"
+seo_title: "N11 entegrasyonu nasıl yapılır? API ve ayarlar"
 description: "N11 Satıcı Ofisi'nde API hesabı aç, appKey ve appSecret ile mağazanı 34Pazar'a bağla. KDV, teslimat şablonu, hazırlık süresi ve Shopify ile ortak stok."
 published_at: 2026-12-16
 tags: [n11, n11 api, entegrasyon, pazaryeri, shopify]

@@ -34,10 +34,8 @@
     ];
 @endphp
 
-@section('title', $t('Kurulum ve veri taşıma: Excel\'den ya da başka entegratörden 34Pazar\'a', 'Setup and data migration to 34Pazar', 'Einrichtung und Datenübernahme für 34Pazar'))
-@section('description', $t('Ürünlerini, stok kodlarını ve kanal bağlantılarını 34Pazar\'a birlikte taşıyalım: Excel ya da başka entegratörden geçiş, kanalları birlikte bağlama, ilk siparişe kadar eşlik.', 'We move your products, SKUs and channel connections to 34Pazar with you: from Excel or another tool, connecting channels together, with you until the first order.', 'Wir übernehmen Produkte, Artikelnummern und Kanalverbindungen gemeinsam mit Ihnen: Umstieg von Excel oder einem anderen System, Begleitung bis zur ersten Bestellung.'))
-
 @push('jsonld')
+    @include('site.partials.seo.service', ['items' => [['name' => $service['title'], 'description' => $service['summary'], 'url' => url()->current()]]])
     @include('site.partials.seo.breadcrumb', ['items' => [
         ['name' => $t('Ana sayfa', 'Home', 'Startseite'), 'url' => $u('home')],
         ['name' => $t('Hizmetler', 'Services', 'Leistungen'), 'url' => $u('services')],

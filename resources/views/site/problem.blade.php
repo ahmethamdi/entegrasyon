@@ -31,10 +31,6 @@
     $feature = $problem['feature'] ? collect($solutionMenu)->firstWhere('slug', $problem['feature']) : null;
 @endphp
 
-@section('title', $problem['title'])
-@section('description', \Illuminate\Support\Str::limit($problem['description'], 157))
-@section('og_image', asset($problem['shot']))
-
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
         ['name' => $t('Ana sayfa', 'Home', 'Startseite'), 'url' => $u('home')],
@@ -172,6 +168,9 @@
                     @endforeach
                 </ul>
             @endif
+
+            {{-- Diğer iş sorunları ve (yalnız Türkçe) bu konudaki yazılar. --}}
+            @include('site.partials.ilgili', ['links' => [...array_filter($problemMenu, fn ($m) => $m['slug'] !== $problem['slug']), ...$relatedArticles], 'class' => 'mt-10 flex flex-wrap gap-x-8 gap-y-3'])
         </div>
     </section>
 

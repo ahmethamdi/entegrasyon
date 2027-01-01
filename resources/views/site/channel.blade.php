@@ -97,14 +97,14 @@
                 : $t('Hayır. Yeni bağlantıda ürün yayını, fiyat ve stok gönderimi kapalı başlar; bağlantı kurmak kanala tek bir şey yazmaz. İzinleri hazır olduğunda kanal kanal sen açarsın.', 'No. On a new connection, product publishing, price and stock sending start off, so connecting changes nothing on the channel. You turn them on when you are ready.', 'Nein. Das Senden von Produkten, Preisen und Bestand ist bei einer neuen Verbindung ausgeschaltet, das Verbinden allein ändert auf dem Kanal nichts. Sie schalten es ein, wenn Sie so weit sind.'),
         ];
     }
+    // Arama motoruna yalnız kanala özgü sorular işaretlenir; ortak sorular
+    // (her kanal sayfasında aynı) /sss sayfasında işaretlidir.
+    $ownFaqs = $faqs;
     $faqs = array_merge($faqs, $channelFaqs ?? []);
 
     $others = array_values(array_filter($channels, fn ($c) => $c['code'] !== $code && $c['available']));
     $description = $t("{$name} entegrasyonu: {$name} stoğunu, fiyatını ve siparişlerini diğer kanallarınla birlikte tek panelden yönet.", "{$name} integration: manage {$name} stock, prices and orders with your other channels from one panel.", "{$name}-Anbindung: Bestand, Preise und Bestellungen von {$name} zusammen mit Ihren anderen Kanälen in einem Panel verwalten.");
 @endphp
-
-@section('title', $t("{$name} entegrasyonu: stok, sipariş ve fiyat tek panelde", "{$name} integration: stock, orders and prices in one panel", "{$name}-Anbindung: Bestand, Bestellungen und Preise in einem Panel"))
-@section('description', \Illuminate\Support\Str::limit($description, 157))
 
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
@@ -112,8 +112,8 @@
         ['name' => $t('Entegrasyonlar', 'Integrations', 'Integrationen'), 'url' => $u('channels')],
         ['name' => $name, 'url' => $u('channel', $code)],
     ]])
-    @if (count($faqs))
-        @include('site.partials.seo.faq', ['faqs' => $faqs])
+    @if (count($ownFaqs))
+        @include('site.partials.seo.faq', ['faqs' => $ownFaqs])
     @endif
 @endpush
 
@@ -138,7 +138,7 @@
                 <ul class="fk-checks mt-8 font-semibold">
                     <li>{{ $t('Ücretsiz pakette kart bilgisi gerekmez', 'No card needed on the free plan', 'Im kostenlosen Tarif ist keine Karte nötig') }}</li>
                     <li>{{ $t('Bağlantı anahtarların şifreli saklanır', 'Your connection keys are stored encrypted', 'Ihre Schlüssel werden verschlüsselt gespeichert') }}</li>
-                    <li>{{ $t('Ücretli paketlerde kurulumu birlikte yaparız', 'On paid plans we set it up with you', 'In kostenpflichtigen Tarifen richten wir es gemeinsam ein') }}</li>
+                    <li><a href="{{ $u('service', 'kurulum-ve-veri-tasima') }}" class="underline underline-offset-4">{{ $t('Ücretli paketlerde kurulumu birlikte yaparız', 'On paid plans we set it up with you', 'In kostenpflichtigen Tarifen richten wir es gemeinsam ein') }}</a></li>
                 </ul>
             </div>
             <div class="fk-peek lg:col-span-6">
@@ -178,6 +178,7 @@
                     </div>
                 @endforeach
             </dl>
+            @include('site.partials.ilgili', ['links' => $relatedSolutions, 'class' => 'mt-10 flex flex-wrap gap-x-8 gap-y-3', 'bag' => 'fk-link'])
         </div>
     </section>
 
@@ -292,6 +293,7 @@
                 <div class="lg:col-span-4">
                     <h2 id="kanal-sss-h2" class="heading-2">{{ $t("{$name} hakkında sık sorulanlar", "Questions about {$name}", "Häufige Fragen zu {$name}") }}</h2>
                     <p class="mt-4 muted">{{ $t('Cevabı burada yoksa', 'Not answered here?', 'Ihre Frage ist nicht dabei?') }} <a href="{{ $u('contact') }}" class="fk-link">{{ $t('bize yaz', 'Contact us', 'Schreiben Sie uns') }}</a></p>
+                    @include('site.partials.ilgili', ['links' => $relatedArticles, 'class' => 'mt-6 grid gap-3', 'bag' => 'fk-link'])
                 </div>
                 <div class="fk-faq lg:col-span-8">
                     @include('site.partials.faq', ['faqs' => $faqs, 'openFirst' => true])

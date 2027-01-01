@@ -7,8 +7,6 @@
 --}}
 @extends('site.layout')
 
-@section('title', $post->title)
-@section('description', $post->description)
 @section('canonical', route('site.blog.show', $post->slug))
 @if ($post->image)
     @section('og_image', url($post->image))
@@ -61,6 +59,7 @@
                     <h2 id="yazi-cagri" class="heading-3">Stoğunu tek yerde tut</h2>
                     <p class="acik mt-2">Bir kanalda satılan ürün diğerlerinde de düşsün, siparişler tek listeye gelsin.</p>
                     <p class="mt-5"><a href="{{ route('site.features') }}" class="mavi-bag">Panelin ekranlarını gör</a></p>
+                    @include('site.partials.ilgili', ['links' => $relatedPages, 'class' => 'mt-3 grid gap-3'])
                 </div>
                 <div class="hidden pl-7 lg:block" aria-hidden="true">
                     @include('site.partials.kadraj', ['ad' => 'urunler-tablo', 'class' => 'blog-yan', 'alt' => ''])

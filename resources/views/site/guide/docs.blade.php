@@ -1,7 +1,5 @@
 @extends('site.guide.layout')
 
-@section('description', $lang === 'de' ? 'Dokumentation zu 34Pazar: die Bereiche des Panels, der Bestandsabgleich, Kanäle, Tarife, Zahlung und Datenschutz.' : '34Pazar documentation: the screens of the panel, how stock sync works, channels, plans, billing and data handling.')
-
 @section('help_body')
 @if ($lang === 'de')
     <p>Neu bei 34Pazar? Beginnen Sie mit <a href="{{ $u('getting-started') }}">Erste Schritte</a>. Hier lesen Sie, was die einzelnen Bereiche zeigen und wie das Panel arbeitet.</p>

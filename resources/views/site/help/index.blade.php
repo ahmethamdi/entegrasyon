@@ -5,9 +5,6 @@
 --}}
 @extends('site.layout')
 
-@section('title', 'Yardım: kanal bağlama rehberleri')
-@section('description', 'Her kanalı 34Pazar\'a bağlamak için gereken bilgiler ve nereden alınacakları. Panelde istenen alanların aynısı, adım adım.')
-
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
         ['name' => 'Ana sayfa', 'url' => route('home')],

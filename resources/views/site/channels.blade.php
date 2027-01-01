@@ -55,8 +55,6 @@
 @endphp
 
 {{-- Başlıktaki adlar da veritabanından: kapanan kanal başlıkta kalmasın. --}}
-@section('title', $names ? $t('Entegrasyonlar', 'Integrations', 'Integrationen').': '.implode(', ', array_slice($names, 0, 3)).(count($names) > 3 ? ' '.$t('ve diğerleri', 'and more', 'und weitere') : '') : $t('Entegrasyonlar', 'Integrations', 'Integrationen'))
-@section('description', \Illuminate\Support\Str::limit($description, 157))
 
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [

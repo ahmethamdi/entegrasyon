@@ -1,5 +1,6 @@
 ---
 title: "Shopify'da iki mağaza arası stok eşitleme nasıl yapılır?"
+seo_title: "Shopify iki mağaza arası stok eşitleme"
 description: "İki Shopify mağazasını aynı 34Pazar hesabına bağla, ürünleri SKU ile eşleştir, stoğu tek defterden iki mağazaya gönder. Adımlar ve dikkat edilecekler."
 published_at: 2026-12-16
 tags: [shopify, stok yönetimi, çoklu mağaza, stok senkronizasyonu]

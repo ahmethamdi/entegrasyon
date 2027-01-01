@@ -16,9 +16,6 @@
     $acik = array_values(array_filter($channels, fn ($c) => $c['available']));
 @endphp
 
-@section('title', $t('Hakkımızda: 34Pazar\'ı 34Devs yapıyor', 'About: 34Pazar is built by 34Devs', 'Über uns: 34Devs entwickelt 34Pazar'))
-@section('description', $t('34Pazar, pazaryerlerinde ve kendi sitesinde satan işletmeler için stok, sipariş ve fiyat panelidir. Shopify Partner ajansı 34Devs\'in ürünüdür.', '34Pazar is the stock, order and pricing panel for businesses selling on marketplaces and their own store. A product of 34Devs, a Shopify Partner agency.', '34Pazar ist das Panel für Bestand, Bestellungen und Preise für Händler, die auf Marktplätzen und im eigenen Shop verkaufen. Entwickelt von der Shopify-Partner-Agentur 34Devs.'))
-
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
         ['name' => $t('Ana sayfa', 'Home', 'Startseite'), 'url' => $u('home')],
