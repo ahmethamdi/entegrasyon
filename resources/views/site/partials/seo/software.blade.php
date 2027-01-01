@@ -19,9 +19,12 @@
         'url' => url('/'),
         'applicationCategory' => 'BusinessApplication',
         'operatingSystem' => 'Web',
-        'inLanguage' => 'tr',
-        'description' => ($liveChannels !== [] ? implode(', ', $liveChannels).' gibi satış kanallarını' : 'Satış kanallarını')
-            .' tek panelde toplayan pazaryeri entegrasyonu: merkezi stok, sipariş ve fiyat yönetimi.',
+        'inLanguage' => $lang,
+        'description' => \App\Support\Site\SiteText::picker($lang)(
+            'Satış kanallarını tek panelde toplayan pazaryeri entegrasyonu: merkezi stok, sipariş ve fiyat yönetimi.',
+            'Marketplace integration that brings your sales channels into one panel: central stock, orders and prices.',
+            'Marktplatz-Anbindung, die Ihre Verkaufskanäle in einem Panel zusammenführt: Bestand, Bestellungen und Preise zentral.',
+        ).($liveChannels !== [] ? ' '.\App\Support\Site\SiteText::join($liveChannels, $lang).'.' : ''),
         'publisher' => ['@type' => 'Organization', 'name' => '34Devs', 'url' => config('site.parent_url')],
         'offers' => array_map(fn (array $plan): array => [
             '@type' => 'Offer',

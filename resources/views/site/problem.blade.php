@@ -11,12 +11,12 @@
 @php
     $t = \App\Support\Site\SiteText::picker($lang);
     $capLabels = [
-        'inventory' => $t('Stok', 'Stock'),
-        'order_import' => $t('Sipariş alma', 'Order import'),
-        'shipment' => $t('Kargo bildirimi', 'Shipment tracking'),
-        'product_import' => $t('Ürün içe aktarma', 'Product import'),
-        'publishing' => $t('Ürün gönderme', 'Publishing'),
-        'price' => $t('Fiyat', 'Price'),
+        'inventory' => $t('Stok', 'Stock', 'Bestand'),
+        'order_import' => $t('Sipariş alma', 'Order import', 'Bestellungen abrufen'),
+        'shipment' => $t('Kargo bildirimi', 'Shipment tracking', 'Versandmeldung'),
+        'product_import' => $t('Ürün içe aktarma', 'Product import', 'Produkte importieren'),
+        'publishing' => $t('Ürün gönderme', 'Publishing', 'Veröffentlichen'),
+        'price' => $t('Fiyat', 'Price', 'Preis'),
     ];
     $caps = $problem['proof']['capabilities'];
     $g = (require resource_path('content/page-shots.php'))[$problem['slug']] ?? ['zemin' => 'mavi', 'giris' => ['urunler', 'urunler-tablo'], 'adimlar' => []];
@@ -37,8 +37,8 @@
 
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
-        ['name' => $t('Ana sayfa', 'Home'), 'url' => $u('home')],
-        ['name' => $t('Çözümler', 'Solutions'), 'url' => $u('features')],
+        ['name' => $t('Ana sayfa', 'Home', 'Startseite'), 'url' => $u('home')],
+        ['name' => $t('Çözümler', 'Solutions', 'Lösungen'), 'url' => $u('features')],
         ['name' => $problem['title'], 'url' => url()->current()],
     ]])
 @endpush
@@ -47,14 +47,14 @@
     {{-- ═══════════════════════════════════ SORUN --}}
     <section class="oz-giris zemin-{{ $g['zemin'] }}" aria-labelledby="sorun-h1">
         <div class="wrap pt-8 lg:pt-10">
-            @include('site.partials.yol', ['yol' => [[$t('Ana sayfa', 'Home'), $u('home')], [$t('Çözümler', 'Solutions'), $u('features')], [$problem['title'], null]]])
+            @include('site.partials.yol', ['yol' => [[$t('Ana sayfa', 'Home', 'Startseite'), $u('home')], [$t('Çözümler', 'Solutions', 'Lösungen'), $u('features')], [$problem['title'], null]]])
             <h1 id="sorun-h1" class="oz-baslik mt-8 max-w-[17ch] lg:mt-12">{{ $problem['h1'] }}</h1>
             <div class="mt-6 grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
                 <p class="lead lg:col-span-7">{{ $problem['lead'] }}</p>
                 <div class="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-                    <a href="{{ route('register') }}" class="btn btn-primary btn-lg">{{ $t('Ücretsiz dene', 'Try free') }}</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-lg">{{ $t('Ücretsiz dene', 'Try free', 'Kostenlos testen') }}</a>
                     @if ($demoAvailable)
-                        <a href="{{ route('demo') }}" class="btn btn-secondary btn-lg" rel="nofollow">{{ $t('Demo paneli gör', 'See the demo panel') }}</a>
+                        <a href="{{ route('demo') }}" class="btn btn-secondary btn-lg" rel="nofollow">{{ $t('Demo paneli gör', 'See the demo panel', 'Demo-Panel ansehen') }}</a>
                     @endif
                 </div>
             </div>
@@ -69,10 +69,10 @@
     {{-- ═══════════════════════════════════ BUGÜN / 34PAZAR İLE --}}
     <section class="section" aria-labelledby="cozum-h2">
         <div class="wrap">
-            <h2 id="cozum-h2" class="heading-2">{{ $t('Ne değişir?', 'What changes?') }}</h2>
+            <h2 id="cozum-h2" class="heading-2">{{ $t('Ne değişir?', 'What changes?', 'Was ändert sich?') }}</h2>
             <div class="mt-8 grid gap-5 lg:grid-cols-12">
                 <div class="renkli-kutu kutu-ic zemin-{{ $ikinci }} lg:col-span-5">
-                    <h3 class="heading-3">{{ $t('Bugün', 'Today') }}</h3>
+                    <h3 class="heading-3">{{ $t('Bugün', 'Today', 'Heute') }}</h3>
                     <ul class="mt-5 grid">
                         @foreach ($problem['problems'] as $item)
                             <li class="py-4 first:pt-0 last:pb-0 {{ $loop->first ? '' : 'border-t border-ink/15' }}">{{ $item }}</li>
@@ -80,14 +80,14 @@
                     </ul>
                 </div>
                 <div class="kutu-mavi kutu-ic lg:col-span-7">
-                    <h3 class="heading-3">{{ $t('34Pazar ile', 'With 34Pazar') }}</h3>
+                    <h3 class="heading-3">{{ $t('34Pazar ile', 'With 34Pazar', 'Mit 34Pazar') }}</h3>
                     <ul class="onay-liste mt-5 gap-4 text-lg leading-snug">
                         @foreach ($problem['solution'] as $item)
                             <li>{{ $item }}</li>
                         @endforeach
                     </ul>
                     @if ($feature)
-                        <p class="mt-7"><a href="{{ $feature['url'] }}" class="mavi-bag">{{ $t('Özellik ayrıntısı:', 'Feature details:') }} {{ $feature['label'] }}</a></p>
+                        <p class="mt-7"><a href="{{ $feature['url'] }}" class="mavi-bag">{{ $t('Özellik ayrıntısı:', 'Feature details:', 'Mehr zur Funktion:') }} {{ $feature['label'] }}</a></p>
                     @endif
                 </div>
             </div>
@@ -97,7 +97,7 @@
     {{-- ═══════════════════════════════════ NASIL ÇALIŞIR: sırayla sağ / sol --}}
     <section class="pb-16 lg:pb-24" aria-labelledby="nasil-h2">
         <div class="wrap">
-            <h2 id="nasil-h2" class="heading-2">{{ $t('Nasıl çalışır?', 'How it works') }}</h2>
+            <h2 id="nasil-h2" class="heading-2">{{ $t('Nasıl çalışır?', 'How it works', 'So funktioniert es') }}</h2>
             <ol class="mt-8 grid gap-14 lg:mt-10 lg:gap-16">
                 @foreach ($problem['how'] as $i => [$title, $body])
                     @php $ad = $g['adimlar'][$i] ?? null; $ters = $i % 2 === 1; @endphp
@@ -109,7 +109,7 @@
                         </div>
                         @if ($ad)
                             <div class="sahne {{ $sahne($ad, $ters ? 'sahne--alt' : 'sahne--sag') }} zemin-{{ $ters ? $ikinci : $g['zemin'] }} lg:col-span-8">
-                                @include('site.partials.kadraj', ['ad' => $ad, 'class' => ($olcu[$ad][0] ?? 0) < 500 ? '' : 'max-h-[30rem]', 'alt' => $t('Panelden ekran: ', 'Panel screen: ').$title])
+                                @include('site.partials.kadraj', ['ad' => $ad, 'class' => ($olcu[$ad][0] ?? 0) < 500 ? '' : 'max-h-[30rem]', 'alt' => $t('Panelden ekran: ', 'Panel screen: ', 'Ansicht aus dem Panel: ').$title])
                             </div>
                         @endif
                     </li>
@@ -122,17 +122,17 @@
     <section class="section zemin zemin-{{ $ikinci }}" aria-labelledby="kanit-h2">
         <div class="wrap">
             <div class="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12">
-                <h2 id="kanit-h2" class="heading-2 lg:col-span-5">{{ $t('Hangi kanalda neler yapılır?', 'What works on which channel?') }}</h2>
-                <p class="lg:col-span-7">{{ $t('"Destekleniyor" yazan işi 34Pazar panelinden yaparsın. "Kanalın panelinde" yazan işi kanalın kendi satıcı panelinden sürdürürsün.', 'Supported tasks are done from the 34Pazar panel. For the others you keep using the channel\'s own seller panel.') }}</p>
+                <h2 id="kanit-h2" class="heading-2 lg:col-span-5">{{ $t('Hangi kanalda neler yapılır?', 'What works on which channel?', 'Was funktioniert auf welchem Kanal?') }}</h2>
+                <p class="lg:col-span-7">{{ $t('"Destekleniyor" yazan işi 34Pazar panelinden yaparsın. "Kanalın panelinde" yazan işi kanalın kendi satıcı panelinden sürdürürsün.', 'Supported tasks are done from the 34Pazar panel. For the others you keep using the channel\'s own seller panel.', 'Was unterstützt wird, erledigen Sie im 34Pazar-Panel. Für alles andere nutzen Sie weiterhin den Händlerbereich des Kanals.') }}</p>
             </div>
 
             @if (count($proofRows))
                 <div class="mt-8 overflow-x-auto rounded-2xl">
                     <table class="kanal-tablo">
-                        <caption class="sr-only">{{ $t('Kanallara göre yapılabilen işler', 'What is supported per channel') }}</caption>
+                        <caption class="sr-only">{{ $t('Kanallara göre yapılabilen işler', 'What is supported per channel', 'Unterstützte Aufgaben je Kanal') }}</caption>
                         <thead>
                             <tr>
-                                <th scope="col">{{ $t('Kanal', 'Channel') }}</th>
+                                <th scope="col">{{ $t('Kanal', 'Channel', 'Kanal') }}</th>
                                 @foreach ($caps as $cap)
                                     <th scope="col">{{ $capLabels[$cap] ?? $cap }}</th>
                                 @endforeach
@@ -161,7 +161,7 @@
             @endif
 
             @if (count($proofServices))
-                <h3 class="heading-3 mt-10">{{ $t('Kargo firmaları', 'Carriers') }}</h3>
+                <h3 class="heading-3 mt-10">{{ $t('Kargo firmaları', 'Carriers', 'Versanddienste') }}</h3>
                 <ul class="mt-4 grid gap-3 sm:grid-cols-2">
                     @foreach ($proofServices as $service)
                         <li class="rounded-2xl bg-white p-5" data-status="{{ $service['status']->value }}">

@@ -1,10 +1,13 @@
 {{--
-    İngilizce yardım sayfalarının ortak iskeleti (Shopify App Store
-    listelemesinin FAQ / Changelog / Tutorial / Documentation bağlantıları).
-    Bu dosya bir sayfa değil: SiteController yalnız ENGLISH_PAGES'teki
-    adları açar.
+    Kullanım sayfalarının ortak iskeleti (EN · DE): başlangıç, belgeler,
+    sürüm notları. Türkçe karşılıkları /yardim altında ayrı içeriktir.
+    Bu dosya bir sayfa değil: SiteController yalnız GUIDE_PAGES'i açar.
+
+    `$ekran(tr, en, de)`: panel ekranının adı, panelde göründüğü dille.
 --}}
 @extends('site.layout')
+
+@php $t = \App\Support\Site\SiteText::picker($lang); @endphp
 
 @section('title', $pageTitle)
 
@@ -24,19 +27,20 @@
 
             <nav class="lg:col-span-3 lg:col-start-10" aria-labelledby="help-nav">
                 <div class="renkli-kutu zemin-mavi lg:sticky lg:top-24">
-                    <h2 id="help-nav" class="heading-3">Help</h2>
+                    <h2 id="help-nav" class="heading-3">{{ $t('Yardım', 'Help', 'Hilfe') }}</h2>
                     <ul class="mt-3 space-y-1" role="list">
-                        @foreach ($englishPages as $slug => $name)
+                        @foreach ($guidePages as $slug => $name)
                             <li>
-                                @if (url()->current() === route('site.en', $slug))
+                                @if ($sitePage === $slug)
                                     <span aria-current="page" class="flex min-h-10 items-center font-semibold mavi-yazi">{{ $name }}</span>
                                 @else
-                                    <a class="flex min-h-10 items-center hover:underline" href="{{ route('site.en', $slug) }}">{{ $name }}</a>
+                                    <a class="flex min-h-10 items-center hover:underline" href="{{ $u($slug) }}">{{ $name }}</a>
                                 @endif
                             </li>
                         @endforeach
-                        <li><a class="flex min-h-10 items-center hover:underline" href="{{ route('site.legal', 'privacy') }}">Privacy Policy</a></li>
-                        <li><a class="flex min-h-10 items-center hover:underline" href="mailto:{{ config('site.contact_email') }}">Contact support</a></li>
+                        <li><a class="flex min-h-10 items-center hover:underline" href="{{ $u('faq') }}">{{ $t('Sık sorulanlar', 'FAQ', 'Häufige Fragen') }}</a></li>
+                        <li><a class="flex min-h-10 items-center hover:underline" href="{{ route('site.legal', 'privacy') }}">{{ $t('Gizlilik', 'Privacy Policy', 'Datenschutz (Englisch)') }}</a></li>
+                        <li><a class="flex min-h-10 items-center hover:underline" href="{{ $u('contact', null, ['konu' => 'destek']) }}#form">{{ $t('Desteğe yaz', 'Contact support', 'Support kontaktieren') }}</a></li>
                     </ul>
                 </div>
             </nav>

@@ -32,6 +32,7 @@ final class Faq
         $names = SiteText::join(array_column(array_filter($channels, fn (array $c): bool => (bool) $c['available']), 'name'), $lang);
         $freePlan = collect($plans)->first(fn (array $p): bool => (float) $p['priceMonthly'] === 0.0);
         $email = (string) config('site.contact_email');
+        $screen = SiteText::screen('Abonelik', 'Subscription', 'Abo', $lang);
 
         $faqs = [
             [
@@ -157,8 +158,8 @@ final class Faq
             'q' => $t('Hesabımı nasıl kapatırım?', 'How do I close my account?', 'Wie schließe ich mein Konto?'),
             'a' => $t(
                 "Aboneliğini Abonelik ekranından iptal edersin. Hesabının tamamen kapatılması için {$email} adresine yazman yeterli.",
-                "Cancel your subscription on the Subscription screen. To close the account completely, write to {$email}.",
-                "Das Abo kündigen Sie im Panel im Bereich „Abonelik“ (Abo). Soll das Konto vollständig geschlossen werden, schreiben Sie an {$email}.",
+                "Cancel your subscription on the {$screen} screen. To close the account completely, write to {$email}.",
+                "Das Abo kündigen Sie im Panel unter „{$screen}“. Soll das Konto vollständig geschlossen werden, schreiben Sie an {$email}.",
             ),
         ];
 

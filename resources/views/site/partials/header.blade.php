@@ -85,11 +85,11 @@
 @endphp
 <header class="site-header ust">
     <div class="wrap ust__sira">
-        <a href="{{ $u('home') }}" class="inline-flex min-h-11 shrink-0 items-center" aria-label="{{ $t('34Pazar ana sayfa', '34Pazar home') }}">
+        <a href="{{ $u('home') }}" class="inline-flex min-h-11 shrink-0 items-center" aria-label="{{ $t('34Pazar ana sayfa', '34Pazar home', '34Pazar Startseite') }}">
             <img src="{{ asset('images/34pazar-logo.png') }}" alt="34Pazar" width="600" height="137" class="h-7 w-auto">
         </a>
 
-        <nav aria-label="{{ $t('Ana gezinme', 'Main navigation') }}" class="ust__gezinme">
+        <nav aria-label="{{ $t('Ana gezinme', 'Main navigation', 'Hauptnavigation') }}" class="ust__gezinme">
             <ul>
                 @foreach ($groups as $key => $group)
                     @php $current = $isCurrent($group['match']); @endphp
@@ -146,13 +146,13 @@
         <div class="ust__sag">
             @stack('dil-secici')
             @if ($loggedIn)
-                <a href="{{ url('/panel') }}" class="btn btn-primary btn-sm">{{ $t('Panele git', 'Open panel') }}</a>
+                <a href="{{ url('/panel') }}" class="btn btn-primary btn-sm">{{ $t('Panele git', 'Open panel', 'Panel öffnen') }}</a>
             @else
-                <a href="{{ route('login') }}" class="nav-link ust__giris">{{ $t('Giriş yap', 'Log in') }}</a>
-                <a href="{{ route('register') }}" class="btn btn-primary btn-sm">{{ $t('Ücretsiz dene', 'Try free') }}</a>
+                <a href="{{ route('login') }}" class="nav-link ust__giris">{{ $t('Giriş yap', 'Log in', 'Anmelden') }}</a>
+                <a href="{{ route('register') }}" class="btn btn-primary btn-sm">{{ $t('Ücretsiz dene', 'Try free', 'Kostenlos testen') }}</a>
             @endif
 
-            <button type="button" class="ust__dugme" aria-expanded="false" aria-controls="mobil-menu" aria-label="{{ $t('Menüyü aç', 'Open menu') }}" data-label-open="{{ $t('Menüyü aç', 'Open menu') }}" data-label-close="{{ $t('Menüyü kapat', 'Close menu') }}" data-menu-button>
+            <button type="button" class="ust__dugme" aria-expanded="false" aria-controls="mobil-menu" aria-label="{{ $t('Menüyü aç', 'Open menu', 'Menü öffnen') }}" data-label-open="{{ $t('Menüyü aç', 'Open menu', 'Menü öffnen') }}" data-label-close="{{ $t('Menüyü kapat', 'Close menu', 'Menü schließen') }}" data-menu-button>
                 <svg data-icon-open width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 <svg data-icon-close hidden width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             </button>
@@ -160,7 +160,7 @@
     </div>
 
     <div id="mobil-menu" class="mobile-menu ust__mobil" hidden>
-        <nav aria-label="{{ $t('Mobil gezinme', 'Mobile navigation') }}" class="wrap pt-2 pb-6">
+        <nav aria-label="{{ $t('Mobil gezinme', 'Mobile navigation', 'Mobile Navigation') }}" class="wrap pt-2 pb-6">
             @foreach ($groups as $group)
                 @if (isset($group['url']))
                     <a href="{{ $group['url'] }}" class="menu-item" @if ($isCurrent($group['match'])) aria-current="page" @endif>{{ $group['label'] }}</a>
@@ -194,13 +194,13 @@
             @include('site.partials.dil-secici', ['class' => 'dil--mobil'])
             <div class="mt-6 grid gap-3">
                 @if ($loggedIn)
-                    <a href="{{ url('/panel') }}" class="btn btn-primary w-full">{{ $t('Panele git', 'Open panel') }}</a>
+                    <a href="{{ url('/panel') }}" class="btn btn-primary w-full">{{ $t('Panele git', 'Open panel', 'Panel öffnen') }}</a>
                 @else
-                    <a href="{{ route('register') }}" class="btn btn-primary w-full">{{ $t('Ücretsiz dene', 'Try free') }}</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary w-full">{{ $t('Ücretsiz dene', 'Try free', 'Kostenlos testen') }}</a>
                     @if ($demoAvailable ?? false)
-                        <a href="{{ route('demo') }}" class="btn btn-secondary w-full" rel="nofollow">{{ $t('Demo paneli gör', 'See the demo panel') }}</a>
+                        <a href="{{ route('demo') }}" class="btn btn-secondary w-full" rel="nofollow">{{ $t('Demo paneli gör', 'See the demo panel', 'Demo-Panel ansehen') }}</a>
                     @endif
-                    <a href="{{ route('login') }}" class="btn btn-secondary w-full">{{ $t('Giriş yap', 'Log in') }}</a>
+                    <a href="{{ route('login') }}" class="btn btn-secondary w-full">{{ $t('Giriş yap', 'Log in', 'Anmelden') }}</a>
                 @endif
             </div>
         </nav>

@@ -15,11 +15,11 @@
     $does = function (array $ch) use ($t): string {
         $w = $ch['works'] ?? [];
         $parts = array_keys(array_filter([
-            $t('stok', 'stock') => $w['inventory'] ?? false,
-            $t('fiyat', 'prices') => $w['price'] ?? false,
-            $t('sipariş', 'orders') => $w['order_import'] ?? false,
-            $t('ürün yayınlama', 'listings') => $w['publishing'] ?? false,
-            $t('kargo takip', 'tracking') => $w['shipment'] ?? false,
+            $t('stok', 'stock', 'Bestand') => $w['inventory'] ?? false,
+            $t('fiyat', 'prices', 'Preise') => $w['price'] ?? false,
+            $t('sipariş', 'orders', 'Bestellungen') => $w['order_import'] ?? false,
+            $t('ürün yayınlama', 'listings', 'Veröffentlichen') => $w['publishing'] ?? false,
+            $t('kargo takip', 'tracking', 'Sendungsnummern') => $w['shipment'] ?? false,
         ]));
 
         return \Illuminate\Support\Str::ucfirst(implode(', ', $parts));

@@ -12,9 +12,9 @@
 @endphp
 <div class="border-b border-line bg-white">
     <ul class="wrap guven-satiri">
-        <li>{{ $ucretsizVar ? $t('Ücretsiz paketle başla, kart bilgisi gerekmez', 'Start on the free plan, no card needed') : $t('Ürünlerin ve kanalların senin hesabında kalır', 'Your products and channels stay in your own accounts') }}</li>
-        <li>{{ $t('Aylık ödeme, taahhüt yok', 'Monthly billing, no contract') }}</li>
-        <li>{{ $t('Kanallara resmî API\'leriyle bağlanır', 'Connects through each channel\'s official API') }}</li>
-        <li>{{ $t('Kanal anahtarların şifreli saklanır', 'Your channel keys are stored encrypted') }}</li>
+        <li>{{ $ucretsizVar ? $t('Ücretsiz paketle başla, kart bilgisi gerekmez', 'Start on the free plan, no card needed', 'Im kostenlosen Tarif starten, ohne Karte') : $t('Ürünlerin ve kanalların senin hesabında kalır', 'Your products and channels stay in your own accounts', 'Produkte und Kanäle bleiben in Ihren eigenen Konten') }}</li>
+        <li>{{ $t('Aylık ödeme, taahhüt yok', 'Monthly billing, no contract', 'Monatliche Zahlung, keine Vertragsbindung') }}</li>
+        <li>{{ $t('Kanallara resmî API\'leriyle bağlanır', 'Connects through each channel\'s official API', 'Verbindung über die offizielle API jedes Kanals') }}</li>
+        <li>{{ $t('Kanal anahtarların şifreli saklanır', 'Your channel keys are stored encrypted', 'Ihre Kanalschlüssel werden verschlüsselt gespeichert') }}</li>
     </ul>
 </div>

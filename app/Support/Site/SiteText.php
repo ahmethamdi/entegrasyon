@@ -47,6 +47,21 @@ final class SiteText
         return self::PLAN_NAMES[$lang][$code] ?? $name;
     }
 
+    /**
+     * Panel ekranının adı, ziyaretçinin panelde GÖRECEĞİ hâliyle. İngilizce
+     * panel kapalıyken ekran Türkçedir; adın yanına sayfanın dilindeki
+     * karşılığı yazılır ki ziyaretçi menüde onu bulabilsin.
+     */
+    public static function screen(string $tr, string $en, string $de, string $lang): string
+    {
+        return match (true) {
+            $lang === 'tr' => $tr,
+            ! config('app.english_panel') => $tr.' ('.($lang === 'de' ? $de : $en).')',
+            $lang === 'de' && $de !== $en => "{$en} ({$de})",
+            default => $en,
+        };
+    }
+
     /** Sayı biçimi: TR ve DE 5.000 · EN 5,000. */
     public static function number(float|int $value, string $lang, int $decimals = 0): string
     {

@@ -37,7 +37,7 @@
                 </div>
             </div>
             <div class="oz-giris__ekran lg:col-span-6">
-                @include('site.partials.kadraj', ['ad' => 'kanal', 'eager' => true, 'alt' => 'Kanallar ekranı: bağlı mağazalar ve gönderim izinleri'])
+                @include('site.partials.kadraj', ['ad' => 'kanal', 'eager' => true, 'alt' => $t('Kanallar ekranı: bağlı mağazalar ve gönderim izinleri', 'Channels screen: connected stores and sending permissions', 'Kanalansicht: verbundene Shops und Senderechte')])
             </div>
         </div>
     </section>

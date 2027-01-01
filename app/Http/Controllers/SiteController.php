@@ -241,6 +241,7 @@ final class SiteController extends Controller
     {
         return $this->page("site.guide.{$guide}", $request, $lang, $guide, [
             'pageTitle' => self::GUIDE_PAGES[$guide][$lang],
+            'ekran' => fn (string $tr, string $en, string $de): string => SiteText::screen($tr, $en, $de, $lang),
             'guidePages' => array_map(fn (array $titles): string => $titles[$lang], self::GUIDE_PAGES),
         ]);
     }

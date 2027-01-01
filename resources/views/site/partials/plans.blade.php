@@ -25,35 +25,35 @@
     $href = $loggedIn ? url('/billing') : route('register');
     // Notlar RAKAM İÇERMEZ: limit veritabanında değişince not yalan kalmasın.
     $notes = [
-        'free' => $t('Denemek için', 'To try it out'),
-        'starter' => $t('Yeni başlayanlar için', 'For new sellers'),
-        'pro' => $t('Büyüyen satıcılar için', 'For growing sellers'),
-        'business' => $t('Büyük kataloglar için', 'For large catalogues'),
+        'free' => $t('Denemek için', 'To try it out', 'Zum Ausprobieren'),
+        'starter' => $t('Yeni başlayanlar için', 'For new sellers', 'Für den Einstieg'),
+        'pro' => $t('Büyüyen satıcılar için', 'For growing sellers', 'Für wachsende Händler'),
+        'business' => $t('Büyük kataloglar için', 'For large catalogues', 'Für große Kataloge'),
     ];
     $highlight = 'pro';
 
     $isFree = fn (array $p): bool => (float) $p['priceMonthly'] === 0.0;
     $price = function (array $p) use ($isFree, $t, $site, $lang): string {
         if ($isFree($p)) {
-            return $t('Ücretsiz', 'Free');
+            return $t('Ücretsiz', 'Free', 'Kostenlos');
         }
 
         return $site::money($p['priceMonthly'], $p['currency'] ?? 'TRY', $lang);
     };
-    $count = fn (?int $v): string => $v === null ? $t('Sınırsız', 'Unlimited') : $site::number($v, $lang);
-    $cta = fn (array $p): string => $loggedIn ? $t('Paketleri gör', 'See plans') : ($isFree($p) ? $t('Ücretsiz başla', 'Start free') : $t('Hesap aç', 'Sign up'));
+    $count = fn (?int $v): string => $v === null ? $t('Sınırsız', 'Unlimited', 'Unbegrenzt') : $site::number($v, $lang);
+    $cta = fn (array $p): string => $loggedIn ? $t('Paketleri gör', 'See plans', 'Tarife ansehen') : ($isFree($p) ? $t('Ücretsiz başla', 'Start free', 'Kostenlos starten') : $t('Hesap aç', 'Sign up', 'Konto erstellen'));
 
     // Pakete dahil olanlar — yalnız GERÇEKTE verilenler (24 Eki 2026
     // kullanıcı kararları: destek her gün, kurulum ve iade ücretli pakette).
     $refundDays = (int) config('site.refund_days');
     $perks = function (array $p) use ($isFree, $t, $refundDays): array {
         $list = [
-            $t('Bütün kanallar ve bütün özellikler', 'Every channel and every feature'),
-            $t('WhatsApp ve e-posta destek', 'WhatsApp and email support'),
+            $t('Bütün kanallar ve bütün özellikler', 'Every channel and every feature', 'Alle Kanäle und alle Funktionen'),
+            $t('WhatsApp ve e-posta destek', 'WhatsApp and email support', 'Support per WhatsApp und E-Mail'),
         ];
         if (! $isFree($p)) {
-            $list[] = $t('Kurulum ve ilk ürün aktarımı birlikte, ücretsiz', 'Free setup and first product import, done together');
-            $list[] = $t("İlk ödemeden {$refundDays} gün içinde tam iade", "Full refund within {$refundDays} days of your first payment");
+            $list[] = $t('Kurulum ve ilk ürün aktarımı birlikte, ücretsiz', 'Free setup and first product import, done together', 'Einrichtung und erster Produktimport gemeinsam, kostenlos');
+            $list[] = $t("İlk ödemeden {$refundDays} gün içinde tam iade", "Full refund within {$refundDays} days of your first payment", "Volle Erstattung innerhalb von {$refundDays} Tagen nach der ersten Zahlung");
         }
 
         return $list;
@@ -68,11 +68,11 @@
             @php
                 $hi = $plan['code'] === $highlight;
                 $limits = array_filter([
-                    [$t('Ürün', 'Products'), $count($plan['productLimit'])],
-                    [$t('Kanal (mağaza)', 'Channels (stores)'), $count($plan['channelLimit'])],
-                    ($plan['hasUserLimit'] ?? false) ? [$t('Kullanıcı', 'Users'), $count($plan['userLimit'])] : null,
-                    ($plan['hasInvoiceLimit'] ?? false) ? [$t('E-fatura / ay', 'E-invoices / month'), $count($plan['invoiceLimit'])] : null,
-                    ($plan['showAi'] ?? false) ? [$t('AI önerisi / ay', 'AI suggestions / month'), $count($plan['aiLimit'])] : null,
+                    [$t('Ürün', 'Products', 'Produkte'), $count($plan['productLimit'])],
+                    [$t('Kanal (mağaza)', 'Channels (stores)', 'Kanäle (Shops)'), $count($plan['channelLimit'])],
+                    ($plan['hasUserLimit'] ?? false) ? [$t('Kullanıcı', 'Users', 'Benutzer'), $count($plan['userLimit'])] : null,
+                    ($plan['hasInvoiceLimit'] ?? false) ? [$t('E-fatura / ay', 'E-invoices / month', 'E-Rechnungen / Monat'), $count($plan['invoiceLimit'])] : null,
+                    ($plan['showAi'] ?? false) ? [$t('AI önerisi / ay', 'AI suggestions / month', 'KI-Vorschläge / Monat'), $count($plan['aiLimit'])] : null,
                 ]);
             @endphp
             <li class="plan-card fk-plan {{ $hi ? 'fk-plan--hi' : '' }}">
@@ -84,13 +84,13 @@
                 <p class="mt-5 flex flex-wrap items-baseline gap-x-2">
                     <span class="price text-[2.375rem]">{{ $price($plan) }}</span>
                     @unless ($isFree($plan))
-                        <span class="text-sm muted">{{ $t('/ ay', '/ month') }}</span>
+                        <span class="text-sm muted">{{ $t('/ ay', '/ month', '/ Monat') }}</span>
                     @endunless
                 </p>
-                <p class="mt-1.5 text-sm muted">{{ $isFree($plan) ? $t('Kart bilgisi gerekmez', 'No card required') : $t('Aylık ödeme, yıllık peşin yok', 'Billed monthly, no contract') }}</p>
+                <p class="mt-1.5 text-sm muted">{{ $isFree($plan) ? $t('Kart bilgisi gerekmez', 'No card required', 'Keine Karte nötig') : $t('Aylık ödeme, yıllık peşin yok', 'Billed monthly, no contract', 'Monatliche Zahlung, keine Vertragsbindung') }}</p>
 
                 <a href="{{ $href }}" class="btn {{ $hi ? 'btn-primary' : 'btn-secondary' }} mt-5 w-full">
-                    {{ $cta($plan) }}<span class="sr-only">: {{ $plan['name'] }} {{ $t('paketi', 'plan') }}</span>
+                    {{ $cta($plan) }}<span class="sr-only">: {{ $plan['name'] }} {{ $t('paketi', 'plan', 'Tarif') }}</span>
                 </a>
 
                 <dl class="fk-plan__limits mt-5">
@@ -125,9 +125,9 @@
             && collect($plans)->contains(fn ($p) => $p['hasInvoiceLimit'] ?? false);
     @endphp
     <ul class="mt-5 grid gap-1 text-sm muted">
-        <li>{{ $t('Gösterilen tutar, kartından her ay çekilen tutarın tamamıdır; ödeme sırasında üzerine ayrıca vergi eklenmez.', 'The price shown is the full amount charged to your card each month; no tax is added at checkout.') }}</li>
+        <li>{{ $t('Gösterilen tutar, kartından her ay çekilen tutarın tamamıdır; ödeme sırasında üzerine ayrıca vergi eklenmez.', 'The price shown is the full amount charged to your card each month; no tax is added at checkout.', 'Der angezeigte Preis ist der volle Betrag, der monatlich von Ihrer Karte abgebucht wird. Beim Bezahlen kommt keine Steuer hinzu.') }}</li>
         @if ($showInvoiceNote)
-            <li>{{ $t('E-fatura hakkı: faturalar Nilvera bağlantısıyla 34Pazar panelinden kesilir.', 'E-invoice allowance: invoices are issued from the 34Pazar panel through the Nilvera connection.') }}</li>
+            <li>{{ $t('E-fatura hakkı: faturalar Nilvera bağlantısıyla 34Pazar panelinden kesilir.', 'E-invoice allowance: invoices are issued from the 34Pazar panel through the Nilvera connection.', 'Kontingent für E-Rechnungen: Die Belege stellen Sie im 34Pazar-Panel über die Verbindung mit Nilvera aus.') }}</li>
         @endif
     </ul>
 @endif
