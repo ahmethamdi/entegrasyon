@@ -49,16 +49,15 @@
     --color-brand-100: #fbe3dc;
 
     /*
-     * Bölüm ve görsel zeminleri (1 Oca 2027): gri bant yerine renkli, açık
-     * tonlar. Panel ekranı bu zeminlerin üstünde durur. Hepsinde ink metin
-     * ve muted metin AA (4.5:1) geçer. Aynı sayfada en çok üçü kullanılır.
+     * TEK ZEMİN TONU (kullanıcı kararı, 1 Oca 2027: "farklı renklerde bölüm
+     * yapma"). Dört ad sayfa şablonlarında kullanıldığı için duruyor; hepsi
+     * aynı açık gridir. Renk fotoğraf, ekran ve kırmızı düğmeden gelir.
      */
-    /* Güven mavisi: kutu içi dolgu, bağlantı ve ürün vurgusu. Beyaz yazı 9:1. */
-    --color-trust: #17457a;
-    --color-tint-red: #ffe6de;
-    --color-tint-blue: #dfeafb;
-    --color-tint-green: #dcf1e4;
-    --color-tint-yellow: #fdedbf;
+    --color-trust: #1f2533;
+    --color-tint-red: #f1f3f6;
+    --color-tint-blue: #f1f3f6;
+    --color-tint-green: #f1f3f6;
+    --color-tint-yellow: #f1f3f6;
 
     /* Durum: "Aktif" rozeti. #067647 açık yeşil zeminde 5.4:1 (ölçüldü). */
     --color-ok: #067647;

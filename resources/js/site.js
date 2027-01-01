@@ -1,4 +1,4 @@
-// Tanıtım sitesi — yalnız mobil menü. Panel JS'i (Vue) bu sayfalara YÜKLENMEZ.
+// Tanıtım sitesi: menü, açılış videosu, kaydırıcı. Panel JS'i (Vue) bu sayfalara YÜKLENMEZ.
 //
 // İLKE: JS çalışmasa da site eksiksiz okunur. Menü bağlantıları alt
 // bilgide de var. Kaydırınca beliren animasyon BİLEREK yok (kurumsal
@@ -98,6 +98,57 @@ function setupHeroVideo() {
     document.readyState === 'complete' ? start() : window.addEventListener('load', start, { once: true });
 }
 
+// Kaydırıcı: kaydırma tarayıcının kendisi (dokunma, tekerlek, klavye). JS
+// yalnız okları ve sekmeleri açar; kendiliğinden kaymaz.
+function setupSliders() {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    document.querySelectorAll('[data-kaydir]').forEach((root) => {
+        const track = root.querySelector('[data-kaydir-iz]');
+        const arrows = root.querySelector('[data-kaydir-oklar]');
+        const tabs = root.querySelector('[data-kaydir-sekmeler]');
+        const prev = arrows?.querySelector('[data-kaydir-geri]');
+        const next = arrows?.querySelector('[data-kaydir-ileri]');
+        const slides = [...track.children];
+
+        const offset = (i) => slides[i].offsetLeft - slides[0].offsetLeft;
+        const max = () => track.scrollWidth - track.clientWidth;
+        const go = (left) => track.scrollTo({ left, behavior: calm.matches ? 'auto' : 'smooth' });
+        const current = () => slides.reduce((best, _, i) => (Math.abs(offset(i) - track.scrollLeft) < Math.abs(offset(best) - track.scrollLeft) ? i : best), 0);
+        // Büyük slaytta birer, küçük kartlarda görünen kadar ilerler.
+        const step = () => Math.max(1, Math.floor(track.clientWidth / (slides[1]?.offsetLeft - slides[0].offsetLeft || track.clientWidth)) - 1);
+
+        const update = () => {
+            arrows.hidden = max() < 8;
+            prev.disabled = track.scrollLeft < 8;
+            next.disabled = track.scrollLeft > max() - 8;
+            const active = next.disabled ? slides.length - 1 : current();
+            tabs?.querySelectorAll('button').forEach((tab, i) => (i === active ? tab.setAttribute('aria-current', 'true') : tab.removeAttribute('aria-current')));
+        };
+
+        prev.addEventListener('click', () => go(offset(Math.max(0, current() - step()))));
+        next.addEventListener('click', () => go(offset(Math.min(slides.length - 1, current() + step()))));
+        tabs?.addEventListener('click', (event) => {
+            const tab = event.target.closest('[data-kaydir-git]');
+            if (tab) {
+                go(offset(Number(tab.dataset.kaydirGit)));
+            }
+        });
+        if (tabs) {
+            tabs.hidden = false;
+        }
+
+        let frame = 0;
+        const queue = () => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(update);
+        };
+        track.addEventListener('scroll', queue, { passive: true });
+        new ResizeObserver(queue).observe(track);
+        update();
+    });
+}
+
 // Mega menü: düğme tıklamayla açar/kapatır (dokunmatik + klavye), Escape
 // kapatır. Hover/odakla açılma CSS'te; JS yoksa da menü çalışır.
 function setupMega() {
@@ -162,3 +213,4 @@ function setupMega() {
 setupMenu();
 setupMega();
 setupHeroVideo();
+setupSliders();
