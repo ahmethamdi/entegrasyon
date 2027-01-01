@@ -26,7 +26,7 @@
 
 @section('content')
     <article>
-        <header class="border-b border-line bg-soft">
+        <header class="bg-tint-blue">
             <div class="wrap pt-8 pb-10 lg:pt-10 lg:pb-14">
                 <nav aria-label="Konum" class="text-sm muted">
                     <ol class="flex flex-wrap items-center gap-2" role="list">

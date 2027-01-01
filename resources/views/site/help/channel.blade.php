@@ -31,7 +31,7 @@
 @endpush
 
 @section('content')
-    <section class="border-b border-line bg-soft" aria-labelledby="rehber-h1">
+    <section class="bg-tint-blue" aria-labelledby="rehber-h1">
         <div class="wrap pt-10 pb-12 lg:pt-14 lg:pb-14">
             <nav aria-label="Konum" class="text-sm muted">
                 <ol class="flex flex-wrap gap-2">
@@ -40,7 +40,7 @@
                 </ol>
             </nav>
             <div class="mt-6 flex flex-wrap items-center gap-3">
-                @include('site.partials.channel-icon', ['ch' => $channel])
+                @include('site.partials.channel-icon', ['ch' => $channel, 'size' => 'xl'])
             </div>
             <h1 id="rehber-h1" class="h-page mt-4 max-w-[26ch] [overflow-wrap:anywhere]">{{ $name }} nasıl bağlanır</h1>
         </div>
@@ -56,9 +56,9 @@
             @else
                 <section aria-labelledby="adimlar-h2">
                     <h2 id="adimlar-h2" class="heading-2">Adımlar</h2>
-                    <ol class="mt-6 space-y-6">
-                        <li class="card">
-                            <p class="font-semibold text-ink">1. {{ $name }} tarafında hazırlık</p>
+                    <ol class="fk-steps mt-8">
+                        <li>
+                            <h3 class="heading-3">{{ $name }} tarafında hazırlık</h3>
                             @if ($form['help'] ?? null)
                                 <p class="mt-2 muted">{{ $form['help'] }}</p>
                                 @if (($form['steps'] ?? []) !== [])
@@ -71,7 +71,7 @@
                             @elseif ($installOnly)
                                 <p class="mt-2 muted">{{ $name }} mağazası 34Pazar panelinden değil, {{ $name }}'ın kendi uygulama kurulumundan bağlanır: 34Pazar uygulamasını mağazana kurup izinleri onaylarsın, bağlantı kendiliğinden açılır.</p>
                                 @if ($installPublic && ($form['installUrl'] ?? null))
-                                    <a href="{{ $form['installUrl'] }}" class="link mt-3 inline-block" rel="noopener">34Pazar uygulamasını {{ $name }}'da aç →</a>
+                                    <a href="{{ $form['installUrl'] }}" class="link mt-3 inline-block" rel="noopener">34Pazar uygulamasını {{ $name }}'da aç</a>
                                 @else
                                     <p class="mt-2 muted">Uygulama şu an {{ $name }}'ın incelemesinde, mağaza listesinde henüz görünmüyor. Kurmak için <a href="{{ route('site.contact') }}" class="link">bize yaz</a>; kurulum bağlantısını gönderelim.</p>
                                 @endif
@@ -80,8 +80,8 @@
                             @endif
                         </li>
                         @unless ($installOnly)
-                            <li class="card">
-                                <p class="font-semibold text-ink">2. 34Pazar'da bağla</p>
+                            <li>
+                                <h3 class="heading-3">34Pazar'da bağla</h3>
                                 <p class="mt-2 muted">Panelde <strong class="font-semibold text-ink">Kanallar → Mağaza bağla → {{ $name }}</strong>.
                                     @if ($fields === [] && ($form['oauth'] ?? false))
                                         Formda bir şey yazman gerekmez; kaydedince {{ $name }}'ın izin ekranına yönlendirilirsin ve izni orada verirsin.
@@ -93,8 +93,8 @@
                                 </p>
                             </li>
                         @endunless
-                        <li class="card">
-                            <p class="font-semibold text-ink">{{ $installOnly ? '2' : '3' }}. Gönderim izinlerini aç</p>
+                        <li>
+                            <h3 class="heading-3">Gönderim izinlerini aç</h3>
                             @if ($form['writesOnConnect'] ?? false)
                                 <p class="mt-2 muted">{{ $name }} bağlantısında stok ve fiyat gönderimi açık başlar; ürün yayını kapalı kalır, içe aktardığın ürünler {{ $name }}'daki içeriği ezmez. İzinleri <strong class="font-semibold text-ink">Kanallar</strong> ekranında bağlantının kartındaki "Kanala yazma izinleri" bölümünden değiştirirsin.</p>
                             @else
@@ -141,10 +141,10 @@
         </div>
 
         <aside class="lg:col-span-4">
-            <div class="card">
-                <p class="font-semibold text-ink">{{ $name }} ile neler çalışır?</p>
-                <p class="mt-2 muted">Stok, fiyat, sipariş ve ürün tarafında hangi işin desteklendiği kanalın sayfasında yazıyor.</p>
-                <a href="{{ route('site.channel', $channel['code']) }}" class="link mt-3 inline-block">{{ $name }} entegrasyonu →</a>
+            <div class="fk-box fk-trust !p-7">
+                <p class="heading-3">{{ $name }} ile neler çalışır?</p>
+                <p class="mt-2">Stok, fiyat, sipariş ve ürün tarafında hangi işin desteklendiği kanalın sayfasında yazıyor.</p>
+                <a href="{{ route('site.channel', $channel['code']) }}" class="mt-4 inline-block font-semibold underline underline-offset-4">{{ $name }} entegrasyonu</a>
             </div>
         </aside>
     </div>

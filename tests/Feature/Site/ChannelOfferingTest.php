@@ -68,6 +68,37 @@ final class ChannelOfferingTest extends TestCase
         $this->get('/entegrasyonlar')->assertOk()->assertDontSee('/entegrasyonlar/etsy');
     }
 
+    /**
+     * Sunulan HER kanalın sayfası aynı şablondan çizilir: adı, ikonu, çalışan
+     * işler ve bağlanma bölümü olmalı. Numara, destek saati ve adres bu
+     * sayfalarda yazılmaz (kullanıcı kararı, 1 Oca 2027; alt bilgi ortak parça).
+     */
+    #[Test]
+    public function every_offered_channel_has_a_complete_page_without_contact_filler(): void
+    {
+        DB::table('channel_types')->update(['is_active' => true]);
+
+        $catalog = (string) $this->get('/entegrasyonlar')->assertOk()->getContent();
+        preg_match_all('#/entegrasyonlar/([a-z0-9_-]+)"#', $catalog, $codes);
+        $codes = array_values(array_unique($codes[1]));
+        $this->assertGreaterThanOrEqual(10, count($codes));
+
+        $pages = ['/entegrasyonlar' => $catalog];
+        foreach ($codes as $code) {
+            $pages[$code] = (string) $this->get("/entegrasyonlar/{$code}")->assertOk()->getContent();
+            $this->assertStringContainsString('id="calisan-h2"', $pages[$code], $code);
+            $this->assertStringContainsString('id="baglanti-h2"', $pages[$code], $code);
+        }
+
+        foreach ($pages as $name => $html) {
+            $this->assertStringNotContainsString('channel-icon--none', $html, "{$name}: ikonsuz kanal");
+            $this->assertSame(1, preg_match('#<main\b.*?</main>#s', $html, $main), $name);
+            foreach (['wa.me', (string) config('site.whatsapp'), (string) config('site.support_hours'), 'Korschenbroich', 'Yakında', 'Test ediliyor'] as $banned) {
+                $this->assertStringNotContainsString($banned, $main[0], "{$name}: {$banned}");
+            }
+        }
+    }
+
     #[Test]
     public function the_connect_form_neither_offers_nor_accepts_it(): void
     {

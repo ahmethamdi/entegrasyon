@@ -1,3 +1,409 @@
-/* Fiyatlar, entegrasyonlar ve kanal sayfaları. Gölge, cam, koyu bant yok (SiteSprintOneTest). */
+/*
+ * Fiyatlar, entegrasyonlar, kanal ve yardım sayfaları (1 Oca 2027).
+ * Gölge, cam, koyu tam genişlik bant yok (SiteSprintOneTest). Renk görevi:
+ * kırmızı = eylem, mavi = güven ve ürün, yeşil = olumlu, sarı = tek vurgu.
+ * Bu dosya site.css'ten ÖNCE yüklenir; oradaki bir kuralı ezen seçici
+ * bu yüzden iki sınıfla yazılır (`.fk-x.channel-icon`).
+ */
 @layer components {
+    /* ── renkli kutular */
+    .fk-box {
+        overflow: hidden;
+        border-radius: 1.5rem;
+        padding: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    }
+
+    .fk-blue { background: var(--color-tint-blue); }
+    .fk-red { background: var(--color-tint-red); }
+    .fk-green { background: var(--color-tint-green); }
+    .fk-yellow { background: var(--color-tint-yellow); }
+
+    /* Dolu mavi: yalnız `.wrap` içindeki yuvarlak kutuda, kenardan kenara değil. */
+    .fk-trust {
+        background: var(--color-trust, #17457a);
+        color: #fff;
+    }
+
+    .fk-trust :where(h1, h2, h3, a) { color: #fff; }
+    .fk-trust :where(p, li, dd) { color: #e3ecf7; }
+    .fk-trust :focus-visible { outline-color: #fff; }
+
+    /* Açık zeminde de ikinci renk: bölüm başlığı ve bağlantı. */
+    .fk-text-trust { color: var(--color-trust, #17457a); }
+
+    .fk-link {
+        font-weight: 600;
+        color: var(--color-trust, #17457a);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.22em;
+    }
+
+    .fk-link:hover { text-decoration-thickness: 2px; }
+    .fk-trust .fk-link { color: #fff; }
+
+    /* ── onay işaretli satırlar */
+    .fk-checks { display: grid; gap: 0.625rem; }
+    .fk-checks--row { display: flex; flex-wrap: wrap; gap: 0.625rem 1.5rem; }
+
+    .fk-checks > li {
+        position: relative;
+        padding-left: 1.75rem;
+    }
+
+    .fk-checks > li::before,
+    .fk-tick {
+        content: '';
+        display: inline-block;
+        width: 1.25rem;
+        height: 1.25rem;
+        border-radius: 999px;
+        background: var(--color-ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.5l2.5 2.5L14 7.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100%;
+    }
+
+    .fk-checks > li::before {
+        position: absolute;
+        left: 0;
+        top: 0.2em;
+    }
+
+    /* Yok / kanalın panelinde: kısa çizgi, renk tek işaret değil. */
+    .fk-none {
+        display: inline-block;
+        width: 0.875rem;
+        height: 2px;
+        vertical-align: middle;
+        background: var(--color-line-strong);
+    }
+
+    /* ── panel ekranı: renkli zeminden taşan, GÖLGESİZ kadraj */
+    .fk-screen {
+        display: block;
+        max-width: none;
+        height: auto;
+        border: 1px solid rgb(23 21 31 / 0.14);
+        border-radius: 0.875rem;
+        background: #fff;
+    }
+
+    /* ── kanal ikonu: site.css'teki ince dolgulu kutu yerine dolu ikon */
+    .fk-ico.channel-icon {
+        padding: var(--fk-pad, 0.25rem);
+        border-radius: 22%;
+        border-color: rgb(23 21 31 / 0.1);
+    }
+
+    .fk-ico--full.channel-icon { --fk-pad: 0; overflow: hidden; }
+    .fk-ico--full img { transform: scale(1.04); }
+    .fk-ico--sm.channel-icon { width: 1.75rem; height: 1.75rem; }
+    .fk-ico--lg.channel-icon { width: 3.5rem; height: 3.5rem; }
+    .fk-ico--lg:not(.fk-ico--full) { --fk-pad: 0.4375rem; }
+    .fk-ico--xl:not(.fk-ico--full) { --fk-pad: 0.75rem; }
+    .fk-ico--xl.channel-icon { width: 5.5rem; height: 5.5rem; }
+
+    /* ── fiyat kartları (ana sayfa + /fiyatlar) */
+    .plan-card.fk-plan {
+        padding: 1.5rem;
+        border: 2px solid transparent;
+        border-radius: 1.25rem;
+        outline: 1px solid var(--color-line);
+        outline-offset: -2px;
+    }
+
+    .plan-card.fk-plan--hi,
+    .plan-card.fk-plan:has([data-picked='true']) {
+        border-color: var(--color-trust, #17457a);
+        outline: 0;
+    }
+
+    .fk-plans:has([data-picked='true']) .plan-card.fk-plan--hi:not(:has([data-picked='true'])) {
+        border-color: transparent;
+        outline: 1px solid var(--color-line);
+    }
+
+    .fk-plan__limits > div {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-block: 0.5rem;
+    }
+
+    .fk-plan__limits > div + div { border-top: 1px solid var(--color-line); }
+
+    .fk-plan__limits dd {
+        font-family: var(--font-display);
+        font-size: 1.1875rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* ── paket seçici */
+    .fk-pick__row {
+        display: grid;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        overflow: hidden;
+        border-radius: 0.625rem;
+        background: rgb(255 255 255 / 0.14);
+    }
+
+    .fk-pick__row label {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.875rem;
+        padding: 0.375rem;
+        cursor: pointer;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+        color: #fff;
+    }
+
+    .fk-pick__row input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .fk-pick__row label:hover { background: rgb(255 255 255 / 0.1); }
+
+    .fk-pick__row label:has(:checked) {
+        margin: 0.25rem;
+        min-height: 2.375rem;
+        border-radius: 0.4375rem;
+        background: #fff;
+        color: var(--color-trust, #17457a);
+    }
+
+    .fk-pick__row label:has(:focus-visible) {
+        outline: 2px solid #fff;
+        outline-offset: -3px;
+    }
+
+    /* ── karşılaştırma tablosu: masaüstü tablo, telefonda satır başlığı üstte
+     * hücreler altta. Yatay kaydırma YOK; paket adları yukarıda sabit kalır.
+     */
+    .fk-cmp {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .fk-cmp th,
+    .fk-cmp td {
+        padding: 0.8125rem 1rem;
+        border-bottom: 1px solid var(--color-line);
+        text-align: center;
+        vertical-align: middle;
+        font-weight: 500;
+    }
+
+    .fk-cmp tbody th { text-align: left; }
+    .fk-cmp td { width: var(--fk-col, 9.5rem); }
+    .fk-cmp td.fk-cmp__corner { width: auto; }
+    .fk-cmp .fk-tick { vertical-align: middle; }
+
+    .fk-cmp thead :is(th, td) {
+        position: sticky;
+        top: 4rem;
+        z-index: 2;
+        border-bottom: 2px solid var(--color-trust, #17457a);
+        background: #fff;
+        font-family: var(--font-display);
+        font-weight: 700;
+    }
+
+    .fk-cmp tr.fk-cmp__num td {
+        font-family: var(--font-display);
+        font-size: 1.125rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .fk-cmp tr.fk-cmp__group th {
+        padding-top: 2rem;
+        border-bottom-color: var(--color-line-strong);
+        font-family: var(--font-display);
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--color-trust, #17457a);
+    }
+
+    .fk-cmp tbody tr:not(.fk-cmp__group):hover > * { background: var(--color-soft); }
+
+    @media (max-width: 47.99rem) {
+        .fk-cmp,
+        .fk-cmp thead,
+        .fk-cmp tbody { display: block; }
+
+        .fk-cmp tr {
+            display: grid;
+            grid-template-columns: repeat(var(--fk-cols, 4), minmax(0, 1fr));
+            border-bottom: 1px solid var(--color-line);
+        }
+
+        .fk-cmp :is(th, td) {
+            width: auto;
+            border-bottom: 0;
+            padding: 0.25rem 0.125rem 0.75rem;
+        }
+
+        .fk-cmp tbody th {
+            grid-column: 1 / -1;
+            padding: 0.75rem 0 0.25rem;
+            line-height: 1.4;
+        }
+
+        .fk-cmp thead {
+            position: sticky;
+            top: 4rem;
+            z-index: 2;
+            background: #fff;
+        }
+
+        .fk-cmp thead tr { border-bottom: 2px solid var(--color-trust, #17457a); }
+        .fk-cmp thead :is(th, td) { position: static; border-bottom: 0; padding-block: 0.75rem; font-size: 0.8125rem; }
+        .fk-cmp thead .fk-cmp__corner { display: none; }
+        .fk-cmp tr.fk-cmp__num td { font-size: 1rem; }
+
+        /* Her pakette olan özellik: dört kez aynı işaret yerine satır başında
+           tek işaret. Hücreler ekran okuyucu için yerinde kalır. */
+        .fk-cmp tr.fk-cmp__all { position: relative; }
+        .fk-cmp tr.fk-cmp__all td { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .fk-cmp tr.fk-cmp__all th { position: relative; padding: 0.75rem 0 0.75rem 1.875rem; }
+
+        .fk-cmp tr.fk-cmp__all th::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.8125rem;
+            width: 1.25rem;
+            height: 1.25rem;
+            border-radius: 999px;
+            background: var(--color-ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.5l2.5 2.5L14 7.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100%;
+        }
+
+        .fk-cmp tr.fk-cmp__group th { padding-block: 1.75rem 0.5rem; }
+    }
+
+    /* ── kanal kartları: satır boşluk bırakmaz, son satır genişliği doldurur */
+    .fk-cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .fk-cards > li { flex: 1 1 var(--fk-min, 17.5rem); min-width: 0; }
+
+    .fk-card {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        height: 100%;
+        padding: 1rem 1.125rem;
+        border: 2px solid transparent;
+        border-radius: 1rem;
+        background: #fff;
+    }
+
+    .fk-card:hover { border-color: var(--color-trust, #17457a); }
+
+    .fk-card__name {
+        display: block;
+        font-family: var(--font-display);
+        font-size: 1.125rem;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+        overflow-wrap: anywhere;
+        color: var(--color-ink);
+    }
+
+    .fk-card__does {
+        display: block;
+        margin-top: 0.1875rem;
+        font-size: 0.875rem;
+        line-height: 1.45;
+        color: var(--color-muted);
+    }
+
+    /* Kısa liste (fiyat sayfası, diğer kanallar): ikon + ad. */
+    .fk-cards--mini { --fk-min: 10rem; gap: 0.625rem; }
+    .fk-cards--mini .fk-card { gap: 0.5rem; padding: 0.5rem; border: 1px solid var(--color-line); border-radius: 0.75rem; }
+    .fk-cards--mini .fk-card:hover { border-color: var(--color-trust, #17457a); }
+    .fk-cards--mini .fk-card__name { font-size: 0.875rem; overflow-wrap: normal; }
+    @media (min-width: 640px) { .fk-cards--mini .fk-card__name { font-size: 0.9375rem; } }
+
+    /* Entegrasyonlar girişindeki logo duvarı. */
+    .fk-wall {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+        gap: 0.75rem;
+    }
+
+    @media (min-width: 1024px) { .fk-wall { grid-template-columns: repeat(5, 1fr); max-width: 27rem; margin-left: auto; width: 100%; } }
+
+    .fk-wall a { display: block; border-radius: 1rem; }
+    .fk-wall .fk-ico.channel-icon { width: 100%; height: auto; aspect-ratio: 1; border: 0; border-radius: 1rem; }
+    .fk-wall .fk-ico--lg:not(.fk-ico--full) { --fk-pad: 0.75rem; }
+    .fk-wall a:hover .fk-ico.channel-icon { outline: 3px solid #fff; outline-offset: 2px; }
+
+    /* ── kanal girişindeki form görüntüsü bölümün alt kenarından kesilir */
+    .fk-peek { max-height: 19rem; overflow: hidden; }
+
+    @media (min-width: 1024px) {
+        .fk-peek { position: relative; max-height: none; margin-top: 3.5rem; margin-right: calc(-1 * clamp(0rem, (100vw - 72rem) / 2, 6rem)); }
+        .fk-peek .fk-screen { position: absolute; inset: auto 0 0 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 0; }
+    }
+
+    /* Kutunun sağından ve altından taşan panel görüntüsü; okunur boyda kalır. */
+    .fk-crop { flex: 1 0 17rem; height: 17rem; overflow: hidden; }
+    .fk-crop .fk-screen { max-width: none; width: auto; height: 27rem; border-bottom-left-radius: 0; }
+
+    /* ── bağlama adımları: sıra gerçek olduğu için numara var */
+    .fk-steps { counter-reset: fk; }
+
+    .fk-steps > li {
+        counter-increment: fk;
+        position: relative;
+        padding-left: 3.5rem;
+    }
+
+    .fk-steps > li + li { margin-top: 2rem; }
+
+    .fk-steps > li::before {
+        content: counter(fk);
+        position: absolute;
+        left: 0;
+        top: -0.125rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.375rem;
+        height: 2.375rem;
+        border-radius: 0.625rem;
+        background: var(--color-trust, #17457a);
+        color: #fff;
+        font-family: var(--font-display);
+        font-weight: 700;
+    }
+
+    .fk-steps > li:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        left: 1.125rem;
+        top: 2.75rem;
+        bottom: -1.5rem;
+        width: 2px;
+        background: var(--color-tint-blue);
+    }
+
+    /* ── kutu içinde SSS: dış çizgiler kutuda zaten var */
+    .fk-faq .faq details:last-child { border-bottom: 0; }
 }
