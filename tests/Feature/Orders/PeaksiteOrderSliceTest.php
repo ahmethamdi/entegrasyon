@@ -400,10 +400,15 @@ final class PeaksiteOrderSliceTest extends TestCase
 
     private function processAll(Tenant $tenant): void
     {
-        $ids = $this->asSystem(fn (): array => InboxMessage::query()->where('status', 'pending')->orderBy('received_at')->pluck('id')->all());
+        // `received_at` saniyelik: aynı turda gelen sipariş ile iadesinin sırası
+        // belirsizdir. İade önce işlenirse ertelenir ve sipariş gelince uyandırılır
+        // (WakeDeferredOrderEvents); üretimde kuyruğun yaptığı ikinci tur burada döngüdür.
+        for ($round = 0; $round < 3; $round++) {
+            $ids = $this->asSystem(fn (): array => InboxMessage::query()->where('status', 'pending')->orderBy('received_at')->pluck('id')->all());
 
-        foreach ($ids as $id) {
-            (new ProcessInboxMessage($tenant->id, $id))->handle();
+            foreach ($ids as $id) {
+                (new ProcessInboxMessage($tenant->id, $id))->handle();
+            }
         }
     }
 
