@@ -15,6 +15,8 @@
 
 @php
     $name = $channel['name'];
+    // Peaksite mağazasındaki uygulamanın kendi adı var.
+    $uygulama = $channel['code'] === 'peaksite' ? 'Peaksite Pazaryeri' : '34Pazar';
     $fields = array_merge($form['secretFields'] ?? [], $form['identityFields'] ?? []);
 @endphp
 
@@ -51,7 +53,7 @@
             @if ($form['appMissing'] ?? false)
                 <div class="card">
                     <h2 class="heading-3">Şu an bağlanamaz</h2>
-                    <p class="mt-2 muted">{{ $name }} için 34Pazar uygulamasının kurulumu tamamlanmadı; panel bu kanalı bağlamaya izin vermiyor. Hazır olduğunda bu sayfada yazacak. Beklemek istemiyorsan <a href="{{ route('site.contact') }}" class="link">bize yaz</a>.</p>
+                    <p class="mt-2 muted">{{ $name }} için {{ $uygulama }} uygulamasının kurulumu tamamlanmadı; panel bu kanalı bağlamaya izin vermiyor. Hazır olduğunda bu sayfada yazacak. Beklemek istemiyorsan <a href="{{ route('site.contact') }}" class="link">bize yaz</a>.</p>
                 </div>
             @else
                 <section aria-labelledby="adimlar-h2">
@@ -69,9 +71,9 @@
                                     </ol>
                                 @endif
                             @elseif ($installOnly)
-                                <p class="mt-2 muted">{{ $name }} mağazası 34Pazar panelinden değil, {{ $name }}'ın kendi uygulama kurulumundan bağlanır: 34Pazar uygulamasını mağazana kurup izinleri onaylarsın, bağlantı kendiliğinden açılır.</p>
+                                <p class="mt-2 muted">{{ $name }} mağazası 34Pazar panelinden değil, {{ $name }}'ın kendi uygulama kurulumundan bağlanır. {{ $uygulama }} uygulamasını mağazana kurup izinleri onaylarsın, bağlantı kendiliğinden açılır.</p>
                                 @if ($installPublic && ($form['installUrl'] ?? null))
-                                    <a href="{{ $form['installUrl'] }}" class="link mt-3 inline-block" rel="noopener">34Pazar uygulamasını {{ $name }}'da aç</a>
+                                    <a href="{{ $form['installUrl'] }}" class="link mt-3 inline-block" rel="noopener">{{ $uygulama }} uygulamasını {{ $name }}'da aç</a>
                                 @else
                                     <p class="mt-2 muted">Uygulama şu an {{ $name }}'ın incelemesinde, mağaza listesinde henüz görünmüyor. Kurmak için <a href="{{ route('site.contact') }}" class="link">bize yaz</a>; kurulum bağlantısını gönderelim.</p>
                                 @endif

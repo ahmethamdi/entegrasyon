@@ -171,8 +171,9 @@ final class ContentTest extends TestCase
     #[Test]
     public function english_help_pages_render(): void
     {
-        foreach (array_keys(SiteController::ENGLISH_PAGES) as $page) {
-            $this->get(route('site.en', $page))
+        // Adresler App Store kaydında yazılı; `SiteUrl` değişse de aynı kalmalı.
+        foreach (['getting-started', 'docs', 'changelog', 'faq'] as $page) {
+            $this->get("/en/{$page}")
                 ->assertOk()
                 ->assertSee('<html lang="en"', false);
         }

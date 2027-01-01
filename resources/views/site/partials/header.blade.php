@@ -90,7 +90,8 @@
         </a>
 
         <nav aria-label="{{ $t('Ana gezinme', 'Main navigation', 'Hauptnavigation') }}" class="ust__gezinme">
-            <ul>
+            {{-- Almanca adlar uzun: aralık daralır, yoksa düğme sayfa kenarını aşar. --}}
+            <ul @class(['!gap-4 max-xl:!gap-2.5 max-xl:[&_.ust\_\_oge]:!text-[0.9375rem]' => $lang === 'de'])>
                 @foreach ($groups as $key => $group)
                     @php $current = $isCurrent($group['match']); @endphp
                     @if (isset($group['url']))

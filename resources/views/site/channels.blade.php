@@ -170,7 +170,7 @@
                 <p class="mt-6 text-sm muted">{{ $t('Kendi sözleşmenle kargo gönderisi WooCommerce siparişlerinde açılır. Pazaryeri siparişlerinde pazaryerinin kargosu kullanılır.', 'Shipments on your own contract are created for WooCommerce orders. Marketplace orders use the marketplace\'s carrier.', 'Sendungen über Ihren eigenen Vertrag legen Sie für WooCommerce-Bestellungen an. Bei Marktplätzen gilt der Versanddienst des Marktplatzes.') }}</p>
             </div>
             <div class="fk-box fk-blue !pr-0 !pb-0 lg:col-span-7">
-                <img src="{{ asset('images/site/fiyat-kanal/siparisler.webp') }}" alt="{{ $t('34Pazar panelinde bütün kanalların siparişleri tek listede', 'Orders from every channel in one list in the 34Pazar panel', 'Bestellungen aller Kanäle in einer Liste im 34Pazar-Panel') }}" width="826" height="575" class="fk-screen w-full min-w-[34rem] !rounded-r-none !rounded-bl-none" loading="lazy" decoding="async">
+                <img src="{{ asset($lang === 'tr' ? 'images/site/fiyat-kanal/siparisler.webp' : 'images/site/ozellik/siparisler-tablo-en.webp') }}" alt="{{ $t('34Pazar panelinde bütün kanalların siparişleri tek listede', 'Orders from every channel in one list in the 34Pazar panel', 'Bestellungen aller Kanäle in einer Liste im 34Pazar-Panel') }}" width="{{ $lang === 'tr' ? 826 : 1184 }}" height="{{ $lang === 'tr' ? 575 : 600 }}" class="fk-screen w-full min-w-[34rem] !rounded-r-none !rounded-bl-none" loading="lazy" decoding="async">
             </div>
         </div>
     </section>

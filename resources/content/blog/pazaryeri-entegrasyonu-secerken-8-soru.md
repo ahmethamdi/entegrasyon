@@ -47,7 +47,7 @@ Kargo takip numarası da benzer bir iş yüküdür. Takip numarasını bir kez g
 
 Tanıtım sayfalarında uzun logo listeleri görmek yaygındır. Ama bir kanalın "listede olması" ile "üretimde, gerçek mağazalarla çalışıyor olması" aynı şey değildir. Bazı bağlantılar yalnızca ürün yüklemeyi destekler, sipariş çekmeyi desteklemez; bazıları ise henüz geliştirme aşamasındadır.
 
-**Nasıl test edersin:** Satış yaptığın her kanal için şunu sor: stok güncelleme, sipariş çekme, fiyat güncelleme ve kargo bildirimi — hangileri çalışıyor? "Yakında" olan kanalları ayrı not al.
+**Nasıl test edersin:** Satış yaptığın her kanal için şunu sor: Stok güncelleme, sipariş çekme, fiyat güncelleme ve kargo bildiriminden hangileri çalışıyor? "Yakında" olan kanalları ayrı not al.
 
 Bir de başlangıç sorusu var: kanallarında zaten yüzlerce ürünün varsa, bunları araca **içe aktarabiliyor musun**, yoksa kataloğu baştan mı girmen gerekiyor? Mevcut ürünleri kanaldan çekebilmek, kurulumu günlerden saatlere indirebilir. İçe aktarma sırasında aynı ürünün iki kanaldaki kayıtlarının nasıl eşleştirildiğini de sor; bu genellikle stok kodu üzerinden yapılır ve kodların tutarlı olmasını gerektirir.
 

@@ -36,7 +36,7 @@ Tek kanalda satarken SKU bir kolaylıktır. Birden fazla kanalda satarken ise **
 - Düşen stokun diğer kanallarda hangi ürüne yazılacağı,
 - Bir fiyat değişikliğinin hangi ürünlere gideceği.
 
-Bu eşleştirmenin en sağlam yolu, her kanalda aynı ürünün aynı SKU'yu taşımasıdır. Kodlar farklıysa, araya bir eşleştirme tablosu girer ve her yeni ürünle bu tablonun güncellenmesi gerekir — unutulan her satır, [fazla satış](/blog/fazla-satis-overselling-nedir-nasil-onlenir) için açık bir kapıdır.
+Bu eşleştirmenin en sağlam yolu, her kanalda aynı ürünün aynı SKU'yu taşımasıdır. Kodlar farklıysa, araya bir eşleştirme tablosu girer ve her yeni ürünle bu tablonun güncellenmesi gerekir. Unutulan her satır, [fazla satış](/blog/fazla-satis-overselling-nedir-nasil-onlenir) için açık bir kapıdır.
 
 34Pazar'da kanallardan gelen sipariş satırları ürünle **SKU üzerinden** eşleşir ve bir SKU hesabın içinde yalnızca bir kez kullanılabilir. Katalogda karşılığı olmayan bir SKU ile gelen sipariş satırı kaybolmaz; bekletilir ve o SKU kataloğa eklendiğinde ürüne bağlanır. Yine de en temiz yol, kodların baştan tutarlı olmasıdır.
 
@@ -67,7 +67,7 @@ TSRT-0142-SYH-L
 TSRT-0142-BYZ-M
 ```
 
-Fiyat, tedarikçi, sezon gibi değişebilen bilgileri koda koyma. Fiyat değiştiğinde kodu değiştirmek zorunda kalırsın — ki bu, ikinci kuralı çiğnemek demektir.
+Fiyat, tedarikçi, sezon gibi değişebilen bilgileri koda koyma. Fiyat değiştiğinde kodu değiştirmek zorunda kalırsın ve ikinci kuralı çiğnersin.
 
 ### 5. Baştaki sıfırlara dikkat
 

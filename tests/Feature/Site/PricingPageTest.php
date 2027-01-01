@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Site;
 
 use App\Domain\Billing\Models\Plan;
+use App\Support\Site\SiteText;
 use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -26,15 +27,15 @@ final class PricingPageTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @return array<string, array{0: string}> */
+    /** @return array<string, array{0: string, 1: string}> */
     public static function urls(): array
     {
-        return ['tr' => ['/fiyatlar'], 'en' => ['/en/pricing']];
+        return ['tr' => ['/fiyatlar', 'tr'], 'en' => ['/en/pricing', 'en'], 'de' => ['/de/preise', 'de']];
     }
 
     #[Test]
     #[DataProvider('urls')]
-    public function every_public_plan_price_and_limit_matches_the_database(string $url): void
+    public function every_public_plan_price_and_limit_matches_the_database(string $url, string $lang): void
     {
         (new PlanSeeder)->run();
 
@@ -45,20 +46,27 @@ final class PricingPageTest extends TestCase
 
         foreach ($plans as $plan) {
             $amount = (float) $plan->price_monthly;
-            $this->assertStringContainsString(e($plan->name), $html);
+            $this->assertStringContainsString(e(SiteText::planName($plan->code, $plan->name, $lang)), $html);
 
             if ($amount > 0) {
-                $formatted = number_format($amount, floor($amount) === $amount ? 0 : 2, ',', '.').' ₺';
+                $number = $this->formatted($amount, $lang, floor($amount) === $amount ? 0 : 2);
+                $formatted = $lang === 'en' ? "₺{$number}" : "{$number} ₺";
                 $this->assertStringContainsString($formatted, $html, "{$plan->code} fiyatı sayfada yok");
             }
 
             foreach (['products', 'channels'] as $key) {
                 $value = $plan->limits[$key] ?? null;
                 if ($value !== null) {
-                    $this->assertStringContainsString(number_format($value, 0, ',', '.'), $html, "{$plan->code} {$key} sınırı sayfada yok");
+                    $this->assertStringContainsString($this->formatted((float) $value, $lang), $html, "{$plan->code} {$key} sınırı sayfada yok");
                 }
             }
         }
+    }
+
+    /** Sayı biçimi testte ELLE yazılır; `SiteText` ile sınansaydı hata ikisinde birden kayardı. */
+    private function formatted(float $value, string $lang, int $decimals = 0): string
+    {
+        return $lang === 'en' ? number_format($value, $decimals, '.', ',') : number_format($value, $decimals, ',', '.');
     }
 
     /** Fiyat değişirse sayfa yeni fiyatı gösterir — sabit metin değil. */
@@ -103,10 +111,10 @@ final class PricingPageTest extends TestCase
 
         $this->get('/fiyatlar')->assertSee('21 gün içinde tam iade')->assertDontSee('KDV');
 
-        foreach (['/fiyatlar', '/en/pricing'] as $url) {
+        foreach (['/fiyatlar' => '/iletisim', '/en/pricing' => '/en/contact', '/de/preise' => '/de/kontakt'] as $url => $contact) {
             $main = $this->mainOf($url);
 
-            $this->assertStringContainsString(route('site.contact'), $main);
+            $this->assertStringContainsString(url($contact), $main);
             $this->assertStringNotContainsString('KDV', $main);
             foreach (['wa.me', (string) config('site.whatsapp'), '08:30–19:30', 'Korschenbroich', 'Almanya', 'Germany'] as $filler) {
                 $this->assertStringNotContainsString($filler, $main, "{$url}: {$filler}");

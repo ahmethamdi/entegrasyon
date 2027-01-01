@@ -126,7 +126,7 @@ final class SiteController extends Controller
             'form' => $defined ? ChannelConnectForm::present($type->code) : null,
             'installOnly' => $defined && ChannelConnectForm::installOnly($type->code),
             'hasGuide' => $this->hasGuide($type->code),
-            'channelFaqs' => HelpController::channelQuestions(),
+            'channelFaqs' => SiteText::panelNames(HelpController::channelQuestions(), $lang),
         ]);
     }
 
@@ -177,7 +177,7 @@ final class SiteController extends Controller
 
         return $this->page('site.faq', $request, $lang, 'faq', [
             'faqs' => Faq::general($this->planList($lang), $this->channelList(), $lang),
-            'channelFaqs' => HelpController::channelQuestions(),
+            'channelFaqs' => SiteText::panelNames(HelpController::channelQuestions(), $lang),
         ]);
     }
 

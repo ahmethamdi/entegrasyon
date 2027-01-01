@@ -129,6 +129,34 @@ final class HomePageTest extends TestCase
     }
 
     /**
+     * Ürün tek kaydırıcıda anlatılır: her slaytta iş fotoğrafı ve panelin
+     * gerçek ekranı. Bölüm zemini yalnız beyaz ve açık gri; dört zemin adı
+     * aynı tona bağlı (kullanıcı kararı, 1 Oca 2027: "farklı renklerde
+     * bölüm yapma"). Oklar JS'siz gizli, şerit yine kaydırılır.
+     */
+    #[Test]
+    public function home_tells_the_product_in_one_slider_on_a_single_ground_colour(): void
+    {
+        $this->seedChannels();
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        foreach (['stok' => 'stok', 'siparis' => 'siparis', 'fiyat' => 'kural', 'kargo' => 'kargo', 'kazanc' => 'hero'] as $scene => $shot) {
+            foreach (["images/site/ana/sahne-{$scene}.webp", "images/site/ana/{$shot}.webp"] as $file) {
+                $this->assertStringContainsString($file, $html);
+                $this->assertFileExists(public_path($file));
+            }
+        }
+        $this->assertSame(5, substr_count($html, 'data-kaydir-git='));
+        $this->assertSame(2, substr_count($html, 'data-kaydir-oklar hidden'));
+        $this->assertDoesNotMatchRegularExpression('#class="[^"]*(ana-kutu|bg-tint-)#', $html);
+
+        preg_match_all('/--color-tint-\w+:\s*([^;]+);/', (string) file_get_contents(resource_path('css/site.css')), $tints);
+        $this->assertCount(4, $tints[1]);
+        $this->assertCount(1, array_unique($tints[1]));
+    }
+
+    /**
      * Alt bilgi: kapanış cümlesi TEK yerde (çağrı bandı ayrıca çizilmez),
      * sayfanın verdiği başlık genel cümlenin yerine geçer; e-posta var,
      * adres ve şehir yok (kullanıcı kararı, 1 Oca 2027).
@@ -144,6 +172,9 @@ final class HomePageTest extends TestCase
         $this->assertStringContainsString('Mağazalarını bugün tek panele topla.', $home);
         $this->assertStringContainsString('mailto:'.config('site.contact_email'), $home);
         $this->assertStringContainsString('Künye', $home);
+        // Ekran genişliğinde dev logo yok; logo bağlantı boyunda bir kez.
+        $this->assertStringNotContainsString('alt__isaret', $home);
+        $this->assertSame(1, substr_count($home, '34pazar-isaret-beyaz.svg'));
         foreach (['street', 'postal_code', 'city', 'country'] as $key) {
             $this->assertStringNotContainsString((string) config("site.{$key}"), $home, $key);
         }

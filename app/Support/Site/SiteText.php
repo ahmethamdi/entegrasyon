@@ -23,7 +23,7 @@ final class SiteText
     {
         return static fn (string $tr, string $en, ?string $de = null): string => match ($lang) {
             'en' => $en,
-            'de' => $de ?? $en,
+            'de' => self::panelNames($de ?? $en, $lang),
             default => $tr,
         };
     }
@@ -60,6 +60,43 @@ final class SiteText
             $lang === 'de' && $de !== $en => "{$en} ({$de})",
             default => $en,
         };
+    }
+
+    /**
+     * Almanca metindeki „Türkçe ekran adı“ → panel İngilizceyse İngilizce adı.
+     * Parantezdeki Almanca karşılık yerinde kalır. Panelin Almancası yok.
+     */
+    private const PANEL_NAMES = [
+        'Kanallar' => 'Channels',
+        'Mağaza bağla' => 'Connect store',
+        'Kanal onayları' => 'Channel approvals',
+        'Kategori eşleştirme' => 'Category mapping',
+        'Fiyat kuralı' => 'Price rule',
+        'Zarar koruması' => 'Loss protection',
+        'Abonelik' => 'Subscription',
+        'Ücretsiz plana geç' => 'Switch to the free plan',
+    ];
+
+    /**
+     * @template T of string|array<mixed>|null
+     *
+     * @param  T  $text
+     * @return T
+     */
+    public static function panelNames(string|array|null $text, string $lang): string|array|null
+    {
+        if ($lang !== 'de' || ! config('app.english_panel')) {
+            return $text;
+        }
+        if (is_array($text)) {
+            return array_map(static fn (mixed $v): mixed => is_string($v) || is_array($v) ? self::panelNames($v, $lang) : $v, $text);
+        }
+        $map = [];
+        foreach (self::PANEL_NAMES as $tr => $en) {
+            $map["„{$tr}“"] = "„{$en}“";
+        }
+
+        return $text === null ? null : strtr($text, $map);
     }
 
     /** Sayı biçimi: TR ve DE 5.000 · EN 5,000. */

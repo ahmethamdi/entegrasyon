@@ -5,7 +5,7 @@ published_at: 2026-09-25
 tags: [trendyol, shopify, stok yönetimi, çok kanallı satış]
 ---
 
-Türkiye'de birçok satıcı aynı yolu izliyor: önce Trendyol'da satışa başlıyor, sonra markasını büyütmek için kendi Shopify mağazasını açıyor. Ya da tam tersi — Shopify'daki markasını daha geniş kitleye ulaştırmak için Trendyol'a geliyor. Her iki durumda da aynı soru çıkıyor: **aynı ürünün stoku iki yerde nasıl doğru tutulur?**
+Türkiye'de birçok satıcı aynı yolu izliyor: önce Trendyol'da satışa başlıyor, sonra markasını büyütmek için kendi Shopify mağazasını açıyor. Ya da tam tersi, Shopify'daki markasını daha geniş kitleye ulaştırmak için Trendyol'a geliyor. Her iki durumda da aynı soru çıkıyor: **aynı ürünün stoku iki yerde nasıl doğru tutulur?**
 
 Bu yazıda iki platformun stoku nasıl ele aldığını, senkronizasyon için hangi yolların olduğunu ve kurulumda sık yapılan hataları anlatıyoruz.
 
@@ -52,7 +52,7 @@ Hangi yöntemi seçersen seç, sağlıklı bir senkronizasyon için aşağıdaki
 
 ### Adım 1: Ürünleri eşleştir
 
-Her Shopify varyantının Trendyol'daki karşılığını belirle. En sağlam yol, iki tarafta da aynı stok kodunu kullanmaktır. Kodlar farklıysa önce bir eşleştirme listesi çıkar. Eşleşmemiş ürün senkronize olmaz — ve bunu çoğu zaman bir sorun çıkana kadar fark etmezsin. Kod düzeni için [SKU rehberimize](/blog/stok-kodu-sku-duzeni-cok-kanalli-satis) bakabilirsin.
+Her Shopify varyantının Trendyol'daki karşılığını belirle. En sağlam yol, iki tarafta da aynı stok kodunu kullanmaktır. Kodlar farklıysa önce bir eşleştirme listesi çıkar. Eşleşmemiş ürün senkronize olmaz ve bunu çoğu zaman bir sorun çıkana kadar fark etmezsin. Kod düzeni için [SKU rehberimize](/blog/stok-kodu-sku-duzeni-cok-kanalli-satis) bakabilirsin.
 
 ### Adım 2: Doğru başlangıç sayısını belirle
 

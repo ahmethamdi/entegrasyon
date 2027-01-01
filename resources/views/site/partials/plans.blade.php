@@ -69,9 +69,9 @@
                 $hi = $plan['code'] === $highlight;
                 $limits = array_filter([
                     [$t('Ürün', 'Products', 'Produkte'), $count($plan['productLimit'])],
-                    [$t('Kanal (mağaza)', 'Channels (stores)', 'Kanäle (Shops)'), $count($plan['channelLimit'])],
+                    [$t('Kanal (mağaza)', 'Channels (stores)', 'Kanäle'), $count($plan['channelLimit'])],
                     ($plan['hasUserLimit'] ?? false) ? [$t('Kullanıcı', 'Users', 'Benutzer'), $count($plan['userLimit'])] : null,
-                    ($plan['hasInvoiceLimit'] ?? false) ? [$t('E-fatura / ay', 'E-invoices / month', 'E-Rechnungen / Monat'), $count($plan['invoiceLimit'])] : null,
+                    ($plan['hasInvoiceLimit'] ?? false) ? [$t('E-fatura / ay', 'E-invoices / month', 'Rechnungen / Monat'), $count($plan['invoiceLimit'])] : null,
                     ($plan['showAi'] ?? false) ? [$t('AI önerisi / ay', 'AI suggestions / month', 'KI-Vorschläge / Monat'), $count($plan['aiLimit'])] : null,
                 ]);
             @endphp

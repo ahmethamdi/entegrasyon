@@ -44,6 +44,10 @@
     // Yalnız birkaç satırlık formda (OTTO) giriş boş kalırdı; orada da sipariş ekranı.
     $hasConnectShot = is_file(public_path($connectFile)) && (getimagesize(public_path($connectFile))[1] ?? 0) >= 700;
     $heroFile = $hasConnectShot ? $connectFile : "{$shotDir}siparisler.webp";
+    // Kanal başına form yalnız Türkçe çekildi; EN/DE'de panelin İngilizce kanal ekranı.
+    if ($lang !== 'tr') {
+        [$hasConnectShot, $heroFile] = [false, 'images/site/ozellik/kanal-en.webp'];
+    }
     [$heroW, $heroH] = @getimagesize(public_path($heroFile)) ?: [1536, 1240];
 
     $w = $channel['works'] ?? [];
@@ -138,7 +142,7 @@
                 </ul>
             </div>
             <div class="fk-peek lg:col-span-6">
-                <img src="{{ asset($heroFile) }}" alt="{{ $hasConnectShot ? $t("34Pazar panelinde {$name} bağlama formu", "The {$name} connection form in the 34Pazar panel", "Das Formular für {$name} im 34Pazar-Panel") : $t('34Pazar panelinde sipariş listesi', 'Order list in the 34Pazar panel', 'Bestellliste im 34Pazar-Panel') }}" width="{{ intdiv($heroW, 2) }}" height="{{ intdiv($heroH, 2) }}" class="fk-screen w-full" decoding="async" fetchpriority="high">
+                <img src="{{ asset($heroFile) }}" alt="{{ $hasConnectShot ? $t("34Pazar panelinde {$name} bağlama formu", "The {$name} connection form in the 34Pazar panel", "Das Formular für {$name} im 34Pazar-Panel") : $t('34Pazar panelinde sipariş listesi', 'Connected channels in the 34Pazar panel', 'Verbundene Kanäle im 34Pazar-Panel') }}" width="{{ intdiv($heroW, 2) }}" height="{{ intdiv($heroH, 2) }}" class="fk-screen w-full" decoding="async" fetchpriority="high">
             </div>
         </div>
     </section>
@@ -148,7 +152,7 @@
         <div class="wrap">
             <h2 id="calisan-h2" class="heading-2">{{ $t("{$loc} neler çalışır.", "What works {$loc}.", "Was {$loc} funktioniert.") }}</h2>
             <div class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
-                @foreach ([[$stock, 'fk-trust', 'urunler', 2332, 1124, $t('Panelde ürün listesi: stok, fiyat ve kanal durumu', 'Product list in the panel: stock, price and channel status', 'Produktliste im Panel: Bestand, Preis und Status je Kanal')], [$orders, 'fk-blue', 'siparisler', 1652, 1150, $t('Panelde bütün kanalların sipariş listesi', 'Orders from every channel in the panel', 'Bestellungen aller Kanäle im Panel')]] as [[$title, $body, $status], $box, $img, $iw, $ih, $alt])
+                @foreach ([[$stock, 'fk-trust', ...($lang === 'tr' ? ["{$shotDir}urunler", 2332, 1124] : ['images/site/ozellik/urunler-tablo-en', 2368, 1120]), $t('Panelde ürün listesi: stok, fiyat ve kanal durumu', 'Product list in the panel: stock, price and channel status', 'Produktliste im Panel: Bestand, Preis und Status je Kanal')], [$orders, 'fk-blue', ...($lang === 'tr' ? ["{$shotDir}siparisler", 1652, 1150] : ['images/site/ozellik/siparisler-tablo-en', 2368, 1200]), $t('Panelde bütün kanalların sipariş listesi', 'Orders from every channel in the panel', 'Bestellungen aller Kanäle im Panel')]] as [[$title, $body, $status], $box, $img, $iw, $ih, $alt])
                     <div class="fk-box {{ $box }} flex flex-col !pr-0 !pb-0">
                         <div class="pr-6 lg:pr-10">
                             <h3 class="heading-3">{{ $title }}</h3>
@@ -158,7 +162,7 @@
                             @endif
                         </div>
                         <div class="fk-crop mt-7">
-                            <img src="{{ asset("{$shotDir}{$img}.webp") }}" alt="{{ $alt }}" width="{{ $iw / 2 }}" height="{{ $ih / 2 }}" class="fk-screen" loading="lazy" decoding="async">
+                            <img src="{{ asset("{$img}.webp") }}" alt="{{ $alt }}" width="{{ $iw / 2 }}" height="{{ $ih / 2 }}" class="fk-screen" loading="lazy" decoding="async">
                         </div>
                     </div>
                 @endforeach
@@ -273,7 +277,7 @@
                         <p class="heading-3 pr-6">{{ $t('Kanala ne gideceğine sen karar verirsin', 'You decide what is sent to the channel', 'Sie entscheiden, was an den Kanal geht') }}</p>
                         <p class="mt-2 max-w-[44ch] pr-6">{{ $t('Her bağlantının kendi izinleri var; istediğin an kapatırsın.', 'Every connection has its own permissions; turn them off whenever you like.', 'Jede Verbindung hat eigene Rechte, die Sie jederzeit ausschalten können.') }}</p>
                         <div class="fk-crop mt-7 !h-[13rem]">
-                            <img src="{{ asset("{$shotDir}izinler.webp") }}" alt="{{ $t('Panelde kanala yazma izinleri', 'Channel write permissions in the panel', 'Schreibrechte für Kanäle im Panel') }}" width="1067" height="347" class="fk-screen !h-[18rem]" loading="lazy" decoding="async">
+                            <img src="{{ asset($lang === 'tr' ? "{$shotDir}izinler.webp" : 'images/site/ana/izin-en.webp') }}" alt="{{ $t('Panelde kanala yazma izinleri', 'Channel write permissions in the panel', 'Schreibrechte für Kanäle im Panel') }}" width="{{ $lang === 'tr' ? 1067 : 764 }}" height="{{ $lang === 'tr' ? 347 : 361 }}" class="fk-screen !h-[18rem]" loading="lazy" decoding="async">
                         </div>
                     </div>
                 </div>

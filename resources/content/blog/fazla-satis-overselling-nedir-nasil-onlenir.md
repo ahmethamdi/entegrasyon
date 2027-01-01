@@ -17,7 +17,7 @@ Pratikte fazla satışa yol açan durumlar genellikle şunlardır:
 
 - **Elle güncelleme gecikmesi.** Stoku her kanalda elle düşüyorsan, siparişin geldiği an ile senin sayıyı güncellediğin an arasında geçen her dakika risktir. Hafta sonu, gece ya da yoğun kampanya günlerinde bu süre saatlere uzayabilir.
 - **Aynı anda gelen siparişler.** Son birkaç ürün kaldığında iki kanaldan neredeyse aynı saniyede sipariş gelebilir. Otomatik bir sistem bile, iki kanalın birbirine haber verme süresi kadar bir boşluk bırakır.
-- **Depo dışı stok hareketleri.** Mağazadan elden satış, hasarlı ürün, numune olarak verilen ürün ya da tedarikçiye iade — bunlar hiçbir kanala kaydedilmezse sistemdeki sayı gerçek raftaki sayıdan sapar.
+- **Depo dışı stok hareketleri.** Mağazadan elden satış, hasarlı ürün, numune olarak verilen ürün ya da tedarikçiye iade. Bunlar hiçbir kanala kaydedilmezse sistemdeki sayı gerçek raftaki sayıdan sapar.
 - **Hatalı eşleştirme.** Aynı ürünün kanallarda farklı stok kodlarıyla (SKU) açılması, bir kanaldaki satışın diğer kanaldaki doğru ürüne yansımamasına yol açar. Bu konuyu [stok kodu düzeni yazımızda](/blog/stok-kodu-sku-duzeni-cok-kanalli-satis) ayrıntılı anlattık.
 - **Varyant karmaşası.** Beden ve renk varyantları olan bir üründe, toplam stok doğru görünürken tek bir varyantın stoku yanlış olabilir.
 
@@ -43,7 +43,7 @@ Merkezi bir stok defteri kullandığında, bir kanaldaki satış ortak sayıyı 
 
 ### 2. Güncelleme süresini kısalt
 
-Kanallar arasındaki gecikme ne kadar kısaysa risk o kadar küçüktür. Elle güncelleme yapıyorsan bunu günde bir kez değil, her sipariş geldiğinde yapmalısın — ki bu da birkaç düzine siparişten sonra sürdürülemez hale gelir. Bu noktada otomatik senkronizasyon zorunluluğa dönüşür.
+Kanallar arasındaki gecikme ne kadar kısaysa risk o kadar küçüktür. Elle güncelliyorsan bunu her sipariş geldiğinde yapman gerekir. Günde birkaç düzine siparişten sonra buna zaman yetmez ve otomatik senkronizasyon gerekir.
 
 Otomatik sistemlerde bile senkronizasyon anlık değildir: kanalın siparişi bildirmesi, sistemin işlemesi ve yeni stokun diğer kanala yazılması birkaç saniye ile birkaç dakika arasında sürebilir. Bu pencere küçülür ama kaybolmaz.
 
@@ -53,7 +53,7 @@ Son birkaç ürün en riskli bölgedir. Bazı satıcılar kanallara gerçek stok
 
 ### 4. Kanal dışı hareketleri de kaydet
 
-Mağazadan elden satış, hasar, kayıp ya da sayım farkı — her biri stok kaynağına işlenmelidir. "Sonra düzeltirim" denen her hareket, sistemdeki sayıyı gerçeğinden uzaklaştırır. Düzenli aralıklarla (örneğin ayda bir) fiziksel sayım yapıp sistemle karşılaştırmak da iyi bir alışkanlıktır.
+Mağazadan elden satış, hasar, kayıp ya da sayım farkı: Her biri stok kaynağına işlenmelidir. "Sonra düzeltirim" denen her hareket, sistemdeki sayıyı gerçeğinden uzaklaştırır. Düzenli aralıklarla (örneğin ayda bir) fiziksel sayım yapıp sistemle karşılaştırmak da iyi bir alışkanlıktır.
 
 ### 5. Stok kodlarını tutarlı tut
 
@@ -63,7 +63,7 @@ Bir ürünün her kanalda aynı SKU ile tanımlanması, satışların doğru ür
 
 Tüm önlemlere rağmen fazla satış yaşanabilir. Önemli olan bunu müşteriden önce senin fark etmendir. Sipariş geldiğinde stok sıfırın altına düşüyorsa bunun işaretlenmesi, sana müşteriye ulaşmak, alternatif sunmak ya da tedarik bulmak için zaman kazandırır.
 
-34Pazar, gelen bir siparişin mevcut stoku aştığı durumları **fazla satış** olarak işaretler; böylece sorunlu siparişi listede kaybolmadan görürsün. Bu, fazla satışı engellemez — aynı anda gelen iki sipariş yine de çakışabilir — ama sessizce geçmesini önler.
+34Pazar, gelen bir siparişin mevcut stoku aştığı durumları **fazla satış** olarak işaretler; böylece sorunlu siparişi listede kaybolmadan görürsün. Bu işaret fazla satışı engellemez, aynı anda gelen iki sipariş yine çakışabilir. Ama sorun gözünden kaçmaz.
 
 ## Hangi durumlarda risk artar?
 
