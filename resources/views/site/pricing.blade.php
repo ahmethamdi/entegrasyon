@@ -340,9 +340,9 @@
                     <p class="mt-4 muted">{{ $t('Cevabını burada bulamadıysan sor, paketi birlikte seçelim.', 'If your answer is not here, ask us and we will pick the plan together.', 'Ihre Frage ist nicht dabei? Schreiben Sie uns, wir finden den passenden Tarif gemeinsam.') }}</p>
                     <a href="{{ $u('contact') }}" class="btn btn-secondary mt-5">{{ $t('Bize yaz', 'Contact us', 'Schreiben Sie uns') }}</a>
                     <ul class="mt-8 grid gap-2 text-[0.9375rem]">
-                        <li><a href="{{ route('site.legal', 'kullanim-kosullari') }}" class="fk-link">{{ $t('Kullanım koşulları', 'Terms of use (Turkish)', 'Nutzungsbedingungen (Türkisch)') }}</a></li>
-                        <li><a href="{{ route('site.legal', 'mesafeli-satis') }}" class="fk-link">{{ $t('Mesafeli hizmet sözleşmesi', 'Distance service contract (Turkish)', 'Fernabsatzvertrag (Türkisch)') }}</a></li>
-                        <li><a href="{{ $privacyUrl }}" class="fk-link">{{ $t('Gizlilik ve KVKK aydınlatma metni', 'Privacy notice (GDPR and KVKK)', 'Datenschutzhinweise (Englisch)') }}</a></li>
+                        <li><a href="{{ route('site.legal', 'kullanim-kosullari') }}" class="fk-link">{{ $t('Kullanım koşulları', 'Terms of use', 'Nutzungsbedingungen') }}</a></li>
+                        <li><a href="{{ route('site.legal', 'mesafeli-satis') }}" class="fk-link">{{ $t('Mesafeli hizmet sözleşmesi', 'Distance service contract', 'Fernabsatzvertrag') }}</a></li>
+                        <li><a href="{{ $privacyUrl }}" class="fk-link">{{ $t('Gizlilik ve KVKK aydınlatma metni', 'Privacy notice (GDPR and KVKK)', 'Datenschutzhinweise') }}</a></li>
                     </ul>
                 </div>
             </div>

@@ -42,7 +42,7 @@
     <p>Die Tarife unterscheiden sich bei Produkten, verbundenen Shops, Benutzern und E-Rechnungen, siehe <a href="{{ $u('pricing') }}">Preise</a>. Kostenpflichtige Tarife zahlen Sie monatlich per Karte auf der Seite von Stripe. Wechseln oder kündigen können Sie unter <strong>{{ $ekran('Abonelik', 'Subscription', 'Abo') }}</strong>. Ein gekündigter Tarif läuft bis zum Ende des bezahlten Zeitraums, danach gilt der kostenlose Tarif.</p>
 
     <h2>Daten und Datenschutz</h2>
-    <p>Zugangsdaten der Kanäle werden verschlüsselt gespeichert. Name, E-Mail, Telefonnummer und Adresse des Käufers stehen nicht in der Bestellung. Mehr dazu unter <a href="{{ $u('security') }}">Sicherheit</a> und in den <a href="{{ route('site.legal', 'privacy') }}">Datenschutzhinweisen (Englisch)</a>.</p>
+    <p>Zugangsdaten der Kanäle werden verschlüsselt gespeichert. Name, E-Mail, Telefonnummer und Adresse des Käufers stehen nicht in der Bestellung. Mehr dazu unter <a href="{{ $u('security') }}">Sicherheit</a> und in den <a href="{{ route('site.legal', 'privacy') }}">Datenschutzhinweisen</a>.</p>
 
     <h2>Konto schließen</h2>
     <p>Soll Ihr 34Pazar-Konto vollständig geschlossen werden, schreiben Sie an <a href="mailto:{{ config('site.contact_email') }}">{{ config('site.contact_email') }}</a>.</p>

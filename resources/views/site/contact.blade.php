@@ -140,7 +140,7 @@
                 </div>
 
                 <p class="text-sm muted">
-                    {{ $t('Formdaki bilgileri yalnız sana dönmek için kullanırız. Ayrıntılar:', 'We use these details only to reply to you. Read more:', 'Wir verwenden Ihre Angaben nur, um Ihnen zu antworten. Näheres:') }} <a href="{{ route('site.legal', $lang === 'tr' ? 'gizlilik' : 'privacy') }}" class="plain-link">{{ $t('gizlilik ve KVKK aydınlatma metni', 'Privacy Policy', 'Datenschutzhinweise (Englisch)') }}</a>.
+                    {{ $t('Formdaki bilgileri yalnız sana dönmek için kullanırız. Ayrıntılar:', 'We use these details only to reply to you. Read more:', 'Wir verwenden Ihre Angaben nur, um Ihnen zu antworten. Näheres:') }} <a href="{{ route('site.legal', $lang === 'tr' ? 'gizlilik' : 'privacy') }}" class="plain-link">{{ $t('gizlilik ve KVKK aydınlatma metni', 'Privacy Policy', 'Datenschutzhinweise') }}</a>.
                 </p>
 
                 <div>

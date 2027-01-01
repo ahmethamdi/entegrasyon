@@ -54,28 +54,28 @@ final class SiteController extends Controller
         'mesafeli-satis' => 'Mesafeli hizmet sözleşmesi',
         // Gizlilik metninin İngilizce çevirisi — Shopify App Store
         // incelemesi ve İngilizce panel kullanıcıları için.
-        'privacy' => 'Privacy Policy (English)',
+        'privacy' => 'Privacy Policy',
     ];
 
     /**
      * EN/DE alt bilgisindeki yasal bağlantılar. Metinler Türkçedir (gizlilik
-     * İngilizce de var) ve hukuk metni burada ÇEVRİLMEZ; bağlantı sayfanın
-     * dilini açıkça yazar ki ziyaretçi habersiz Türkçe sayfaya düşmesin.
+     * İngilizce de var) ve hukuk metni burada ÇEVRİLMEZ. Yanına "(Türkisch)"
+     * gibi dil etiketi yazılmaz (kullanıcı kararı, 1 Oca 2027).
      */
     private const LEGAL_LINKS = [
         'en' => [
-            'kunye' => 'Legal notice (Turkish)',
+            'kunye' => 'Legal notice',
             'privacy' => 'Privacy Policy',
-            'cerez' => 'Cookie policy (Turkish)',
-            'kullanim-kosullari' => 'Terms of use (Turkish)',
-            'mesafeli-satis' => 'Distance service contract (Turkish)',
+            'cerez' => 'Cookie policy',
+            'kullanim-kosullari' => 'Terms of use',
+            'mesafeli-satis' => 'Distance service contract',
         ],
         'de' => [
-            'kunye' => 'Impressum (Türkisch)',
-            'privacy' => 'Datenschutz (Englisch)',
-            'cerez' => 'Cookies (Türkisch)',
-            'kullanim-kosullari' => 'Nutzungsbedingungen (Türkisch)',
-            'mesafeli-satis' => 'Fernabsatzvertrag (Türkisch)',
+            'kunye' => 'Impressum',
+            'privacy' => 'Datenschutz',
+            'cerez' => 'Cookies',
+            'kullanim-kosullari' => 'Nutzungsbedingungen',
+            'mesafeli-satis' => 'Fernabsatzvertrag',
         ],
     ];
 

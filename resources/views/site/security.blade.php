@@ -158,7 +158,7 @@
         <div class="wrap grid gap-10 lg:grid-cols-12 lg:gap-16">
             <div class="lg:col-span-4">
                 <h2 id="g-kvkk" class="heading-2">{{ $t('Kişisel veriler, KVKK ve GDPR', 'Personal data, GDPR and KVKK', 'Personenbezogene Daten, DSGVO und KVKK') }}</h2>
-                <p class="mt-4">{{ $t('Hangi veriyi neden işlediğimiz, ne kadar sakladığımız ve haklarını nasıl kullanacağın burada yazar:', 'Which data we process and why, how long we keep it and how to use your rights:', 'Welche Daten wir warum verarbeiten, wie lange wir sie aufbewahren und wie Sie Ihre Rechte nutzen, lesen Sie hier:') }} <a href="{{ route('site.legal', $lang === 'tr' ? 'gizlilik' : 'privacy') }}" class="mavi-bag">{{ $t('gizlilik ve KVKK aydınlatma metni', 'Privacy Policy', 'Datenschutzhinweise (Englisch)') }}</a>.</p>
+                <p class="mt-4">{{ $t('Hangi veriyi neden işlediğimiz, ne kadar sakladığımız ve haklarını nasıl kullanacağın burada yazar:', 'Which data we process and why, how long we keep it and how to use your rights:', 'Welche Daten wir warum verarbeiten, wie lange wir sie aufbewahren und wie Sie Ihre Rechte nutzen, lesen Sie hier:') }} <a href="{{ route('site.legal', $lang === 'tr' ? 'gizlilik' : 'privacy') }}" class="mavi-bag">{{ $t('gizlilik ve KVKK aydınlatma metni', 'Privacy Policy', 'Datenschutzhinweise') }}</a>.</p>
                 <p class="mt-4">{{ $t('Aklına takılan bir şey mi var?', 'Have a question?', 'Haben Sie eine Frage?') }} <a href="{{ $u('contact', null, ['konu' => 'destek']) }}#form" class="mavi-bag">{{ $t('Bize yaz', 'Write to us', 'Schreiben Sie uns') }}</a>.</p>
             </div>
             <dl class="grid gap-4 sm:grid-cols-2 lg:col-span-8">

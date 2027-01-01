@@ -12,7 +12,9 @@ use App\Domain\Channels\Models\ChannelType;
 use App\Domain\Channels\Support\ChannelLogo;
 use App\Domain\Identity\Actions\CreateTenant;
 use App\Domain\Identity\Models\User;
+use App\Domain\Identity\Support\DemoAccount;
 use App\Support\Site\Solutions;
+use Database\Seeders\ChannelTypeSeeder;
 use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -126,6 +128,31 @@ final class HomePageTest extends TestCase
         $this->assertStringNotContainsString('class="topbar"', $html);
         $this->assertStringNotContainsString(config('site.whatsapp_display'), $html);
         $this->assertStringNotContainsString('tel:', $html);
+    }
+
+    /**
+     * En üst şeridin tamamı demo panele gider; demo kapalıysa şerit ve
+     * menüdeki demo kartı hiç çizilmez (404'e bağlantı verilmez).
+     */
+    #[Test]
+    public function the_top_strip_opens_the_demo_panel_only_when_the_demo_is_on(): void
+    {
+        $this->seed([ChannelTypeSeeder::class, PlanSeeder::class]);
+        DemoAccount::forget();
+        config(['entegrasyon.demo.enabled' => true]);
+        $this->artisan('demo:install')->assertSuccessful();
+
+        foreach (['/' => 'Demo paneli aç', '/en/pricing' => 'Open the demo panel', '/de' => 'Demo-Panel öffnen'] as $url => $label) {
+            $html = (string) $this->get($url)->assertOk()->getContent();
+            $this->assertSame(1, preg_match('#<a href="([^"]+)" class="ust-serit".*?</a>#s', $html, $strip), $url);
+            $this->assertSame(route('demo'), $strip[1]);
+            $this->assertStringContainsString($label, $strip[0]);
+        }
+
+        config(['entegrasyon.demo.enabled' => false]);
+        $html = (string) $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('ust-serit', $html);
+        $this->assertStringNotContainsString(route('demo'), $html);
     }
 
     /**

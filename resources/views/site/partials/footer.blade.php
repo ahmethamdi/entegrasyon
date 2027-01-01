@@ -18,7 +18,8 @@
     $loggedIn = $isLoggedIn ?? false;
     $hasFree = collect($plans ?? [])->contains(fn ($p) => (float) $p['priceMonthly'] === 0.0);
     $email = config('site.contact_email');
-    $legal = $legalPages ?? [];
+    // Türkçe alt bilgide gizlilik metni zaten var; İngilizcesi EN/DE'de listelenir.
+    $legal = ($lang ?? 'tr') === 'tr' ? array_diff_key($legalPages ?? [], ['privacy' => '']) : ($legalPages ?? []);
     $main = [
         [$t('Özellikler', 'Features', 'Funktionen'), $u('features')],
         [$t('Entegrasyonlar', 'Integrations', 'Integrationen'), $u('channels')],
@@ -37,8 +38,8 @@
         $t('Destek', 'Support', 'Hilfe') => $tr ? [
             ['Kanal bağlama rehberleri', route('site.help')],
             ['Sık sorulanlar', $u('faq')],
-            ['Belgeler (İngilizce)', route('site.en.docs')],
-            ['Sürüm notları (İngilizce)', route('site.en.changelog')],
+            ['Belgeler', route('site.en.docs')],
+            ['Sürüm notları', route('site.en.changelog')],
         ] : [
             [$t('', 'Getting started', 'Erste Schritte'), $u('getting-started')],
             [$t('', 'Documentation', 'Dokumentation'), $u('docs')],
