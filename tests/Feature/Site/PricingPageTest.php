@@ -90,26 +90,36 @@ final class PricingPageTest extends TestCase
         }
     }
 
+    /**
+     * Kullanıcı kararı (1 Oca 2027): numara, destek saati ve şirket adresi
+     * satın alma kararına yaramaz, fiyat sayfasında yazılmaz; yardım isteyen
+     * iletişim sayfasına gider. Alt bilgi ortak parçadır, `<main>` sınanır.
+     */
     #[Test]
-    public function support_refund_and_company_facts_come_from_config(): void
+    public function refund_days_come_from_config_and_help_leads_to_the_contact_page(): void
     {
         (new PlanSeeder)->run();
         config(['site.support_hours' => '08:30–19:30', 'site.refund_days' => 21]);
 
-        $html = $this->get('/fiyatlar')->getContent();
-        preg_match_all('#<li class="plan-card[^"]*">(.*?)</li>\s*(?=<li class="plan-card|</ul>)#s', $html, $cards);
-        $this->assertNotEmpty($cards[1]);
-        foreach ($cards[1] as $card) {
-            // Kart da saati ayardan okur — sayfanın başka yerindeki metin yetmez.
-            $this->assertStringContainsString('08:30–19:30', $card);
-        }
+        $this->get('/fiyatlar')->assertSee('21 gün içinde tam iade')->assertDontSee('KDV');
 
-        $this->get('/fiyatlar')
-            ->assertSee('wa.me/'.config('site.whatsapp'), false)
-            ->assertSee('08:30–19:30')
-            ->assertSee('21 gün içinde tam iade')
-            ->assertSee('Korschenbroich')
-            ->assertDontSee('KDV');
+        foreach (['/fiyatlar', '/en/pricing'] as $url) {
+            $main = $this->mainOf($url);
+
+            $this->assertStringContainsString(route('site.contact'), $main);
+            $this->assertStringNotContainsString('KDV', $main);
+            foreach (['wa.me', (string) config('site.whatsapp'), '08:30–19:30', 'Korschenbroich', 'Almanya', 'Germany'] as $filler) {
+                $this->assertStringNotContainsString($filler, $main, "{$url}: {$filler}");
+            }
+        }
+    }
+
+    private function mainOf(string $url): string
+    {
+        $html = (string) $this->get($url)->assertOk()->getContent();
+        $this->assertSame(1, preg_match('#<main\b.*?</main>#s', $html, $m));
+
+        return $m[0];
     }
 
     #[Test]

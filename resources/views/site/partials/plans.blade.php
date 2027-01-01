@@ -45,12 +45,11 @@
 
     // Pakete dahil olanlar — yalnız GERÇEKTE verilenler (24 Eki 2026
     // kullanıcı kararları: destek her gün, kurulum ve iade ücretli pakette).
-    $hours = config('site.support_hours');
     $refundDays = (int) config('site.refund_days');
-    $perks = function (array $p) use ($isFree, $t, $hours, $refundDays): array {
+    $perks = function (array $p) use ($isFree, $t, $refundDays): array {
         $list = [
             $t('Bütün kanallar ve bütün özellikler', 'Every channel and every feature'),
-            $t("WhatsApp ve e-posta destek, her gün {$hours}", "WhatsApp and email support, daily {$hours} (TRT)"),
+            $t('WhatsApp ve e-posta destek', 'WhatsApp and email support'),
         ];
         if (! $isFree($p)) {
             $list[] = $t('Kurulum ve ilk ürün aktarımı birlikte, ücretsiz', 'Free setup and first product import, done together');
@@ -64,59 +63,50 @@
 @if (count($plans))
     {{-- Sütun sınıfı sabit metin: Tailwind yalnız dosyada yazılı sınıfı derler. --}}
     @php $cols = [1 => 'xl:grid-cols-1', 2 => 'xl:grid-cols-2', 3 => 'xl:grid-cols-3'][count($plans)] ?? 'xl:grid-cols-4'; @endphp
-    <ul class="grid gap-4 sm:grid-cols-2 {{ $cols }}">
+    <ul class="fk-plans grid gap-4 sm:grid-cols-2 {{ $cols }}">
         @foreach ($plans as $plan)
-            @php $hi = $plan['code'] === $highlight; @endphp
-            <li class="plan-card {{ $hi ? 'plan-card--hi' : '' }}">
-                <h3 class="heading-3">{{ $plan['name'] }}</h3>
-                <p class="mt-1 text-sm {{ $hi ? 'font-semibold text-brand-700' : 'muted' }}">{{ $notes[$plan['code']] ?? '' }}</p>
+            @php
+                $hi = $plan['code'] === $highlight;
+                $limits = array_filter([
+                    [$t('Ürün', 'Products'), $count($plan['productLimit'])],
+                    [$t('Kanal (mağaza)', 'Channels (stores)'), $count($plan['channelLimit'])],
+                    ($plan['hasUserLimit'] ?? false) ? [$t('Kullanıcı', 'Users'), $count($plan['userLimit'])] : null,
+                    ($plan['hasInvoiceLimit'] ?? false) ? [$t('E-fatura / ay', 'E-invoices / month'), $count($plan['invoiceLimit'])] : null,
+                    ($plan['showAi'] ?? false) ? [$t('AI önerisi / ay', 'AI suggestions / month'), $count($plan['aiLimit'])] : null,
+                ]);
+            @endphp
+            <li class="plan-card fk-plan {{ $hi ? 'fk-plan--hi' : '' }}">
+                <div data-plan="{{ $plan['code'] }}">
+                    <h3 class="heading-3">{{ $plan['name'] }}</h3>
+                    <p class="mt-1 text-sm {{ $hi ? 'font-semibold fk-text-trust' : 'muted' }}">{{ $notes[$plan['code']] ?? '' }}</p>
+                </div>
 
-                <p class="mt-6 flex items-baseline gap-2">
-                    <span class="price text-[2.25rem]">{{ $price($plan) }}</span>
+                <p class="mt-5 flex flex-wrap items-baseline gap-x-2">
+                    <span class="price text-[2.375rem]">{{ $price($plan) }}</span>
                     @unless ($isFree($plan))
                         <span class="text-sm muted">{{ $t('/ ay', '/ month') }}</span>
                     @endunless
                 </p>
-                <p class="mt-1 text-sm muted">{{ $isFree($plan) ? $t('Kart bilgisi gerekmez', 'No card required') : $t('Aylık ödeme, yıllık taahhüt yok', 'Billed monthly, no annual contract') }}</p>
+                <p class="mt-1.5 text-sm muted">{{ $isFree($plan) ? $t('Kart bilgisi gerekmez', 'No card required') : $t('Aylık ödeme, yıllık peşin yok', 'Billed monthly, no contract') }}</p>
 
-                <dl class="mt-6 border-t border-line text-[0.9875rem]">
-                    <div class="flex justify-between gap-4 border-b border-line py-3">
-                        <dt class="muted">{{ $t('Ürün', 'Products') }}</dt>
-                        <dd class="font-semibold tabular-nums">{{ $count($plan['productLimit']) }}</dd>
-                    </div>
-                    <div class="flex justify-between gap-4 border-b border-line py-3">
-                        <dt class="muted">{{ $t('Kanal (mağaza)', 'Channels (stores)') }}</dt>
-                        <dd class="font-semibold tabular-nums">{{ $count($plan['channelLimit']) }}</dd>
-                    </div>
-                    @if ($plan['hasInvoiceLimit'] ?? false)
-                        <div class="flex justify-between gap-4 border-b border-line py-3">
-                            <dt class="muted">{{ $t('E-fatura / ay', 'E-invoices / month') }}</dt>
-                            <dd class="font-semibold tabular-nums">{{ $count($plan['invoiceLimit']) }}</dd>
+                <a href="{{ $href }}" class="btn {{ $hi ? 'btn-primary' : 'btn-secondary' }} mt-5 w-full">
+                    {{ $cta($plan) }}<span class="sr-only">: {{ $plan['name'] }} {{ $t('paketi', 'plan') }}</span>
+                </a>
+
+                <dl class="fk-plan__limits mt-5">
+                    @foreach ($limits as [$label, $value])
+                        <div>
+                            <dt class="text-[0.9375rem] muted">{{ $label }}</dt>
+                            <dd>{{ $value }}</dd>
                         </div>
-                    @endif
-                    @if ($plan['hasUserLimit'] ?? false)
-                        <div class="flex justify-between gap-4 border-b border-line py-3">
-                            <dt class="muted">{{ $t('Kullanıcı', 'Users') }}</dt>
-                            <dd class="font-semibold tabular-nums">{{ $count($plan['userLimit']) }}</dd>
-                        </div>
-                    @endif
-                    @if ($plan['showAi'] ?? false)
-                        <div class="flex justify-between gap-4 border-b border-line py-3">
-                            <dt class="muted">{{ $t('AI önerisi / ay', 'AI suggestions / month') }}</dt>
-                            <dd class="font-semibold tabular-nums">{{ $count($plan['aiLimit']) }}</dd>
-                        </div>
-                    @endif
+                    @endforeach
                 </dl>
 
-                <ul class="mt-5 mb-6 grid gap-2 text-sm">
+                <ul class="fk-checks mt-5 border-t border-line pt-5 text-sm">
                     @foreach ($perks($plan) as $perk)
-                        <li class="flex gap-2"><span class="text-ok" aria-hidden="true">✓</span><span>{{ $perk }}</span></li>
+                        <li>{{ $perk }}</li>
                     @endforeach
                 </ul>
-
-                <a href="{{ $href }}" class="btn {{ $hi ? 'btn-primary' : 'btn-secondary' }} mt-auto w-full">
-                    {{ $cta($plan) }}<span class="sr-only"> — {{ $plan['name'] }} {{ $t('paketi', 'plan') }}</span>
-                </a>
             </li>
         @endforeach
     </ul>

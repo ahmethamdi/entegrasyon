@@ -16,10 +16,9 @@
 @endpush
 
 @section('content')
-    <section class="border-b border-line bg-soft" aria-labelledby="yardim-h1">
+    <section class="bg-tint-blue" aria-labelledby="yardim-h1">
         <div class="wrap pt-12 pb-12 lg:pt-16 lg:pb-14">
-            <p class="eyebrow">Yardım</p>
-            <h1 id="yardim-h1" class="h-page mt-3 max-w-[24ch]">Yardım ve kanal rehberleri</h1>
+            <h1 id="yardim-h1" class="h-page max-w-[24ch]">Yardım ve kanal rehberleri</h1>
             <p class="lead mt-5 max-w-[56ch]">
                 Her kanal için panelin senden istediği bilgiler ve onları kanalın kendi panelinde nerede bulacağın. Bağlanırken takılırsan <a href="{{ route('site.contact') }}" class="link">bize yaz</a>.
             </p>
@@ -44,14 +43,12 @@
 
     <section class="wrap py-12 lg:py-16" aria-labelledby="kanal-rehberleri">
         <h2 id="kanal-rehberleri" class="heading-2">Kanal bağlama rehberleri</h2>
-        <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul class="fk-cards mt-6" style="--fk-min: 16rem">
             @foreach ($guides as $guide)
                 <li>
-                    <a href="{{ route('site.help.channel', $guide['code']) }}" class="card flex h-full items-center justify-between gap-4 hover:border-ink">
-                        <span class="flex items-center gap-3">
-                            @include('site.partials.channel-icon', ['ch' => $guide, 'size' => 'sm'])
-                            <span class="font-semibold text-ink">{{ $guide['name'] }}</span>
-                        </span>
+                    <a href="{{ route('site.help.channel', $guide['code']) }}" class="fk-card border border-line">
+                        @include('site.partials.channel-icon', ['ch' => $guide, 'size' => 'lg'])
+                        <span class="min-w-0"><span class="fk-card__name">{{ $guide['name'] }}</span><span class="fk-card__does">Bağlama rehberi</span></span>
                     </a>
                 </li>
             @endforeach
