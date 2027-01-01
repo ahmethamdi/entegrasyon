@@ -542,6 +542,9 @@ Route::middleware(['auth', 'verified', 'tenant', 'tenant.can'])->group(function 
     Route::post('/settings/invoicing/nilvera', [InvoiceSettingsController::class, 'connectNilvera'])
         ->middleware('throttle:10,1')
         ->name('settings.invoicing.nilvera.connect');
+    Route::post('/settings/invoicing/uyumsoft', [InvoiceSettingsController::class, 'connectUyumsoft'])
+        ->middleware('throttle:10,1')
+        ->name('settings.invoicing.uyumsoft.connect');
     // Satıcının şirket içi ERP'si (Logo) — kimlik kaydetmeden önce ERP'de denenir.
     Route::post('/settings/invoicing/erp/{provider}', [InvoiceSettingsController::class, 'connectErp'])
         ->middleware('throttle:10,1')

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Invoicing\Providers\Nilvera;
 
-use App\Domain\Catalog\Models\ExchangeRate;
 use App\Domain\Invoicing\Contracts\InvoiceProvider;
 use App\Domain\Invoicing\Contracts\ProvidesPdfContent;
 use App\Domain\Invoicing\Exceptions\InvoiceProviderException;
@@ -15,6 +14,7 @@ use App\Domain\Invoicing\Support\InvoiceLine;
 use App\Domain\Invoicing\Support\IssueOutcome;
 use App\Domain\Invoicing\Support\ReturnDraft;
 use App\Domain\Invoicing\Support\SubmitOptions;
+use App\Domain\Invoicing\Support\TcmbInvoiceRate;
 use App\Domain\Sync\Enums\ErrorClass;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -291,7 +291,7 @@ final class NilveraInvoiceProvider implements InvoiceProvider, ProvidesPdfConten
             'InvoiceSerieOrNumber' => $this->invoiceSeries,
             'IssueDate' => (new DateTimeImmutable('now', $tz))->format(DATE_ATOM),
             'CurrencyCode' => $currency,
-            'ExchangeRate' => $currency === 'TRY' ? null : self::exchangeRate($currency),
+            'ExchangeRate' => $currency === 'TRY' ? null : TcmbInvoiceRate::for($currency),
             'OrderReference' => [
                 'IssueDate' => $draft->orderedAt->setTimezone($tz)->format(DATE_ATOM),
                 'Value' => $draft->orderNumber,
@@ -396,28 +396,5 @@ final class NilveraInvoiceProvider implements InvoiceProvider, ProvidesPdfConten
             'Mail' => $buyer->email,
             'Phone' => $buyer->phone,
         ], static fn (mixed $v): bool => $v !== null && $v !== '');
-    }
-
-    /**
-     * Döviz faturasında kur ZORUNLU (VUK 280: TCMB döviz ALIŞ kuru).
-     *
-     * Bülten yoksa fatura KESİLMEZ: kursuz döviz faturası GİB'de hatalı
-     * tutar demektir; tahmini kurla kesmek resmî belgeyi bozardı.
-     */
-    private static function exchangeRate(string $currency): float
-    {
-        $rate = ExchangeRate::query()
-            ->where('source', ExchangeRate::SOURCE_TCMB)
-            ->where('currency', $currency)
-            ->whereNotNull('forex_buying')
-            ->whereDate('rate_date', '<=', now(self::TIMEZONE)->toDateString())
-            ->orderByDesc('rate_date')
-            ->first();
-
-        if ($rate === null) {
-            throw new InvoiceProviderException(ErrorClass::VALIDATION, "{$currency} için TCMB kuru yok; döviz faturası kesilemedi.");
-        }
-
-        return round((float) $rate->forex_buying / max($rate->unit, 1), 6);
     }
 }

@@ -29,7 +29,7 @@ final class ErpProviders
     public static function offered(): array
     {
         return array_values(array_filter(InvoiceAccount::ERP_PROVIDERS, static function (string $provider): bool {
-            if (in_array($provider, InvoiceAccount::UNVERIFIED, true) && ! in_array($provider, (array) config('services.erp.unverified_enabled', []), true)) {
+            if (! InvoiceAccount::isOffered($provider)) {
                 return false;
             }
 

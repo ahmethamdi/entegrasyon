@@ -163,6 +163,7 @@ final class RoutePermissions
         'settings.invoicing.destroy' => P::SETTINGS_MANAGE,
         'settings.invoicing.parasut.authorize' => P::SETTINGS_MANAGE,
         'settings.invoicing.nilvera.connect' => P::SETTINGS_MANAGE,
+        'settings.invoicing.uyumsoft.connect' => P::SETTINGS_MANAGE,
         'settings.invoicing.erp.connect' => P::SETTINGS_MANAGE,
         'settings.invoicing.parasut.callback' => P::SETTINGS_MANAGE,
         'settings.shipping.store' => P::SETTINGS_MANAGE,

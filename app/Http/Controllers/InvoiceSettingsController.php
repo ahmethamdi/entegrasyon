@@ -14,6 +14,7 @@ use App\Domain\Invoicing\Providers\Nilvera\NilveraClient;
 use App\Domain\Invoicing\Providers\Parasut\ParasutApp;
 use App\Domain\Invoicing\Providers\Parasut\ParasutAuth;
 use App\Domain\Invoicing\Providers\Parasut\ParasutClient;
+use App\Domain\Invoicing\Providers\Uyumsoft\UyumsoftClient;
 use App\Domain\Invoicing\Support\ErpEndpoint;
 use App\Domain\Invoicing\Support\ErpProviders;
 use App\Support\Tenancy\TenantContext;
@@ -69,6 +70,7 @@ final class InvoiceSettingsController extends Controller
 
         return Inertia::render('Settings/Invoicing', [
             'available' => ParasutApp::configured(),
+            'uyumsoftAvailable' => InvoiceAccount::isOffered(InvoiceAccount::PROVIDER_UYUMSOFT),
             // Şirket içi ERP'ler — yalnız sunulanlar (`ErpProviders::offered`).
             'erpProviders' => array_map(fn (string $code): array => [
                 'code' => $code,
@@ -143,22 +145,70 @@ final class InvoiceSettingsController extends Controller
             throw ValidationException::withMessages(['api_key' => __('Nilvera bu anahtar için firma bilgisi döndürmedi.')]);
         }
 
+        $this->saveEDocumentAccount($request, InvoiceAccount::PROVIDER_NILVERA, ['api_key' => $validated['api_key']], $validated['environment'], $taxNumber, $name);
+
+        return $this->back(__('Nilvera bağlandı.'));
+    }
+
+    /**
+     * Uyumsoft'a web servis kullanıcı adı ve şifresiyle bağlanır — kimlik
+     * KAYDEDİLMEDEN önce denenir (`WhoAmI`), firma oradan okunur. Gerçek
+     * hesapta denenmediği sürece yalnız pilotta açıktır (`isOffered`).
+     */
+    public function connectUyumsoft(Request $request): RedirectResponse
+    {
+        abort_unless(InvoiceAccount::isOffered(InvoiceAccount::PROVIDER_UYUMSOFT), 404);
+
+        $validated = $request->validate([
+            'username' => ['required', 'string', 'max:128'],
+            'password' => ['required', 'string', 'max:128'],
+            'environment' => ['required', 'string', Rule::in([InvoiceAccount::ENVIRONMENT_LIVE, InvoiceAccount::ENVIRONMENT_TEST])],
+        ]);
+
+        try {
+            $company = UyumsoftClient::probe($validated['username'], $validated['password'], $validated['environment']);
+        } catch (InvoiceProviderException $e) {
+            Log::warning('uyumsoft.connect_failed', ['class' => $e->class->value]);
+
+            throw ValidationException::withMessages(['uyumsoft' => $e->getMessage()]);
+        }
+
+        $this->saveEDocumentAccount(
+            $request,
+            InvoiceAccount::PROVIDER_UYUMSOFT,
+            ['username' => $validated['username'], 'password' => $validated['password']],
+            $validated['environment'],
+            $company['vkn'],
+            $company['name'],
+        );
+
+        return $this->back(__('Uyumsoft bağlandı.'));
+    }
+
+    /**
+     * Yalnız e-belge kesen entegratörün (Nilvera, Uyumsoft) hesabı.
+     *
+     * @param  array<string, string>  $credentials
+     */
+    private function saveEDocumentAccount(Request $request, string $provider, array $credentials, string $environment, string $taxNumber, string $name): void
+    {
+        $name = $name !== '' ? $name : $taxNumber;
         $account = InvoiceAccount::query()->firstOrNew(['tenant_id' => TenantContext::idOrFail()]);
 
         // Başka entegratörden geçişte eski ayarlar (Paraşüt firmaları,
-        // tahsilat eşlemesi) TAŞINMAZ: Nilvera'da anlamları yok.
-        $previous = $account->provider === InvoiceAccount::PROVIDER_NILVERA ? ($account->settings ?? []) : [];
+        // tahsilat eşlemesi, seri) TAŞINMAZ: burada anlamları yok.
+        $previous = $account->provider === $provider ? ($account->settings ?? []) : [];
 
         $account->forceFill([
-            'provider' => InvoiceAccount::PROVIDER_NILVERA,
-            'credentials' => ['api_key' => $validated['api_key']],
+            'provider' => $provider,
+            'credentials' => $credentials,
             'token_expires_at' => null,
             'company_id' => $taxNumber,
-            'company_name' => $name !== '' ? $name : $taxNumber,
+            'company_name' => $name,
             'settings' => [
                 ...$previous,
-                InvoiceAccount::SETTING_ENVIRONMENT => $validated['environment'],
-                'companies' => [['id' => $taxNumber, 'name' => $name !== '' ? $name : $taxNumber]],
+                InvoiceAccount::SETTING_ENVIRONMENT => $environment,
+                'companies' => [['id' => $taxNumber, 'name' => $name]],
             ],
             'status' => InvoiceAccount::STATUS_CONNECTED,
             'last_error' => null,
@@ -168,11 +218,9 @@ final class InvoiceSettingsController extends Controller
             action: AuditAction::INVOICE_ACCOUNT_CONNECTED,
             subjectType: 'invoice_accounts',
             subjectId: $account->id,
-            changes: ['provider' => InvoiceAccount::PROVIDER_NILVERA, 'company_id' => $taxNumber, 'environment' => $validated['environment']],
+            changes: ['provider' => $provider, 'company_id' => $taxNumber, 'environment' => $environment],
             userId: $request->user()?->id,
         );
-
-        return $this->back(__('Nilvera bağlandı.'));
     }
 
     /**

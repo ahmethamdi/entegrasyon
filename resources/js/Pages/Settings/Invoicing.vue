@@ -9,6 +9,8 @@ import { k, useI18n } from '../../lib/i18n';
 
 const props = defineProps({
     available: { type: Boolean, default: false },
+    // Uyumsoft gerçek hesapta doğrulanana kadar yalnız pilotta açık.
+    uyumsoftAvailable: { type: Boolean, default: false },
     // Şirket içi ERP'ler (Logo, Mikro): [{ code, name, unverified, fields: [{ name, label, type, required, help }] }]
     erpProviders: { type: Array, default: () => [] },
     account: { type: Object, default: null },
@@ -90,7 +92,19 @@ function connectNilvera() {
     });
 }
 
-const reconnectNilvera = computed(() => props.account?.provider === 'nilvera');
+// Uyumsoft: satıcının web servis kullanıcısı; kaydedilmeden önce sunucuda denenir.
+const uyumsoftForm = useForm({ username: '', password: '', environment: 'live' });
+const showUyumsoftForm = computed(() => props.uyumsoftAvailable && (!props.account || (props.account.provider === 'uyumsoft' && props.account.status !== 'connected')));
+
+function connectUyumsoft() {
+    uyumsoftForm.post('/settings/invoicing/uyumsoft', {
+        preserveScroll: true,
+        onSuccess: () => uyumsoftForm.reset('password'),
+    });
+}
+
+// "Yeniden bağlan" düğmesi yalnız Paraşüt OAuth'udur; ötekiler formla bağlanır.
+const reconnectsByForm = computed(() => ['nilvera', 'uyumsoft'].includes(props.account?.provider));
 
 // ERP (Logo, Mikro): kimlik kaydedilmeden önce sunucuda ERP'de denenir. Hesap yokken
 // ya da aynı ERP'nin bağlantısı koptuğunda form görünür.
@@ -170,6 +184,39 @@ function disconnect() {
                         {{ t('Nilvera\'ya bağlan') }}
                     </button>
                     <p v-if="nilveraForm.errors.api_key" class="w-full text-sm text-red-700">{{ nilveraForm.errors.api_key }}</p>
+                </form>
+            </div>
+
+            <!-- UYUMSOFT: satıcının web servis kullanıcısıyla; firma ve fatura serisi Uyumsoft'tan gelir. -->
+            <div v-if="showUyumsoftForm" class="mt-6 rounded-[14px] border border-stone-200 bg-white p-5">
+                <p class="text-sm font-medium text-stone-900">Uyumsoft</p>
+                <p class="mt-1 max-w-2xl text-xs text-stone-500">
+                    {{ t('Uyumsoft\'un size verdiği web servis kullanıcı adı ve şifresiyle bağlanın. Şifre şifreli saklanır ve ekrana geri gelmez. Kontörünüz Uyumsoft hesabınızdan düşer.') }}
+                </p>
+                <p class="mt-2 max-w-2xl rounded-[10px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                    {{ t('Bu bağlantı Uyumsoft\'un test ortamında denendi, canlı hesapta henüz denenmedi. İlk faturaları Uyumsoft portalında kontrol edin.') }}
+                </p>
+                <form class="mt-4 flex flex-wrap items-end gap-4" @submit.prevent="connectUyumsoft">
+                    <label class="block text-xs font-medium text-stone-700">
+                        {{ t('Kullanıcı adı') }}
+                        <input v-model="uyumsoftForm.username" type="text" autocomplete="off" required class="mt-1 w-56 max-w-full rounded-[10px] border border-stone-300 px-3 py-1.5 text-sm focus:border-ring focus:outline-2 focus:outline-offset-0 focus:outline-ring">
+                    </label>
+                    <label class="block text-xs font-medium text-stone-700">
+                        {{ t('Şifre') }}
+                        <input v-model="uyumsoftForm.password" type="password" autocomplete="new-password" required class="mt-1 w-56 max-w-full rounded-[10px] border border-stone-300 px-3 py-1.5 text-sm focus:border-ring focus:outline-2 focus:outline-offset-0 focus:outline-ring">
+                    </label>
+                    <label class="flex items-center gap-2 text-xs text-stone-700">
+                        <input v-model="uyumsoftForm.environment" type="checkbox" true-value="test" false-value="live">
+                        {{ t('Test ortamı hesabı') }}
+                    </label>
+                    <button
+                        type="submit"
+                        :disabled="uyumsoftForm.processing"
+                        class="rounded-[10px] bg-stone-900 px-4 py-1.5 text-sm font-medium text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        {{ t('Uyumsoft\'a bağlan') }}
+                    </button>
+                    <p v-if="errors.uyumsoft" class="w-full text-sm text-red-700">{{ errors.uyumsoft }}</p>
                 </form>
             </div>
 
@@ -282,7 +329,8 @@ function disconnect() {
                                 </option>
                             </select>
                         </div>
-                        <div v-if="!account.isErp">
+                        <!-- Uyumsoft'ta numarayı satıcının oradaki serisi verir; alan gösterilmez. -->
+                        <div v-if="!account.isErp && account.provider !== 'uyumsoft'">
                             <label for="series" class="block text-xs font-medium text-stone-700">{{ t('Fatura serisi (isteğe bağlı)') }}</label>
                             <input
                                 id="series"
@@ -382,7 +430,7 @@ function disconnect() {
 
                 <div class="mt-6 flex flex-wrap gap-3 border-t border-stone-100 pt-4">
                     <button
-                        v-if="account.status === 'revoked' && !reconnectNilvera && !account.isErp"
+                        v-if="account.status === 'revoked' && !reconnectsByForm && !account.isErp"
                         type="button"
                         class="rounded-[10px] bg-stone-900 px-4 py-1.5 text-sm font-medium text-white transition hover:bg-stone-700"
                         @click="connect"

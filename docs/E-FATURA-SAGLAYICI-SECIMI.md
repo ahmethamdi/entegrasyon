@@ -16,7 +16,7 @@ ulaşılamadı; uydurma bilgi yok.
 |---|---|---|---|---|---|---|---|---|---|
 | **Nilvera** ✅ seçildi | Evet — developer.nilvera.com (OAS 3, `.md` sürümleri) | REST/JSON | Evet — `apitest.nilvera.com` (test anahtarı ayrı) | **Evet** — portalda "API Tanımları → Yeni Anahtar", `Authorization: Bearer` | Evet / Evet (`einvoice`, `earchive`) | Evet (`PUT earchive/Invoices/{uuid}/Cancel`) | Evet (dosya olarak) | Evet (`general/GlobalCompany/Check/TaxNumber/{vkn}`) | Satıcının Nilvera hesabı (`general/Credits`) |
 | İzibiz | Kısmen — dev.izibiz.com.tr; içerik girişe kapalı | REST + SOAP | Evet (GitHub `izibiz/ws-client-dotnet` test servisine bağlı) | Doğrulanmadı — "müşteri / kanal / satış olarak token" türleri var, kanal modeli sözleşme gerektirebilir | Evet / Evet (menüde) | Doğrulanmadı | Doğrulanmadı | Evet (SOAP `CheckUser`) | Doğrulanmadı |
-| Uyumsoft | WSDL adresleri açık (efatura-test.uyumsoft.com.tr); REST belgesi bulunamadı | SOAP | Evet (test servis adresi açık) | Kullanıcı/şifre müşterinin — doğrulanmadı | Doğrulanmadı | Doğrulanmadı | Doğrulanmadı | Doğrulanmadı | Doğrulanmadı |
+| **Uyumsoft** ✅ yazıldı, gizli (1 Oca 2027) | WSDL açık (`…/Services/Integration?singleWsdl`) | SOAP + UBL-TR 1.2 | Evet, herkese açık (efatura-test.uyumsoft.com.tr) | Evet, web servis kullanıcı adı ve şifresi | Evet / Evet (test ortamında kesildi) | Evet (`CancelEArchiveInvoice`, test ortamında denendi) | Evet (dosya olarak) | Evet (`IsEInvoiceUser`) | Satıcının Uyumsoft hesabı; kalan kontör bu serviste okunamıyor |
 | QNB eSolutions (eFinans) | Hayır — kimlik ve test adresi e-postayla isteniyor (üçüncü taraf kütüphane README'si) | SOAP | Var deniyor, doğrulanmadı | Doğrulanmadı | — | — | — | — | — |
 | EDM | Ölçülemedi — developer.edmbilisim.com.tr çözülmüyor | — | — | — | — | — | — | — | — |
 | Logo e-Dönüşüm | Ölçülemedi — developer.logo.com.tr çözülmüyor | — | — | — | — | — | — | — | — |
@@ -61,3 +61,22 @@ Kaynaklar: developer.nilvera.com (genel-bakis, api-anahtari-uretimi, hata-kodlar
 e-fatura-api, e-arsiv-api, genel-api, nilvera-model, kod-listeleri) · dev.izibiz.com.tr ·
 github.com/izibiz/ws-client-dotnet · efatura-test.uyumsoft.com.tr · packagist.org
 (muhittingulap/qnbfinansbank README).
+
+## Uyumsoft (1 Ocak 2027)
+
+Kod: `app/Domain/Invoicing/Providers/Uyumsoft/`. Yeni bağlantıya KAPALI
+(`InvoiceAccount::UNVERIFIED`); pilot için sunucuda `ERP_UNVERIFIED_ENABLED=uyumsoft`.
+
+**Test ortamında gerçek kodla denendi:** e-arşiv (%20, %10, %0 KDV aynı faturada), e-fatura,
+EUR faturası (TCMB kuru), durum, numara, PDF, iptal ve ikinci iptal. Aynı ETTN ikinci kez
+gönderilince Uyumsoft reddediyor. Yanıt kaybolursa önce durum sorulur, belge varsa
+yeniden gönderilmez.
+
+**Canlı hesapta bakılacaklar:**
+- Yetki: web servis kullanıcısı ve IP kısıtı. Ret metni IP'yi de sayıyor; canlıda sunucu IP'sinin
+  Uyumsoft'a tanımlatılması gerekebilir.
+- Taşıyıcı: biz göndermiyoruz (sipariş anında belli değil). Uyumsoft boş bırakılan "Kargo Firması"
+  alanına SATICININ kendi unvanını ve VKN'sini yazıyor. Açmadan önce mali müşavire sorulmalı;
+  gerekirse kargo firması ayara eklenir (`ShipmentInfo/Carier`).
+- Numara hangi seriden geliyor (Uyumsoft portalında tanımlı varsayılan seri olmalı).
+- Pazar yerine PDF yükleme gerçek siparişte denenmedi.

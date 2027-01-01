@@ -85,6 +85,7 @@ final class CertificationEvidence
             ['service' => 'Logo ERP', 'status' => CertificationStatus::MOCK_TESTED, 'date' => '2026-11-13', 'evidence' => 'YALNIZ SAHTE TEST: Logo Objects REST belgesindeki (docs.logo.com.tr arşivi) token ve salesOrders örnekleriyle Http::fake — token / satış siparişi / 401 tazeleme / SSRF süzgeci. Gerçek Logo kurulumunda HİÇ denenmedi; çözüm ortağı ClientID yok, yeni bağlantıya kapalı.'],
             ['service' => 'Mikro ERP', 'status' => CertificationStatus::MOCK_TESTED, 'date' => '2026-11-13', 'evidence' => 'YALNIZ SAHTE TEST: apidocs.mikro.com.tr örnek yanıt modelleriyle Http::fake — MD5(tarih şifre) / CariListesiV3 doğrulama / SiparisKaydetV2 / Geçersiz ApiKey, Şifre Hatalı, satır hatası. Gerçek Mikro kurulumunda HİÇ denenmedi; yeni bağlantıya kapalı.'],
             ['service' => 'Nilvera e-fatura', 'status' => CertificationStatus::MOCK_TESTED, 'date' => '2026-10-24', 'evidence' => 'Belgedeki örnek yanıtlarla sahte testler; gerçek hesap/test ortamında denenmedi.'],
+            ['service' => 'Uyumsoft e-fatura', 'status' => CertificationStatus::SANDBOX_VERIFIED, 'date' => '2027-01-01', 'evidence' => 'Gerçek kodla herkese açık test ortamında: WhoAmI / e-arşiv / e-fatura / EUR faturası / durum / PDF / iptal ×2 / aynı ETTN ile tekrar reddi. Canlı hesapta HİÇ denenmedi; yeni bağlantıya kapalı (ERP_UNVERIFIED_ENABLED).'],
         ];
     }
 }

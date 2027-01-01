@@ -42,6 +42,12 @@ class InvoiceAccount extends Model
     public const PROVIDER_NILVERA = 'nilvera';
 
     /**
+     * Uyumsoft — satıcının kendi web servis kullanıcı adı ve şifresiyle.
+     * Nilvera gibi yalnız e-belge keser, muhasebe tutmaz.
+     */
+    public const PROVIDER_UYUMSOFT = 'uyumsoft';
+
+    /**
      * Logo Tiger / Wings — satıcının şirket içi ERP'si (Logo Objects REST).
      * Siparişi SATIŞ SİPARİŞİ olarak aktarır; e-belgeyi Logo keser.
      */
@@ -53,18 +59,18 @@ class InvoiceAccount extends Model
      */
     public const PROVIDER_MIKRO = 'mikro';
 
-    public const PROVIDERS = [self::PROVIDER_PARASUT, self::PROVIDER_NILVERA, self::PROVIDER_LOGO, self::PROVIDER_MIKRO];
+    public const PROVIDERS = [self::PROVIDER_PARASUT, self::PROVIDER_NILVERA, self::PROVIDER_UYUMSOFT, self::PROVIDER_LOGO, self::PROVIDER_MIKRO];
 
     /** Satıcının kendi ERP'si: kayıt aktarılır, e-belge ERP'de kesilir. */
     public const ERP_PROVIDERS = [self::PROVIDER_LOGO, self::PROVIDER_MIKRO];
 
     /**
-     * Gerçek kurulumda HİÇ denenmemiş entegratörler — varsayılan gizli,
+     * Gerçek hesapta/kurulumda HİÇ denenmemiş entegratörler — varsayılan gizli,
      * pilot için `ERP_UNVERIFIED_ENABLED` (kargodaki `CarrierAccount::UNVERIFIED`).
      */
-    public const UNVERIFIED = [self::PROVIDER_LOGO, self::PROVIDER_MIKRO];
+    public const UNVERIFIED = [self::PROVIDER_UYUMSOFT, self::PROVIDER_LOGO, self::PROVIDER_MIKRO];
 
-    /** Ayar: Nilvera ortamı — `live` (varsayılan) | `test`. */
+    /** Ayar: Nilvera / Uyumsoft ortamı — `live` (varsayılan) | `test`. */
     public const SETTING_ENVIRONMENT = 'environment';
 
     public const ENVIRONMENT_LIVE = 'live';
@@ -190,6 +196,13 @@ class InvoiceAccount extends Model
         return in_array($this->provider, self::ERP_PROVIDERS, true);
     }
 
+    /** Yeni bağlantıya açık mı: doğrulanmamış entegratör pilot listesinde değilse gizli. */
+    public static function isOffered(string $provider): bool
+    {
+        return ! in_array($provider, self::UNVERIFIED, true)
+            || in_array($provider, (array) config('services.erp.unverified_enabled', []), true);
+    }
+
     public function providerName(): string
     {
         return self::nameOf($this->provider);
@@ -199,6 +212,7 @@ class InvoiceAccount extends Model
     {
         return match ($provider) {
             self::PROVIDER_NILVERA => 'Nilvera',
+            self::PROVIDER_UYUMSOFT => 'Uyumsoft',
             self::PROVIDER_LOGO => 'Logo',
             self::PROVIDER_MIKRO => 'Mikro',
             default => 'Paraşüt',

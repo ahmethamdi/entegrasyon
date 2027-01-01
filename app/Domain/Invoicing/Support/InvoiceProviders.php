@@ -12,6 +12,8 @@ use App\Domain\Invoicing\Providers\Nilvera\NilveraClient;
 use App\Domain\Invoicing\Providers\Nilvera\NilveraInvoiceProvider;
 use App\Domain\Invoicing\Providers\Parasut\ParasutClient;
 use App\Domain\Invoicing\Providers\Parasut\ParasutInvoiceProvider;
+use App\Domain\Invoicing\Providers\Uyumsoft\UyumsoftClient;
+use App\Domain\Invoicing\Providers\Uyumsoft\UyumsoftInvoiceProvider;
 use RuntimeException;
 
 /**
@@ -31,6 +33,7 @@ class InvoiceProviders
                 new NilveraClient($account),
                 $account->setting(InvoiceAccount::SETTING_SERIES),
             ),
+            InvoiceAccount::PROVIDER_UYUMSOFT => new UyumsoftInvoiceProvider(new UyumsoftClient($account)),
             InvoiceAccount::PROVIDER_LOGO => new LogoInvoiceProvider(app(ErpEndpoint::class), $account),
             InvoiceAccount::PROVIDER_MIKRO => new MikroInvoiceProvider(app(ErpEndpoint::class), $account),
             default => throw new RuntimeException("Bilinmeyen fatura entegratörü: {$account->provider}"),

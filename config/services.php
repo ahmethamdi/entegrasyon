@@ -125,9 +125,9 @@ return [
     ],
 
     /*
-    | Satıcının şirket içi ERP'si (Logo, Mikro). Gerçek kurulumda
+    | Satıcının şirket içi ERP'si (Logo, Mikro) ve Uyumsoft. Gerçek hesapta
     | DOĞRULANMAMIŞ ERP'ler (InvoiceAccount::UNVERIFIED) varsayılan gizlidir;
-    | pilot için ERP_UNVERIFIED_ENABLED=logo,mikro. "Beta" rozeti yok (24 Eki).
+    | pilot için ERP_UNVERIFIED_ENABLED=logo,mikro,uyumsoft. "Beta" rozeti yok (24 Eki).
     */
     'erp' => [
         'timeout' => (int) env('ERP_TIMEOUT', 30),
