@@ -630,6 +630,10 @@
     }
 
     /* Numara çerçevenin köşesinde durur; ekrandaki yazının üstüne binmez. */
+    .ana-adim .step-shot {
+        overflow: visible;
+    }
+
     .ana-adim .step-shot__mark {
         left: 2rem !important;
         top: 0 !important;
@@ -639,6 +643,12 @@
         .ana-adim {
             grid-template-columns: repeat(3, 1fr);
         }
+    }
+
+    /* Tam dolgulu logolar (Trendyol, n11) sivri köşeli durmasın. */
+    .alt__logolar img,
+    #kanallar li img {
+        border-radius: 18%;
     }
 
     /* ── SSS */

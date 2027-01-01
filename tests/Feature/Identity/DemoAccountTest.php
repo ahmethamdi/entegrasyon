@@ -263,7 +263,7 @@ final class DemoAccountTest extends TestCase
         $this->assertSame([], $method->invoke(app(DispatchAlerts::class), $tenant->id));
     }
 
-    /** Site "Demoyu incele" der — ama yalnız demo kuruluysa (bağlantı 404 vermesin). */
+    /** Site "Demo paneli gör" der — ama yalnız demo kuruluysa (bağlantı 404 vermesin). */
     #[Test]
     public function the_site_links_to_the_demo_only_when_it_exists(): void
     {
