@@ -23,7 +23,7 @@ Kartın **{{ $nextAttempt }}** tarihinde yeniden denenecek.
 Ödemeyi tamamla
 </x-mail::button>
 
-Sorun sürerse WhatsApp'tan yaz: +49 176 76798125 (her gün 09.00–18.00) ya da info@34devs.com.
+Sorun sürerse yaz: info@34devs.com (her gün 09.00–18.00, Türkiye saati).
 
 Teşekkürler,<br>
 34Pazar

@@ -19,7 +19,7 @@
     $hasFree = collect($plans ?? [])->contains(fn ($p) => (float) $p['priceMonthly'] === 0.0);
     $email = config('site.contact_email');
     // Türkçe alt bilgide gizlilik metni zaten var; İngilizcesi EN/DE'de listelenir.
-    $legal = ($lang ?? 'tr') === 'tr' ? array_diff_key($legalPages ?? [], ['privacy' => '']) : ($legalPages ?? []);
+    $legal = ($lang ?? 'tr') === 'tr' ? array_diff_key($legalPages ?? [], ['privacy' => '', 'impressum' => '']) : ($legalPages ?? []);
     $main = [
         [$t('Özellikler', 'Features', 'Funktionen'), $u('features')],
         [$t('Entegrasyonlar', 'Integrations', 'Integrationen'), $u('channels')],

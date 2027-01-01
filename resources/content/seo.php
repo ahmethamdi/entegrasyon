@@ -132,9 +132,9 @@ return [
         'de' => ['Über uns: Das Team 34Devs hinter 34Pazar', '34Pazar ist das Panel für Bestand, Bestellungen und Preise für Händler mit Marktplätzen und eigenem Shop. Entwickelt von der Shopify-Partner-Agentur 34Devs.'],
     ],
     'contact' => [
-        'tr' => ['34Pazar iletişim: görüşme, teklif ve destek', '34Pazar için görüşme planla, hizmet teklifi iste ya da destek al. Formu doldur, e-posta at veya WhatsApp\'tan yaz; mesajın 34Devs ekibine gelir.'],
-        'en' => ['Contact 34Pazar: calls, quotes and support', 'Book a call, ask for a service quote or get support for 34Pazar. Use the form, email or WhatsApp; your message goes straight to the 34Devs team.'],
-        'de' => ['Kontakt zu 34Pazar: Gespräch, Angebot, Support', 'Gespräch vereinbaren, Angebot anfragen oder Support zu 34Pazar erhalten: per Formular, E-Mail oder WhatsApp. Ihre Nachricht geht direkt an das Team 34Devs.'],
+        'tr' => ['34Pazar iletişim: görüşme, teklif ve destek', '34Pazar için görüşme planla, hizmet teklifi iste ya da destek al. Formu doldur ya da e-posta at; mesajın doğrudan 34Devs ekibine gelir.'],
+        'en' => ['Contact 34Pazar: calls, quotes and support', 'Book a call, ask for a service quote or get support for 34Pazar. Use the form or send an email; your message goes straight to the 34Devs team.'],
+        'de' => ['Kontakt zu 34Pazar: Gespräch, Angebot, Support', 'Gespräch vereinbaren, Angebot anfragen oder Support zu 34Pazar erhalten: per Formular oder E-Mail. Ihre Nachricht geht direkt an das Team 34Devs.'],
     ],
     'faq' => [
         'tr' => ['34Pazar hakkında sık sorulan sorular', 'Hangi kanallar bağlanıyor, fazla satış olur mu, her kanala ayrı fiyat verilir mi, abonelik nasıl iptal edilir? 34Pazar hakkında soruların cevapları.'],
@@ -172,6 +172,9 @@ return [
     // ─────────────────────────────── yasal (yalnız arama sonucu metni; hüküm değil)
     'legal:kunye' => [
         'tr' => ['Künye: işletmeci ve iletişim bilgileri', '34Pazar künyesi: sitenin işletmecisi, iletişim bilgileri ve içerikten sorumlu kişi. 34Pazar, Shopify Partner ajansı 34Devs\'in bir ürünüdür.'],
+    ],
+    'legal:impressum' => [
+        'de' => ['Impressum: Anbieter und Kontakt', 'Impressum von 34Pazar: Angaben zum Anbieter nach § 5 DDG, Kontakt und die für den Inhalt verantwortliche Person. 34Pazar ist ein Produkt von 34Devs.'],
     ],
     'legal:gizlilik' => [
         'tr' => ['Gizlilik politikası ve KVKK aydınlatma metni', '34Pazar gizlilik politikası ve KVKK aydınlatma metni: hangi kişisel verileri, hangi amaçla ve hukuki sebeple işliyoruz, kimlere aktarıyoruz ve haklarınız.'],

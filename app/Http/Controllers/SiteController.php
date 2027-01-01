@@ -59,6 +59,8 @@ final class SiteController extends Controller
         // Gizlilik metninin İngilizce çevirisi — Shopify App Store
         // incelemesi ve İngilizce panel kullanıcıları için.
         'privacy' => 'Privacy Policy',
+        // Künyenin Almancası — DE alt bilgisi buraya gider.
+        'impressum' => 'Impressum',
     ];
 
     /**
@@ -75,13 +77,16 @@ final class SiteController extends Controller
             'mesafeli-satis' => 'Distance service contract',
         ],
         'de' => [
-            'kunye' => 'Impressum',
+            'impressum' => 'Impressum',
             'privacy' => 'Datenschutz',
             'cerez' => 'Cookies',
             'kullanim-kosullari' => 'Nutzungsbedingungen',
             'mesafeli-satis' => 'Fernabsatzvertrag',
         ],
     ];
+
+    /** Türkçe olmayan yasal sayfalar kendi dillerinin menüsüyle açılır. */
+    private const LEGAL_PAGE_LANG = ['privacy' => 'en', 'impressum' => 'de'];
 
     public function home(Request $request, string $lang = 'tr'): View
     {
@@ -304,8 +309,7 @@ final class SiteController extends Controller
     {
         abort_unless(array_key_exists($page, self::LEGAL_PAGES), 404);
 
-        // Gizlilik metninin İngilizcesi İngilizce menüyle açılır; metin değişmez.
-        $lang = $page === 'privacy' ? 'en' : 'tr';
+        $lang = self::LEGAL_PAGE_LANG[$page] ?? 'tr';
 
         return $this->page("site.legal.{$page}", $request, $lang, null, [
             'seo' => Seo::text("legal:{$page}", $lang),
@@ -315,15 +319,18 @@ final class SiteController extends Controller
     }
 
     /**
-     * Yasal metinlerin dil karşılığı: yalnız gizlilik metninin İngilizcesi var.
+     * Yasal metinlerin dil karşılığı: gizlilik metninin İngilizcesi,
+     * künyenin Almancası (Impressum) var.
      *
      * @return array<string, string>
      */
     private static function legalAlternates(string $page): array
     {
-        return in_array($page, ['gizlilik', 'privacy'], true)
-            ? ['tr' => route('site.legal', 'gizlilik'), 'en' => route('site.legal', 'privacy')]
-            : [];
+        return match ($page) {
+            'gizlilik', 'privacy' => ['tr' => route('site.legal', 'gizlilik'), 'en' => route('site.legal', 'privacy')],
+            'kunye', 'impressum' => ['tr' => route('site.legal', 'kunye'), 'de' => route('site.legal', 'impressum')],
+            default => [],
+        };
     }
 
     /**

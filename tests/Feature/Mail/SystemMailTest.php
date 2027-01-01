@@ -70,7 +70,8 @@ final class SystemMailTest extends TestCase
         $text = (string) app(Markdown::class)->renderText($message->markdown, $message->data());
         $this->assertStringContainsString($button, $text, 'düz metin sürümü düğme metnini taşımalı');
         $this->assertStringNotContainsString('<table', $text);
-        $this->assertStringContainsString('WhatsApp', $text);
+        $this->assertStringContainsString('info@34devs.com', $text);
+        $this->assertStringNotContainsString('WhatsApp', $text);
     }
 
     #[Test]
@@ -113,7 +114,8 @@ final class SystemMailTest extends TestCase
         $this->assertStringContainsString('src="https://34pazar.com/images/34pazar-logo-beyaz.png"', $html, 'koyu tema logosu');
         $this->assertStringContainsString('background-color: #ce310d', $html, 'marka teması satır içinde');
         $this->assertStringContainsString('width="600"', $html);
-        $this->assertStringContainsString((string) config('site.whatsapp_display'), $html);
+        $this->assertStringNotContainsString('WhatsApp', $html);
+        $this->assertStringNotContainsString('76798125', $html);
         $this->assertStringContainsString('Korschenbroich', $html);
         $this->assertStringContainsString('Bu e-postayı 34Pazar hesabınla', $html, '"neden aldın" satırı');
 

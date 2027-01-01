@@ -15,14 +15,14 @@
 --}}
 @extends('site.legal.layout')
 
-@section('updated', '2026-10-24')
+@section('updated', '2027-01-01')
 
 @section('legal_body')
     <h2>Madde 1 — Taraflar</h2>
     <p><strong>Hizmet sağlayıcı:</strong><br>
         {{ config('site.operator') }}<br>
         {{ config('site.street') }}, {{ config('site.postal_code') }} {{ config('site.city') }}, {{ config('site.country') }}<br>
-        E-posta: <a href="mailto:{{ config('site.contact_email') }}">{{ config('site.contact_email') }}</a> · Telefon: {{ config('site.phone') }}<br>
+        E-posta: <a href="mailto:{{ config('site.contact_email') }}">{{ config('site.contact_email') }}</a> · <a href="{{ route('site.contact') }}#form">İletişim formu</a><br>
         (Bundan sonra “HİZMET SAĞLAYICI” olarak anılacaktır.)
     </p>
     <p><strong>Alıcı:</strong> {{ config('site.brand') }} üzerinde hesap oluşturan ve ücretli bir plana abone olan gerçek veya tüzel kişi. Alıcının ad/unvan, adres ve iletişim bilgileri, hesap ve ödeme sırasında verdiği bilgilerdir. (Bundan sonra “ALICI” olarak anılacaktır.)</p>
@@ -56,7 +56,7 @@
     <p>ALICI'nın tüketici olması halinde, kural olarak sözleşmenin kurulduğu günden itibaren on dört gün içinde herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayma hakkı vardır.</p>
     <p>Ancak Mesafeli Sözleşmeler Yönetmeliği'nin 15. maddesinin birinci fıkrasının (ğ) bendi uyarınca elektronik ortamda anında ifa edilen hizmetlerde ve (h) bendi uyarınca cayma hakkı süresi sona ermeden önce tüketicinin onayı ile ifasına başlanan hizmetlerde cayma hakkı kullanılamaz. ALICI, ücretli plana geçerken Hizmet'in derhal ifasına başlanmasını açıkça talep eder ve bu durumda cayma hakkını kaybedeceğini kabul ederse, cayma hakkı bu istisna kapsamında sona erer.</p>
     <p>Böyle bir onay verilmemişse ALICI, on dört günlük süre içinde cayma bildirimini <a href="mailto:{{ config('site.contact_email') }}">{{ config('site.contact_email') }}</a> adresine yazılı olarak iletebilir. Bu durumda tahsil edilen tutar, bildirimin HİZMET SAĞLAYICI'ya ulaşmasından itibaren en geç on dört gün içinde, ödemede kullanılan yönteme iade edilir.</p>
-    <p>Cayma hakkından ve yukarıdaki istisnadan bağımsız olarak SATICI, ALICI'nın ilk ücretli ödemesinden itibaren {{ config('site.refund_days') }} gün içinde yazılı (e-posta veya WhatsApp) talebi üzerine ödenen tutarın tamamını, ödemenin yapıldığı yönteme iade eder ve abonelik sona erer. Bu güvence hesap başına ilk ücretli abonelik için bir kez geçerlidir.</p>
+    <p>Cayma hakkından ve yukarıdaki istisnadan bağımsız olarak SATICI, ALICI'nın ilk ücretli ödemesinden itibaren {{ config('site.refund_days') }} gün içinde yazılı (e-posta veya iletişim formu) talebi üzerine ödenen tutarın tamamını, ödemenin yapıldığı yönteme iade eder ve abonelik sona erer. Bu güvence hesap başına ilk ücretli abonelik için bir kez geçerlidir.</p>
     <p>Cayma hakkından bağımsız olarak ALICI aboneliğini her zaman iptal edebilir; iptal, ödemesi yapılmış dönemin sonunda geçerli olur.</p>
 
     <h2>Madde 7 — Tarafların yükümlülükleri</h2>

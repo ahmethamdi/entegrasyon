@@ -19,7 +19,7 @@
 --}}
 @extends('site.legal.layout')
 
-@section('updated', '2026-11-06')
+@section('updated', '2027-01-01')
 
 @section('legal_body')
     <p>Bu metin, {{ config('site.brand') }} hizmetini ve 34pazar.com sitesini kullanırken kişisel verilerinizin nasıl işlendiğini açıklar. Hem 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun (KVKK) 10. maddesi kapsamındaki aydınlatma yükümlülüğünü hem de Avrupa Birliği Genel Veri Koruma Tüzüğü'nün (GDPR) 13. maddesi kapsamındaki bilgilendirmeyi karşılamak amacıyla hazırlanmıştır.</p>
@@ -29,7 +29,7 @@
         {{ config('site.operator') }}<br>
         {{ config('site.street') }}, {{ config('site.postal_code') }} {{ config('site.city') }}, {{ config('site.country') }}<br>
         E-posta: <a href="mailto:{{ config('site.contact_email') }}">{{ config('site.contact_email') }}</a><br>
-        Telefon: {{ config('site.phone') }}
+        İletişim formu: <a href="{{ route('site.contact') }}#form">{{ route('site.contact') }}</a>
     </p>
     <p>Yasal olarak zorunlu olmadığı için bir veri koruma görevlisi atanmamıştır. Kişisel verilerinizle ilgili tüm sorularınız için yukarıdaki iletişim bilgilerini kullanabilirsiniz.</p>
 
@@ -56,7 +56,7 @@
 
     <h3>2.4. Ücretli plana geçtiğinizde</h3>
     <p>Ödeme, ödeme hizmet sağlayıcımız Stripe'ın ödeme sayfasında alınır. Kart bilgileriniz Stripe tarafından işlenir; bu bilgiler bizim sunucularımıza ulaşmaz ve tarafımızca saklanmaz. Biz yalnızca abonelik durumunu, planı, Stripe'taki müşteri ve abonelik numarasını ve fatura bilgilerini saklarız.</p>
-    <p>{{ config('site.brand') }}'ı Shopify uygulaması olarak kullanıyorsanız abonelik ücreti Shopify faturanıza eklenir ve Shopify tarafından tahsil edilir (Shopify Billing). Bu durumda ödeme bilgileriniz yalnızca Shopify'da işlenir; biz abonelik numarasını, planı ve durumunu saklarız.</p>
+    <p>Mağazanızı {{ config('site.brand') }}'ın kendi Shopify uygulamasıyla bağladıysanız abonelik ücreti Shopify faturanıza eklenir ve Shopify tarafından tahsil edilir (Shopify Billing). Bu durumda ödeme bilgileriniz yalnızca Shopify'da işlenir; biz abonelik numarasını, planı ve durumunu saklarız. Shopify mağazanızı kendi oluşturduğunuz uygulamanın anahtarıyla bağladıysanız ya da Shopify kullanmıyorsanız ödeme Shopify üzerinden değil, Stripe üzerinden alınır.</p>
 
     <h3>2.5. Bizimle iletişime geçtiğinizde</h3>
     <p>E-posta, telefon veya sitedeki iletişim formuyla bize ulaştığınızda adınız, iletişim bilginiz (e-posta, isteğe bağlı telefon), seçtiğiniz konu ve mesajınızın içeriği talebinizi yanıtlamak için işlenir. İletişim formundan gelen mesajlar sunucumuzda kaydedilir ve 34Devs'in e-posta kutusuna iletilir; IP adresiniz bu kayda yazılmaz.</p>
@@ -86,7 +86,7 @@
         <li><strong>Barındırma — IONOS SE (Almanya):</strong> site ve veritabanı Almanya'daki sunucularda (AB) çalışır. IONOS, sözleşmeye dayalı olarak veri işleyen sıfatıyla hizmet verir.</li>
         <li><strong>Ödeme — Stripe:</strong> ücretli abonelikler Stripe üzerinden tahsil edilir. Avrupa'daki kullanıcılar için sözleşme tarafı Stripe Payments Europe, Ltd. (İrlanda) olup veriler ABD'deki Stripe, Inc.'e de aktarılabilir. Bu aktarım, AB-ABD Veri Gizliliği Çerçevesi ve/veya AB Komisyonu'nun standart sözleşme maddeleri gibi uygun güvenceler kapsamında yapılır. Stripe, ödeme hizmeti ve dolandırıcılık önleme bakımından kendi gizlilik politikasına tabidir.</li>
         <li><strong>E-posta gönderimi — Google (Google Ireland Ltd.):</strong> hesap doğrulama ve parola sıfırlama gibi hizmet e-postaları Google Workspace üzerinden gönderilir; bu kapsamda alıcı e-posta adresi ve e-posta içeriği Google tarafından işlenir. Veriler ABD'deki Google LLC'ye de aktarılabilir; aktarım AB-ABD Veri Gizliliği Çerçevesi ve/veya standart sözleşme maddeleri kapsamındadır.</li>
-        <li><strong>Shopify (Shopify International Ltd., İrlanda):</strong> uygulamayı Shopify üzerinden kullandığınızda abonelik ücreti Shopify tarafından tahsil edilir; mağazanızla veri alışverişi Shopify'ın API'si üzerinden yapılır.</li>
+        <li><strong>Shopify (Shopify International Ltd., İrlanda):</strong> mağazanızı {{ config('site.brand') }}'ın kendi Shopify uygulamasıyla bağladıysanız abonelik ücreti Shopify tarafından tahsil edilir; mağazanızla veri alışverişi Shopify'ın API'si üzerinden yapılır.</li>
         <li><strong>Bağladığınız satış kanalları:</strong> stok, fiyat, ürün ve kargo bilgileri, sizin talimatınızla bağladığınız kanallara (ör. Shopify, WooCommerce mağazanız veya pazaryeri hesabınız) API üzerinden gönderilir. Bu aktarımın amacı hizmetin kendisidir; kanalların veri işleme koşulları kendi politikalarına tabidir.</li>
         <li><strong>e-Fatura bağlantısı:</strong> e-fatura modülünü kullanıyorsanız kesilen faturanın bağlantısı (ör. Hepsiburada ve n11'e) siparişin pazaryerine iletilir. Fatura belgesi bizde saklanmaz, fatura entegratörünüzde (ör. Nilvera ya da Paraşüt) tutulur; bağlantı açıldığında belge o anda entegratörden alınarak gösterilir.</li>
         <li><strong>Yetkili kurumlar:</strong> yalnızca hukuken zorunlu olduğu durumlarda, yetkili kamu kurum ve kuruluşlarına.</li>

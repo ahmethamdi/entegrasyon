@@ -20,7 +20,8 @@ final class ErrorPageTest extends TestCase
             ->assertNotFound()
             ->assertSee('Aradığın sayfa burada değil.')
             ->assertSee('/images/34pazar-logo.png', false)
-            ->assertSee('wa.me/4917676798125', false)
+            ->assertSee('mailto:info@34devs.com', false)
+            ->assertDontSee('wa.me', false)
             ->assertSee('<meta name="robots" content="noindex">', false)
             ->assertDontSee('Not Found');
     }

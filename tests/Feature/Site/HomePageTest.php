@@ -127,7 +127,7 @@ final class HomePageTest extends TestCase
         $this->assertStringNotContainsString('on-navy', $html);
         // 1 Oca 2027: kişisel numaralı üst şerit kaldırıldı (kullanıcı kararı).
         $this->assertStringNotContainsString('class="topbar"', $html);
-        $this->assertStringNotContainsString(config('site.whatsapp_display'), $html);
+        $this->assertStringNotContainsString('WhatsApp', $html);
         $this->assertStringNotContainsString('tel:', $html);
     }
 

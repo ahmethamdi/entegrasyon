@@ -93,7 +93,7 @@ final class ChannelOfferingTest extends TestCase
         foreach ($pages as $name => $html) {
             $this->assertStringNotContainsString('channel-icon--none', $html, "{$name}: ikonsuz kanal");
             $this->assertSame(1, preg_match('#<main\b.*?</main>#s', $html, $main), $name);
-            foreach (['wa.me', (string) config('site.whatsapp'), (string) config('site.support_hours'), 'Korschenbroich', 'Yakında', 'Test ediliyor'] as $banned) {
+            foreach (['wa.me', 'WhatsApp', (string) config('site.support_hours'), 'Korschenbroich', 'Yakında', 'Test ediliyor'] as $banned) {
                 $this->assertStringNotContainsString($banned, $main[0], "{$name}: {$banned}");
             }
         }

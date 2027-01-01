@@ -8,7 +8,7 @@
 --}}
 @extends('site.legal.layout')
 
-@section('updated', '2026-11-06')
+@section('updated', '2027-01-01')
 
 @section('lang', 'en')
 @section('og_locale', 'en_GB')
@@ -21,7 +21,7 @@
         {{ config('site.operator') }}<br>
         {{ config('site.street') }}, {{ config('site.postal_code') }} {{ config('site.city') }}, {{ config('site.country') }}<br>
         Email: <a href="mailto:{{ config('site.contact_email') }}">{{ config('site.contact_email') }}</a><br>
-        Phone: {{ config('site.phone') }}
+        Contact form: <a href="{{ route('site.en.contact') }}#form">{{ route('site.en.contact') }}</a>
     </p>
     <p>A data protection officer has not been appointed because this is not legally required. Please use the contact details above for any questions about your personal data.</p>
 
@@ -48,7 +48,7 @@
 
     <h3>2.4. When you upgrade to a paid plan</h3>
     <p>Payment is taken on the checkout page of our payment provider Stripe. Your card details are processed by Stripe; they never reach our servers and are not stored by us. We only store the subscription status, the plan, the Stripe customer and subscription IDs, and billing information.</p>
-    <p>If you use {{ config('site.brand') }} as a Shopify app, the subscription fee is added to your Shopify bill and collected by Shopify (Shopify Billing). In that case your payment details are processed only by Shopify; we store the subscription ID, plan and status.</p>
+    <p>If you connected your store through {{ config('site.brand') }}'s own Shopify app, the subscription fee is added to your Shopify bill and collected by Shopify (Shopify Billing). In that case your payment details are processed only by Shopify; we store the subscription ID, plan and status. If you connected your Shopify store with the key of an app you created yourself, or do not use Shopify, payment is taken through Stripe, not Shopify.</p>
 
     <h3>2.5. When you contact us</h3>
     <p>When you reach us by email, phone or the contact form on our website, your name, contact details (email, optional phone), the topic you chose and the content of your message are processed to answer your request. Contact form messages are stored on our server and forwarded to the 34Devs mailbox; your IP address is not written to that record.</p>
@@ -78,7 +78,7 @@
         <li><strong>Hosting — IONOS SE (Germany):</strong> the website and database run on servers in Germany (EU). IONOS acts as a processor under contract.</li>
         <li><strong>Payments — Stripe:</strong> paid subscriptions are charged through Stripe. For users in Europe the contracting party is Stripe Payments Europe, Ltd. (Ireland); data may also be transferred to Stripe, Inc. in the USA. Such transfers are made under appropriate safeguards such as the EU-US Data Privacy Framework and/or the European Commission's standard contractual clauses. Stripe is subject to its own privacy policy for payment services and fraud prevention.</li>
         <li><strong>Email delivery — Google (Google Ireland Ltd.):</strong> service emails such as account verification and password reset are sent via Google Workspace; the recipient's email address and the email content are processed by Google for this purpose. Data may also be transferred to Google LLC in the USA under the EU-US Data Privacy Framework and/or standard contractual clauses.</li>
-        <li><strong>Shopify (Shopify International Ltd., Ireland):</strong> when you use the app through Shopify, the subscription fee is collected by Shopify and data is exchanged with your store through Shopify's API.</li>
+        <li><strong>Shopify (Shopify International Ltd., Ireland):</strong> if you connected your store through {{ config('site.brand') }}'s own Shopify app, the subscription fee is collected by Shopify and data is exchanged with your store through Shopify's API.</li>
         <li><strong>Sales channels you connect:</strong> stock, price, product and shipping information is sent via API to the channels you connect on your instructions (for example your Shopify or WooCommerce store or your marketplace account). This transfer is the service itself; the channels' data processing is subject to their own policies.</li>
         <li><strong>e-Invoice link:</strong> if you use the e-invoice module, a link to the issued invoice is passed to the order's marketplace (e.g. Hepsiburada and n11). The invoice document is not stored by us; it is kept by your invoicing provider (e.g. Nilvera or Paraşüt) and fetched from it when the link is opened.</li>
         <li><strong>Authorities:</strong> only where legally required, to the competent public authorities.</li>

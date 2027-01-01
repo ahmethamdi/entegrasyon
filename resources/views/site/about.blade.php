@@ -105,7 +105,7 @@
                 @foreach ([
                     [config('site.parent_url'), '34Devs', $t('Ajansın sitesi', 'The agency website', 'Website der Agentur')],
                     [$u('security'), $t('Güvenlik ve KVKK', 'Security and privacy', 'Sicherheit und Datenschutz'), $t('Verini nasıl koruduğumuz', 'How your data is protected', 'So schützen wir Ihre Daten')],
-                    [route('site.legal', 'kunye'), $t('Künye', 'Legal notice', 'Impressum'), $t('Yasal şirket bilgileri', 'Legal company details', 'Angaben zum Unternehmen')],
+                    [route('site.legal', $lang === 'de' ? 'impressum' : 'kunye'), $t('Künye', 'Legal notice', 'Impressum'), $t('Yasal şirket bilgileri', 'Legal company details', 'Angaben zum Unternehmen')],
                 ] as [$url, $ad, $not])
                     <li class="bg-white"><a href="{{ $url }}" class="group block px-6 py-5"><span class="heading-3 block group-hover:underline">{{ $ad }}</span><span class="mt-1 block muted">{{ $not }}</span></a></li>
                 @endforeach

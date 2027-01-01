@@ -13,20 +13,22 @@
 
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
-        ['name' => $lang === 'en' ? 'Home' : 'Ana sayfa', 'url' => $u('home')],
+        ['name' => ['en' => 'Home', 'de' => 'Startseite'][$lang] ?? 'Ana sayfa', 'url' => $u('home')],
         ['name' => $legalTitle, 'url' => url()->current()],
     ]])
 @endpush
 
 @section('content')
-    @php($english = trim($__env->yieldContent('lang')) === 'en')
+    @php($docLang = trim($__env->yieldContent('lang')) ?: 'tr')
     {{-- Yalnız yerleşim/tipografi; metinlerin İÇERİĞİ avukat kontrolünden geçti, dokunulmaz. --}}
     <header class="zemin zemin-mavi">
         <div class="wrap pt-12 pb-12 lg:pt-16 lg:pb-16">
             <h1 class="oz-baslik oz-baslik--orta">{{ $legalTitle }}</h1>
             {{-- Tarih SAYFA BAŞINA: tek ortak tarih, 24 Eki'de metni değişen dört sayfada "20 Ekim" gösteriyordu. --}}
             @php($updated = \Illuminate\Support\Carbon::parse(trim($__env->yieldContent('updated')) ?: '2026-10-20'))
-            @if ($english)
+            @if ($docLang === 'de')
+                <p class="mt-4">Stand: <time datetime="{{ $updated->toDateString() }}">{{ $updated->locale('de')->translatedFormat('j. F Y') }}</time></p>
+            @elseif ($docLang === 'en')
                 <p class="mt-4">Last updated: <time datetime="{{ $updated->toDateString() }}">{{ $updated->locale('en')->translatedFormat('j F Y') }}</time></p>
             @else
                 <p class="mt-4">Son güncelleme: <time datetime="{{ $updated->toDateString() }}">{{ $updated->locale('tr')->translatedFormat('j F Y') }}</time></p>
@@ -43,7 +45,7 @@
 
             <nav class="lg:col-span-3 lg:col-start-10" aria-labelledby="yasal-nav">
                 <div class="renkli-kutu zemin-mavi lg:sticky lg:top-24">
-                    <h2 id="yasal-nav" class="heading-3">{{ $english ? 'Legal' : 'Yasal metinler' }}</h2>
+                    <h2 id="yasal-nav" class="heading-3">{{ ['en' => 'Legal', 'de' => 'Rechtliches'][$docLang] ?? 'Yasal metinler' }}</h2>
                     <ul class="mt-3 space-y-1" role="list">
                         @foreach ($legalPages as $slug => $name)
                             <li>

@@ -101,7 +101,7 @@
             [$t('Fazla satış koruması raporu', 'Overselling protection report', 'Bericht zum Schutz vor Überverkäufen'), null],
         ],
         $t('Destek ve kurulum', 'Support and setup', 'Support und Einrichtung') => [
-            [$t('WhatsApp ve e-posta destek', 'WhatsApp and email support', 'Support per WhatsApp und E-Mail'), null],
+            [$t('Her gün e-posta desteği', 'Email support every day', 'Täglicher Support per E-Mail'), null],
             [$t('Her kanal için bağlama rehberi', 'A connection guide for every channel', 'Eine Anleitung zum Verbinden jedes Kanals'), null],
             [$t('Kurulum ve ilk ürün aktarımı birlikte, ücretsiz', 'Free setup and first product import, done together', 'Einrichtung und erster Produktimport gemeinsam, kostenlos'), 'paid'],
             [$t("İlk ödemeden {$refundDays} gün içinde tam iade", "Full refund within {$refundDays} days of your first payment", "Volle Erstattung innerhalb von {$refundDays} Tagen nach der ersten Zahlung"), 'paid'],

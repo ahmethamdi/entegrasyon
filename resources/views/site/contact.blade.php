@@ -1,5 +1,5 @@
 {{--
-    /iletisim — form + e-posta ve WhatsApp (config/site.php). Adres burada
+    /iletisim — form + e-posta (config/site.php). Adres ve telefon
     YAZILMAZ (kullanıcı kararı, 1 Oca 2027); künyede durur.
 
     6 Kas 2026 · site sprint 1: FORM EKLENDİ. Gönderim `contact_messages`'a
@@ -36,16 +36,11 @@
 
                 {{-- ═══════════════════════════════ DOĞRUDAN İLETİŞİM --}}
                 <section class="mt-10" aria-labelledby="dogrudan-h2">
-                    <h2 id="dogrudan-h2" class="sr-only">{{ $t('E-posta ve WhatsApp', 'Email and WhatsApp', 'E-Mail und WhatsApp') }}</h2>
+                    <h2 id="dogrudan-h2" class="sr-only">{{ $t('E-posta', 'Email', 'E-Mail') }}</h2>
                     <dl class="grid gap-6">
                         <div class="border-t-2 pt-4" style="border-color: var(--color-trust, #17457a)">
                             <dt class="font-semibold text-ink">{{ $t('E-posta', 'Email', 'E-Mail') }}</dt>
                             <dd class="mt-1 text-xl"><a href="mailto:{{ $email }}" class="mavi-bag [overflow-wrap:anywhere]">{{ $email }}</a></dd>
-                        </div>
-                        {{-- Fiyat sayfasının destek sözüyle aynı: WhatsApp + e-posta, her gün (24 Eki kararı). --}}
-                        <div class="border-t-2 pt-4" style="border-color: var(--color-trust, #17457a)">
-                            <dt class="font-semibold text-ink">WhatsApp</dt>
-                            <dd class="mt-1 text-xl"><a href="https://wa.me/{{ config('site.whatsapp') }}" class="mavi-bag">{{ config('site.whatsapp_display') }}</a></dd>
                             <dd class="mt-1 text-sm">{{ $t('Her gün', 'Every day', 'Täglich') }} {{ config('site.support_hours') }} {{ $t('(Türkiye saati).', '(Türkiye time).', 'Uhr (türkische Zeit).') }}</dd>
                         </div>
                     </dl>
@@ -69,7 +64,7 @@
             @if ($sent)
                 <div class="notice notice--ok mt-6" role="status">
                     <p class="font-semibold text-ink">{{ $t('Mesajın bize ulaştı.', 'We have your message.', 'Ihre Nachricht ist angekommen.') }}</p>
-                    <p class="mt-1 muted">{{ $t('Her gün '.config('site.support_hours').' (Türkiye saati) arasında, yazdığın e-posta adresinden dönüyoruz. Acil bir durum varsa WhatsApp\'tan da yazabilirsin.', 'We reply to your email address every day between '.config('site.support_hours').' (Türkiye time). If it is urgent, you can also write on WhatsApp.', 'Wir antworten an Ihre E-Mail-Adresse, täglich '.config('site.support_hours').' Uhr (türkische Zeit). In dringenden Fällen erreichen Sie uns auch über WhatsApp.') }}</p>
+                    <p class="mt-1 muted">{{ $t('Her gün '.config('site.support_hours').' (Türkiye saati) arasında, yazdığın e-posta adresinden dönüyoruz.', 'We reply to your email address every day between '.config('site.support_hours').' (Türkiye time).', 'Wir antworten an Ihre E-Mail-Adresse, täglich '.config('site.support_hours').' Uhr (türkische Zeit).') }}</p>
                 </div>
             @endif
 

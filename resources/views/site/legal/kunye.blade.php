@@ -3,14 +3,18 @@
 
     NEDEN: işletmeci Almanya'da yerleşik; ticari internet sitesi § 5 DDG
     (Digitale-Dienste-Gesetz) uyarınca ad, adres, hızlı iletişim (e-posta +
-    telefon) ve varsa KDV kimlik numarası göstermek zorunda. Gazetecilik-
+    ikinci bir hızlı yol) ve varsa KDV kimlik numarası göstermek zorunda.
+    Telefon YOK (kullanıcı kararı, 1 Oca 2027); yerini iletişim formu tutar
+    (ABAD C-298/07: telefon şart değil, form hızlı cevaplanmalı). Gazetecilik-
     editoryal içerik (blog) için § 18 Abs. 2 MStV sorumlu kişiyi ister.
 
-    USt-IdNr BİLEREK YOK: numara bize bildirilmedi; uydurma ya da boş bir
-    satır yanlış bilgi olurdu. Numara alınırsa buraya eklenecek.
+    USt-IdNr faturada kullanılan numarayla aynıdır (config/site.php).
+    Almancası: impressum.blade.php — biri değişince öteki de değişir.
     Bilgiler config/site.php'den — adres tek yerde değişsin.
 --}}
 @extends('site.legal.layout')
+
+@section('updated', '2027-01-01')
 
 @section('legal_body')
     <p><strong>{{ config('site.brand') }}</strong>, 34Devs'in bir ürünüdür. Bu sayfa, Almanya'da yerleşik işletmeci için yasal olarak zorunlu bilgileri içerir (§ 5 DDG).</p>
@@ -28,8 +32,11 @@
     <h2>İletişim</h2>
     <p>
         E-posta: <a href="mailto:{{ config('site.contact_email') }}">{{ config('site.contact_email') }}</a><br>
-        Telefon: <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('site.phone')) }}">{{ config('site.phone') }}</a>
+        İletişim formu: <a href="{{ route('site.contact') }}#form">{{ route('site.contact') }}</a>
     </p>
+
+    <h2>KDV kimlik numarası</h2>
+    <p>§ 27 a UStG uyarınca (USt-IdNr.): {{ config('site.vat_id') }}</p>
 
     <h2>İçerikten sorumlu kişi</h2>
     <p>§ 18 Abs. 2 MStV uyarınca içerikten sorumlu:</p>
