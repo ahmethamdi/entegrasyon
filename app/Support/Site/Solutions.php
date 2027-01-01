@@ -25,36 +25,49 @@ final class Solutions
     /**
      * İş sorununa göre çözüm sayfaları (`resources/content/problems.php`).
      * Modül sayfalarıyla aynı adres alanını (/cozumler/{slug}) paylaşır;
-     * iki dosyada aynı slug olamaz (SolutionsContentTest).
+     * iki dosyada aynı slug olamaz (SolutionsContentTest). Anahtar Türkçe
+     * addır; EN/DE metni `$lang` verilince üstüne yazılır.
      *
      * @return array<string, array<string, mixed>>
      */
-    public static function problems(): array
+    public static function problems(string $lang = 'tr'): array
     {
-        return self::$problems ??= require resource_path('content/problems.php');
+        $all = self::$problems ??= require resource_path('content/problems.php');
+
+        return $lang === 'tr' ? $all : array_map(static fn (array $p): array => [...$p, ...$p[$lang]], $all);
     }
 
-    /** @return array<string, mixed>|null */
-    public static function findProblem(string $slug): ?array
+    /** Dilin kendi adresindeki ad ile sayfa; `slug` her dilde Türkçe addır. */
+    public static function findProblem(string $slug, string $lang = 'tr'): ?array
     {
-        $problem = self::problems()[$slug] ?? null;
+        foreach (self::problems($lang) as $trSlug => $problem) {
+            if (($lang === 'tr' ? $trSlug : $problem[$lang]['slug']) === $slug) {
+                return [...$problem, 'slug' => $trSlug];
+            }
+        }
 
-        return $problem === null ? null : ['slug' => $slug, ...$problem];
+        return null;
     }
 
     /**
-     * Menüdeki "İş sorununa göre" listesi (yalnız TR; İngilizce karşılığı yok).
+     * Menüdeki "İş sorununa göre" listesi.
      *
      * @return list<array{label: string, hint: string, url: string, slug: string}>
      */
-    public static function problemMenu(): array
+    public static function problemMenu(string $lang = 'tr'): array
     {
         $items = [];
-        foreach (self::problems() as $slug => $problem) {
-            $items[] = ['label' => $problem['title'], 'hint' => $problem['hint'], 'url' => route('site.solution', $slug), 'slug' => $slug];
+        foreach (self::problems($lang) as $slug => $problem) {
+            $items[] = ['label' => $problem['title'], 'hint' => $problem['hint'], 'url' => (string) SiteUrl::find('solution', $lang, $slug), 'slug' => $slug];
         }
 
         return $items;
+    }
+
+    /** Türkçe ad → o dilin adresindeki ad (çözüm ya da iş sorunu sayfası). */
+    public static function slug(string $trSlug, string $lang): string
+    {
+        return $lang === 'tr' ? $trSlug : (self::all()[$trSlug]["{$lang}_slug"] ?? self::problems()[$trSlug][$lang]['slug'] ?? $trSlug);
     }
 
     /** @return array<string, array<string, mixed>> */
@@ -63,11 +76,11 @@ final class Solutions
         return self::$cache ??= require resource_path('content/solutions.php');
     }
 
-    /** TR adresinden ya da EN adresinden çözüm; yoksa null. */
+    /** Dilin kendi adresindeki ad ile çözüm; yoksa null. */
     public static function find(string $slug, string $lang): ?array
     {
         foreach (self::all() as $trSlug => $solution) {
-            if (($lang === 'tr' && $trSlug === $slug) || ($lang === 'en' && $solution['en_slug'] === $slug)) {
+            if (self::slug($trSlug, $lang) === $slug) {
                 return ['slug' => $trSlug, ...$solution];
             }
         }
@@ -88,7 +101,7 @@ final class Solutions
             $items[] = [
                 'label' => $solution[$lang]['menu'],
                 'hint' => $solution[$lang]['menu_hint'],
-                'url' => $lang === 'en' ? route('site.en.solution', $solution['en_slug']) : route('site.solution', $slug),
+                'url' => (string) SiteUrl::find('solution', $lang, $slug),
                 'icon' => $solution['icon'],
                 'slug' => $slug,
             ];

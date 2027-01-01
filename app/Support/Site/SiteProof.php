@@ -74,37 +74,4 @@ final class SiteProof
 
         return null;
     }
-
-    /**
-     * Gerçek satıcı hesabında doğrulanmış kanallar (ana sayfa şeridi).
-     *
-     * @param  list<array{code: string, name: string, available: bool}>  $channels
-     * @return list<string>
-     */
-    public function liveChannelNames(array $channels): array
-    {
-        $out = [];
-        foreach ($channels as $channel) {
-            if ($channel['available'] && $this->channelLevel($channel['code']) === CertificationStatus::PRODUCTION_VERIFIED) {
-                $out[] = $channel['name'];
-            }
-        }
-
-        return $out;
-    }
-
-    /**
-     * "Durumlar ne demek" listesi — sitede gösterilen etiketlerin hepsi.
-     *
-     * @return list<array{label: string, tone: string, note: string}>
-     */
-    public static function legend(): array
-    {
-        $out = [];
-        foreach ([CertificationStatus::PRODUCTION_VERIFIED, CertificationStatus::SANDBOX_VERIFIED, CertificationStatus::MOCK_TESTED, CertificationStatus::NOT_IMPLEMENTED] as $status) {
-            $out[] = ['label' => $status->publicLabel(), 'tone' => $status->publicTone(), 'note' => $status->publicNote()];
-        }
-
-        return $out;
-    }
 }

@@ -10,7 +10,7 @@
       $lang
 --}}
 @php
-    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
+    $t = \App\Support\Site\SiteText::picker($lang);
     $mini = $mini ?? false;
     $does = function (array $ch) use ($t): string {
         $w = $ch['works'] ?? [];
@@ -28,7 +28,7 @@
 <ul class="fk-cards {{ $mini ? 'fk-cards--mini' : '' }}" @if ($min ?? null) style="--fk-min: {{ $min }}" @endif>
     @foreach ($channels as $ch)
         <li>
-            <a href="{{ route('site.channel', $ch['code']) }}" class="fk-card">
+            <a href="{{ $u('channel', $ch['code']) }}" class="fk-card">
                 @include('site.partials.channel-icon', ['ch' => $ch, 'size' => $mini ? 'md' : 'lg'])
                 <span class="min-w-0">
                     <span class="fk-card__name">{{ $ch['name'] }}</span>

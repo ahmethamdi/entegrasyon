@@ -16,31 +16,31 @@
     Paketler ürün, kanal, kullanıcı ve aylık fatura sayısıyla ayrılır
     (QuotaMetric); AI öneri hakkı yalnız özellik açıkken görünür (S8).
     Bir limit satırı yalnız planın limitlerinde anahtar varsa basılır.
-    `$lang` = en → İngilizce metin.
+    Paket adı ve sayı biçimi sayfanın dilinde (`SiteText`).
 --}}
 @php
     $loggedIn = $isLoggedIn ?? false;
-    $en = ($lang ?? 'tr') === 'en';
-    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
+    $site = \App\Support\Site\SiteText::class;
+    $t = \App\Support\Site\SiteText::picker($lang);
     $href = $loggedIn ? url('/billing') : route('register');
     // Notlar RAKAM İÇERMEZ: limit veritabanında değişince not yalan kalmasın.
-    $notes = $en
-        ? ['free' => 'To try it out', 'starter' => 'For new sellers', 'pro' => 'For growing sellers', 'business' => 'For large catalogs']
-        : ['free' => 'Denemek için', 'starter' => 'Yeni başlayanlar için', 'pro' => 'Büyüyen satıcılar için', 'business' => 'Büyük kataloglar için'];
+    $notes = [
+        'free' => $t('Denemek için', 'To try it out'),
+        'starter' => $t('Yeni başlayanlar için', 'For new sellers'),
+        'pro' => $t('Büyüyen satıcılar için', 'For growing sellers'),
+        'business' => $t('Büyük kataloglar için', 'For large catalogues'),
+    ];
     $highlight = 'pro';
 
     $isFree = fn (array $p): bool => (float) $p['priceMonthly'] === 0.0;
-    $price = function (array $p) use ($isFree, $t): string {
+    $price = function (array $p) use ($isFree, $t, $site, $lang): string {
         if ($isFree($p)) {
             return $t('Ücretsiz', 'Free');
         }
-        $amount = (float) $p['priceMonthly'];
-        $decimals = floor($amount) === $amount ? 0 : 2;
-        $formatted = number_format($amount, $decimals, ',', '.');
 
-        return ($p['currency'] ?? 'TRY') === 'TRY' ? $formatted.' ₺' : $formatted.' '.$p['currency'];
+        return $site::money($p['priceMonthly'], $p['currency'] ?? 'TRY', $lang);
     };
-    $count = fn (?int $v): string => $v === null ? $t('Sınırsız', 'Unlimited') : number_format($v, 0, ',', '.');
+    $count = fn (?int $v): string => $v === null ? $t('Sınırsız', 'Unlimited') : $site::number($v, $lang);
     $cta = fn (array $p): string => $loggedIn ? $t('Paketleri gör', 'See plans') : ($isFree($p) ? $t('Ücretsiz başla', 'Start free') : $t('Hesap aç', 'Sign up'));
 
     // Pakete dahil olanlar — yalnız GERÇEKTE verilenler (24 Eki 2026

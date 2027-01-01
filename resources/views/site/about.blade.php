@@ -12,7 +12,7 @@
 @extends('site.layout')
 
 @php
-    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
+    $t = \App\Support\Site\SiteText::picker($lang);
     $acik = array_values(array_filter($channels, fn ($c) => $c['available']));
 @endphp
 
@@ -21,8 +21,8 @@
 
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
-        ['name' => $t('Ana sayfa', 'Home'), 'url' => route('home')],
-        ['name' => $t('Hakkımızda', 'About'), 'url' => route('site.about')],
+        ['name' => $t('Ana sayfa', 'Home'), 'url' => $u('home')],
+        ['name' => $t('Hakkımızda', 'About'), 'url' => $u('about')],
     ]])
 @endpush
 
@@ -48,7 +48,7 @@
                 <p class="mt-5 text-lg muted">{{ $t('34Pazar bu sorunu kaynağında çözmek için geliştirildi. Stok tek yerde tutulur, bir kanaldaki satış diğerlerine yansır, siparişler tek listede toplanır. Fiyat kuralı, kampanya, kargo ve e-fatura da aynı panelin parçasıdır.', '34Pazar was built to fix this at the source. Stock is kept in one place, a sale on one channel is reflected on the others and orders are collected in one list. Price rules, campaigns, shipping and e-invoicing are part of the same panel.') }}</p>
                 <ul class="mt-8 flex flex-wrap gap-3" aria-label="{{ $t('Bağlanabilen kanallar', 'Channels you can connect') }}">
                     @foreach ($acik as $ch)
-                        <li><a href="{{ route('site.channel', $ch['code']) }}" title="{{ $ch['name'] }}" class="block rounded-xl border border-line p-2.5 hover:border-ink">@include('site.partials.channel-icon', ['ch' => $ch])<span class="sr-only">{{ $ch['name'] }}</span></a></li>
+                        <li><a href="{{ $u('channel', $ch['code']) }}" title="{{ $ch['name'] }}" class="block rounded-xl border border-line p-2.5 hover:border-ink">@include('site.partials.channel-icon', ['ch' => $ch])<span class="sr-only">{{ $ch['name'] }}</span></a></li>
                     @endforeach
                 </ul>
             </div>
@@ -100,14 +100,14 @@
                 <h2 id="sirket-h2" class="oz-baslik oz-baslik--orta mavi-yazi">{!! $t('34Pazar\'ı 34Devs yapıyor.', '34Pazar is built by 34Devs.') !!}</h2>
                 <p class="mt-5 max-w-[56ch] text-lg">{{ $t('34Devs bir Shopify Partner ajansıdır; işletmelere e-ticaret mağazası kurar ve entegrasyon geliştirir. Panelin geliştirmesi, kurulumu ve desteği aynı ekiptedir.', '34Devs is a Shopify Partner agency that builds online stores and integrations for businesses. Development, setup and support of the panel are handled by the same team.') }}</p>
                 <p class="mt-7 flex flex-wrap gap-3">
-                    <a href="{{ route('site.contact') }}" class="btn btn-primary">{{ $t('Bize yaz', 'Contact us') }}</a>
-                    <a href="{{ route('site.services') }}" class="btn btn-secondary">{{ $t('Hizmetler', 'Services') }}</a>
+                    <a href="{{ $u('contact') }}" class="btn btn-primary">{{ $t('Bize yaz', 'Contact us') }}</a>
+                    <a href="{{ $u('services') }}" class="btn btn-secondary">{{ $t('Hizmetler', 'Services') }}</a>
                 </p>
             </div>
             <ul class="grid content-start gap-px overflow-hidden rounded-2xl bg-line lg:col-span-5">
                 @foreach ([
                     [config('site.parent_url'), '34Devs', $t('Ajansın sitesi', 'The agency website')],
-                    [route('site.security'), $t('Güvenlik ve KVKK', 'Security and privacy'), $t('Verini nasıl koruduğumuz', 'How your data is protected')],
+                    [$u('security'), $t('Güvenlik ve KVKK', 'Security and privacy'), $t('Verini nasıl koruduğumuz', 'How your data is protected')],
                     [route('site.legal', 'kunye'), $t('Künye', 'Legal notice'), $t('Yasal şirket bilgileri', 'Legal company details')],
                 ] as [$url, $ad, $not])
                     <li class="bg-white"><a href="{{ $url }}" class="group block px-6 py-5"><span class="heading-3 block group-hover:underline">{{ $ad }}</span><span class="mt-1 block muted">{{ $not }}</span></a></li>

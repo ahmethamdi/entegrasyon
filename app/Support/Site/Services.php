@@ -14,40 +14,57 @@ final class Services
     /** @var array<string, array<string, mixed>>|null */
     private static ?array $cache = null;
 
-    /** @return array<string, array<string, mixed>> */
-    public static function all(): array
+    /**
+     * Anahtar her dilde Türkçe addır (iletişim formunun `hizmet` değeri de
+     * odur); EN/DE metni `$lang` verilince üstüne yazılır.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function all(string $lang = 'tr'): array
     {
-        return self::$cache ??= require resource_path('content/services.php');
+        $all = self::$cache ??= require resource_path('content/services.php');
+
+        return $lang === 'tr' ? $all : array_map(static fn (array $s): array => [...$s, ...$s[$lang]], $all);
     }
 
-    /** @return array<string, mixed>|null */
-    public static function find(string $slug): ?array
+    /** Dilin kendi adresindeki ad ile hizmet; `slug` her dilde Türkçe addır. */
+    public static function find(string $slug, string $lang = 'tr'): ?array
     {
-        $service = self::all()[$slug] ?? null;
+        foreach (self::all($lang) as $trSlug => $service) {
+            if (self::slug($trSlug, $lang) === $slug) {
+                return [...$service, 'slug' => $trSlug];
+            }
+        }
 
-        return $service === null ? null : ['slug' => $slug, ...$service];
+        return null;
     }
 
-    /** Ayrı sayfası olan hizmetin adresi; yoksa /hizmetler'deki bölümü. */
-    public static function url(string $slug): string
+    /** Türkçe ad → o dilin adresindeki (ya da sayfa içi bağlantıdaki) ad. */
+    public static function slug(string $trSlug, string $lang): string
+    {
+        return $lang === 'tr' ? $trSlug : (self::all()[$trSlug][$lang]['slug'] ?? $trSlug);
+    }
+
+    /** Ayrı sayfası olan hizmetin adresi; yoksa hizmetler sayfasındaki bölümü. */
+    public static function url(string $slug, string $lang = 'tr'): string
     {
         return (self::all()[$slug]['detail'] ?? false)
-            ? route('site.service', $slug)
-            : route('site.services').'#'.$slug;
+            ? (string) SiteUrl::find('service', $lang, $slug)
+            : SiteUrl::find('services', $lang).'#'.self::slug($slug, $lang);
     }
 
-    /** "Teklif al" — iletişim formu, konu ve hizmet ön seçili. */
-    public static function offerUrl(string $slug): string
+    /** "Teklif al": iletişim formu, konu ve hizmet ön seçili. */
+    public static function offerUrl(string $slug, string $lang = 'tr'): string
     {
-        return route('site.contact', ['konu' => 'teklif', 'hizmet' => $slug]).'#form';
+        return SiteUrl::picker($lang)('contact', null, ['konu' => 'teklif', 'hizmet' => $slug]).'#form';
     }
 
     /** @return list<array{label: string, hint: string, url: string, slug: string}> */
-    public static function menu(): array
+    public static function menu(string $lang = 'tr'): array
     {
         $items = [];
-        foreach (self::all() as $slug => $service) {
-            $items[] = ['label' => $service['title'], 'hint' => $service['hint'], 'url' => self::url($slug), 'slug' => $slug];
+        foreach (self::all($lang) as $slug => $service) {
+            $items[] = ['label' => $service['title'], 'hint' => $service['hint'], 'url' => self::url($slug, $lang), 'slug' => $slug];
         }
 
         return $items;

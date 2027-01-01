@@ -7,7 +7,7 @@ namespace App\Support\Site;
 /**
  * "Nasıl çalışır" adımlarının panel görselleri (`resources/content/step-shots.php`).
  *
- * İngilizce sayfada `-en` görseli varsa o (İngilizce panel), yoksa Türkçesi.
+ * İngilizce ve Almanca sayfada `-en` görseli varsa o (İngilizce panel), yoksa Türkçesi.
  * Bir adım satırında görseller YA HEP YA HİÇ: bir adımın gerçek ekranı
  * yoksa satırın hiçbir adımına görsel konmaz (yarım satır dengesiz durur,
  * olmayan ekran da çizilmez).
@@ -25,7 +25,7 @@ final class StepShots
         }
 
         $all = self::$cache ??= require resource_path('content/step-shots.php');
-        $key = $lang === 'en' && isset($all["{$name}-en"]) ? "{$name}-en" : $name;
+        $key = $lang !== 'tr' && isset($all["{$name}-en"]) ? "{$name}-en" : $name;
 
         return isset($all[$key]) ? ['src' => "images/site/adim/{$key}.webp", ...$all[$key]] : null;
     }

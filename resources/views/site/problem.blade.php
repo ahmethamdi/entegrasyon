@@ -9,7 +9,7 @@
 @extends('site.layout')
 
 @php
-    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
+    $t = \App\Support\Site\SiteText::picker($lang);
     $capLabels = [
         'inventory' => $t('Stok', 'Stock'),
         'order_import' => $t('Sipariş alma', 'Order import'),
@@ -37,8 +37,8 @@
 
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
-        ['name' => $t('Ana sayfa', 'Home'), 'url' => route('home')],
-        ['name' => $t('Çözümler', 'Solutions'), 'url' => route('home').'#cozumler'],
+        ['name' => $t('Ana sayfa', 'Home'), 'url' => $u('home')],
+        ['name' => $t('Çözümler', 'Solutions'), 'url' => $u('features')],
         ['name' => $problem['title'], 'url' => url()->current()],
     ]])
 @endpush
@@ -47,7 +47,7 @@
     {{-- ═══════════════════════════════════ SORUN --}}
     <section class="oz-giris zemin-{{ $g['zemin'] }}" aria-labelledby="sorun-h1">
         <div class="wrap pt-8 lg:pt-10">
-            @include('site.partials.yol', ['yol' => [[$t('Ana sayfa', 'Home'), route('home')], [$t('Çözümler', 'Solutions'), route('home').'#cozumler'], [$problem['title'], null]]])
+            @include('site.partials.yol', ['yol' => [[$t('Ana sayfa', 'Home'), $u('home')], [$t('Çözümler', 'Solutions'), $u('features')], [$problem['title'], null]]])
             <h1 id="sorun-h1" class="oz-baslik mt-8 max-w-[17ch] lg:mt-12">{{ $problem['h1'] }}</h1>
             <div class="mt-6 grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
                 <p class="lead lg:col-span-7">{{ $problem['lead'] }}</p>
@@ -144,14 +144,14 @@
                                 @php $kanal = collect($channels)->firstWhere('code', $row['code']); @endphp
                                 <tr>
                                     <th scope="row">
-                                        <a href="{{ route('site.channel', $row['code']) }}" class="flex items-center gap-3 hover:underline">
+                                        <a href="{{ $u('channel', $row['code']) }}" class="flex items-center gap-3 hover:underline">
                                             @if ($kanal)<span class="hidden sm:inline-flex">@include('site.partials.channel-icon', ['ch' => $kanal, 'size' => 'sm'])</span>@endif
                                             {{ $row['name'] }}
                                         </a>
                                     </th>
                                     @foreach ($caps as $cap)
                                         @php $s = $row['cells'][$cap]; @endphp
-                                        <td data-status="{{ $s->value }}"><span class="{{ $s->works() ? 'tablo-var' : 'muted text-sm' }}">{{ $s->publicLabel() }}</span></td>
+                                        <td data-status="{{ $s->value }}"><span class="{{ $s->works() ? 'tablo-var' : 'muted text-sm' }}">{{ $s->publicLabel($lang) }}</span></td>
                                     @endforeach
                                 </tr>
                             @endforeach
@@ -166,8 +166,8 @@
                     @foreach ($proofServices as $service)
                         <li class="rounded-2xl bg-white p-5" data-status="{{ $service['status']->value }}">
                             <p class="heading-3">{{ $service['name'] }}</p>
-                            <p class="mt-1 {{ $service['status']->works() ? 'tablo-var' : 'muted' }}">{{ $service['status']->publicLabel() }}</p>
-                            <p class="mt-1 text-sm muted">{{ $service['status']->publicNote() }}</p>
+                            <p class="mt-1 {{ $service['status']->works() ? 'tablo-var' : 'muted' }}">{{ $service['status']->publicLabel($lang) }}</p>
+                            <p class="mt-1 text-sm muted">{{ $service['status']->publicNote($lang) }}</p>
                         </li>
                     @endforeach
                 </ul>

@@ -10,12 +10,13 @@
 
     Kanallar veritabanından (`$channels`); özellikler `$solutionMenu`,
     çözümler `$problemMenu`, hizmetler `$serviceMenu`. Elle liste yok.
-    Dil seçici `@push('dil-secici')` ile girer; boşken yer kaplamaz.
+    Dil seçici üstte `@stack('dil-secici')`, telefonda menünün başında.
+    Blog ve yardım kılavuzu yalnız Türkçe: EN/DE menüde YER ALMAZ.
 --}}
 @php
-    $en = ($lang ?? 'tr') !== 'tr';
+    $tr = $lang === 'tr';
     $loggedIn = $isLoggedIn ?? false;
-    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
+    $t = \App\Support\Site\SiteText::picker($lang);
 
     // Logosu olmayan kanal menüde kesik çizgili boş kutuyla durmaz; Entegrasyonlar sayfasında listelenir.
     $shown = collect($channels ?? [])->filter(fn ($c) => $c['available'] && ($c['icon'] ?? null));
@@ -24,67 +25,74 @@
     $abroadCodes = ['amazon', 'ebay', 'etsy', 'otto', 'kaufland'];
     $turkey = $shown->filter(fn ($c) => $c['marketplace'] && ! in_array($c['code'], $abroadCodes, true))->values()->all();
     $stores = $shown->filter(fn ($c) => ! $c['marketplace'] && ! ($c['erp'] ?? false))->values()->all();
-    $pricingUrl = $en ? route('site.en.pricing') : route('site.pricing');
     $links = fn (array $items): array => array_map(fn ($i) => [$i['label'], $i['url'], $i['hint'] ?? ''], $items);
 
-    $groups = array_filter([
+    $groups = [
         'ozellikler' => [
-            'label' => $t('Özellikler', 'Features'),
-            'match' => ['site.solution', 'site.en.solution', 'site.features'],
-            'columns' => array_filter([
-                ['title' => $t('Panelde yaptıkların', 'What you do in the panel'), 'links' => $links($solutionMenu ?? []), 'wide' => true],
-                $en ? null : ['title' => 'İşine göre', 'links' => array_map(fn ($i) => [$i['label'], $i['url'], ''], $problemMenu ?? [])],
-            ]),
-            'footer' => [$t('Bütün özellikler', 'All features'), route('site.features')],
+            'label' => $t('Özellikler', 'Features', 'Funktionen'),
+            'match' => ['solution', 'features'],
+            'columns' => [
+                ['title' => $t('Panelde yaptıkların', 'What you do in the panel', 'Ihre Arbeit im Panel'), 'links' => $links($solutionMenu ?? []), 'wide' => true],
+                ['title' => $t('İşine göre', 'By task', 'Nach Aufgabe'), 'links' => array_map(fn ($i) => [$i['label'], $i['url'], ''], $problemMenu ?? [])],
+            ],
+            'footer' => [$t('Bütün özellikler', 'All features', 'Alle Funktionen'), $u('features')],
         ],
         'entegrasyonlar' => [
-            'label' => $t('Entegrasyonlar', 'Integrations'),
-            'match' => ['site.channel', 'site.channels'],
+            'label' => $t('Entegrasyonlar', 'Integrations', 'Integrationen'),
+            'match' => ['channel', 'channels'],
             'columns' => array_values(array_filter([
-                ['title' => $t('Türkiye pazaryerleri', 'Marketplaces in Turkey'), 'channels' => $turkey],
-                ['title' => $t('Yurtdışı pazaryerleri', 'International marketplaces'), 'channels' => $pick($abroadCodes)],
-                ['title' => $t('E-ticaret siteleri', 'Online stores'), 'channels' => $stores],
+                ['title' => $t('Türkiye pazaryerleri', 'Marketplaces in Turkey', 'Marktplätze in der Türkei'), 'channels' => $turkey],
+                ['title' => $t('Yurtdışı pazaryerleri', 'International marketplaces', 'Internationale Marktplätze'), 'channels' => $pick($abroadCodes)],
+                ['title' => $t('E-ticaret siteleri', 'Online stores', 'Onlineshops'), 'channels' => $stores],
             ], fn ($c) => $c['channels'] !== [])),
-            'footer' => [$t('Bütün entegrasyonlar', 'All integrations'), route('site.channels')],
+            'footer' => [$t('Bütün entegrasyonlar', 'All integrations', 'Alle Integrationen'), $u('channels')],
         ],
-        'fiyatlar' => ['label' => $t('Fiyatlar', 'Pricing'), 'url' => $pricingUrl, 'match' => ['site.pricing', 'site.en.pricing']],
+        'fiyatlar' => ['label' => $t('Fiyatlar', 'Pricing', 'Preise'), 'url' => $u('pricing'), 'match' => ['pricing']],
         'kaynaklar' => [
-            'label' => $t('Kaynaklar', 'Resources'),
-            'match' => ['site.blog', 'site.blog.show', 'site.en', 'site.faq', 'site.help', 'site.help.*'],
-            'columns' => [['title' => null, 'links' => [
-                [$t('Kanal bağlama rehberleri', 'Channel guides'), route('site.help'), $t('Her kanal için adım adım anlatım', 'Step by step (Turkish)')],
-                [$t('Sık sorulanlar', 'FAQ'), $en ? route('site.en', 'faq') : route('site.faq'), $t('Kısa cevaplar', 'Short answers')],
-                [$t('Blog', 'Blog'), route('site.blog'), $t('E-ticaret ve pazaryeri yazıları', 'Articles (Turkish)')],
-                [$t('Belgeler', 'Documentation'), route('site.en', 'docs'), $t('Panelin kullanımı (İngilizce)', 'How the panel works')],
-                [$t('Sürüm notları', 'Changelog'), route('site.en', 'changelog'), $t('Yeni gelenler (İngilizce)', 'What\'s new')],
+            'label' => $t('Kaynaklar', 'Resources', 'Ressourcen'),
+            'match' => ['faq', 'docs', 'changelog', 'getting-started'],
+            'columns' => [['title' => null, 'links' => $tr ? [
+                ['Kanal bağlama rehberleri', route('site.help'), 'Her kanal için adım adım anlatım'],
+                ['Sık sorulanlar', $u('faq'), 'Kısa cevaplar'],
+                ['Blog', route('site.blog'), 'E-ticaret ve pazaryeri yazıları'],
+                ['Belgeler (İngilizce)', route('site.en.docs'), 'Panel ekranlarının tek tek anlatımı'],
+                ['Sürüm notları (İngilizce)', route('site.en.changelog'), 'Panele son eklenenler'],
+            ] : [
+                [$t('', 'Getting started', 'Erste Schritte'), $u('getting-started'), $t('', 'From sign-up to your first sync', 'Vom Konto bis zum ersten Abgleich')],
+                [$t('', 'Documentation', 'Dokumentation'), $u('docs'), $t('', 'Every screen of the panel', 'Alle Bereiche des Panels')],
+                [$t('', 'FAQ', 'Häufige Fragen'), $u('faq'), $t('', 'Short answers', 'Kurz beantwortet')],
+                [$t('', 'Changelog', 'Neuerungen'), $u('changelog'), $t('', 'What we added recently', 'Was zuletzt dazukam')],
             ]]],
         ],
         'kurumsal' => [
-            'label' => $t('Kurumsal', 'Company'),
-            'match' => ['site.about', 'site.contact', 'site.security', 'site.services', 'site.service'],
-            'columns' => array_values(array_filter([
+            'label' => $t('Kurumsal', 'Company', 'Unternehmen'),
+            'match' => ['about', 'contact', 'security', 'services', 'service'],
+            'columns' => [
                 ['title' => '34Pazar', 'links' => [
-                    [$t('Hakkımızda', 'About'), route('site.about'), $t('34Pazar\'ı kim yapıyor', 'Who builds 34Pazar')],
-                    [$t('Güvenlik ve KVKK', 'Security'), route('site.security'), $t('Verin nerede, nasıl korunuyor', 'How your data is kept (Turkish)')],
-                    [$t('İletişim', 'Contact'), route('site.contact'), $t('Bize yaz', 'Write to us')],
-                    [$t('Görüşme planla', 'Book a call'), route('site.contact', ['konu' => 'gorusme']).'#form', $t('Paneli birlikte gezelim', 'Walk through the panel with us')],
+                    [$t('Hakkımızda', 'About us', 'Über uns'), $u('about'), $t('34Pazar\'ı kim yapıyor', 'Who builds 34Pazar', 'Wer hinter 34Pazar steht')],
+                    [$t('Güvenlik ve KVKK', 'Security and privacy', 'Sicherheit und Datenschutz'), $u('security'), $t('Verin nerede, nasıl korunuyor', 'Where your data is and how it is protected', 'Wo Ihre Daten liegen und wie sie geschützt sind')],
+                    [$t('İletişim', 'Contact', 'Kontakt'), $u('contact'), $t('Bize yaz', 'Write to us', 'Schreiben Sie uns')],
+                    [$t('Görüşme planla', 'Book a call', 'Gespräch vereinbaren'), $u('contact', null, ['konu' => 'gorusme']).'#form', $t('Paneli birlikte gezelim', 'See the panel with us', 'Wir zeigen Ihnen das Panel')],
                 ]],
-                $en ? null : ['title' => 'Hizmetler', 'links' => $links($serviceMenu ?? []), 'wide' => true],
-            ])),
-            'footer' => $en ? null : ['Bütün hizmetler', route('site.services')],
+                ['title' => $t('Hizmetler', 'Services', 'Leistungen'), 'links' => $links($serviceMenu ?? []), 'wide' => true],
+            ],
+            'footer' => [$t('Bütün hizmetler', 'All services', 'Alle Leistungen'), $u('services')],
         ],
-    ]);
+    ];
+    // TR'de yardım ve blog sayfalarının `SiteUrl` anahtarı yok; menüde "Kaynaklar" yanar.
+    $isCurrent = fn (array $match): bool => in_array($sitePage, $match, true)
+        || (in_array('faq', $match, true) && request()->routeIs('site.blog', 'site.blog.show', 'site.help', 'site.help.*'));
 @endphp
 <header class="site-header ust">
     <div class="wrap ust__sira">
-        <a href="{{ $en ? route('site.en.home') : route('home') }}" class="inline-flex min-h-11 shrink-0 items-center" aria-label="{{ $t('34Pazar ana sayfa', '34Pazar home') }}">
+        <a href="{{ $u('home') }}" class="inline-flex min-h-11 shrink-0 items-center" aria-label="{{ $t('34Pazar ana sayfa', '34Pazar home') }}">
             <img src="{{ asset('images/34pazar-logo.png') }}" alt="34Pazar" width="600" height="137" class="h-7 w-auto">
         </a>
 
         <nav aria-label="{{ $t('Ana gezinme', 'Main navigation') }}" class="ust__gezinme">
             <ul>
                 @foreach ($groups as $key => $group)
-                    @php $current = request()->routeIs(...$group['match']); @endphp
+                    @php $current = $isCurrent($group['match']); @endphp
                     @if (isset($group['url']))
                         <li class="flex items-center"><a href="{{ $group['url'] }}" class="nav-link ust__oge" @if ($current) aria-current="page" @endif>{{ $group['label'] }}</a></li>
                         @continue
@@ -105,7 +113,7 @@
                                             <ul>
                                                 @foreach ($column['channels'] ?? [] as $ch)
                                                     <li>
-                                                        <a href="{{ route('site.channel', $ch['code']) }}" class="mega-link">
+                                                        <a href="{{ $u('channel', $ch['code']) }}" class="mega-link">
                                                             @include('site.partials.channel-icon', ['ch' => $ch, 'size' => 'sm'])
                                                             <span class="font-semibold text-ink">{{ $ch['name'] }}</span>
                                                         </a>
@@ -155,7 +163,7 @@
         <nav aria-label="{{ $t('Mobil gezinme', 'Mobile navigation') }}" class="wrap pt-2 pb-6">
             @foreach ($groups as $group)
                 @if (isset($group['url']))
-                    <a href="{{ $group['url'] }}" class="menu-item" @if (request()->routeIs(...$group['match'])) aria-current="page" @endif>{{ $group['label'] }}</a>
+                    <a href="{{ $group['url'] }}" class="menu-item" @if ($isCurrent($group['match'])) aria-current="page" @endif>{{ $group['label'] }}</a>
                     @continue
                 @endif
                 <details class="mobile-group">
@@ -167,7 +175,7 @@
                             @endif
                             @foreach ($column['channels'] ?? [] as $ch)
                                 <li>
-                                    <a href="{{ route('site.channel', $ch['code']) }}" class="mobile-sub">
+                                    <a href="{{ $u('channel', $ch['code']) }}" class="mobile-sub">
                                         @include('site.partials.channel-icon', ['ch' => $ch, 'size' => 'sm'])
                                         <span>{{ $ch['name'] }}</span>
                                     </a>
@@ -183,6 +191,7 @@
                     </ul>
                 </details>
             @endforeach
+            @include('site.partials.dil-secici', ['class' => 'dil--mobil'])
             <div class="mt-6 grid gap-3">
                 @if ($loggedIn)
                     <a href="{{ url('/panel') }}" class="btn btn-primary w-full">{{ $t('Panele git', 'Open panel') }}</a>

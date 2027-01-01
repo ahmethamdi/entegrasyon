@@ -13,8 +13,8 @@
     varsa söylenir. Kanal, çözüm, hizmet ve yasal listeler denetleyiciden.
 --}}
 @php
-    $en = ($lang ?? 'tr') !== 'tr';
-    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
+    $tr = $lang === 'tr';
+    $t = \App\Support\Site\SiteText::picker($lang);
     $loggedIn = $isLoggedIn ?? false;
     $hasFree = collect($plans ?? [])->contains(fn ($p) => (float) $p['priceMonthly'] === 0.0);
     $email = config('site.contact_email');
@@ -23,31 +23,37 @@
     $logos = array_values(array_filter($channels ?? [], fn ($c) => $c['available'] && ($c['icon'] ?? null)));
 
     $main = [
-        [$t('Özellikler', 'Features'), route('site.features')],
-        [$t('Entegrasyonlar', 'Integrations'), route('site.channels')],
-        [$t('Fiyatlar', 'Pricing'), $en ? route('site.en.pricing') : route('site.pricing')],
-        $en ? ['Documentation', route('site.en', 'docs')] : ['Hizmetler', route('site.services')],
-        [$t('Blog', 'Blog'), route('site.blog')],
-        [$t('İletişim', 'Contact'), route('site.contact')],
+        [$t('Özellikler', 'Features', 'Funktionen'), $u('features')],
+        [$t('Entegrasyonlar', 'Integrations', 'Integrationen'), $u('channels')],
+        [$t('Fiyatlar', 'Pricing', 'Preise'), $u('pricing')],
+        [$t('Hizmetler', 'Services', 'Leistungen'), $u('services')],
+        $tr ? ['Blog', route('site.blog')] : [$t('', 'FAQ', 'Häufige Fragen'), $u('faq')],
+        [$t('İletişim', 'Contact', 'Kontakt'), $u('contact')],
     ];
 
     $pairs = fn (array $items): array => array_map(fn ($i) => [$i['label'], $i['url']], $items);
-    $rows = array_filter([
-        $t('Çözümler', 'Solutions') => $pairs($en ? \App\Support\Site\Solutions::menu('en') : ($problemMenu ?? [])),
-        $t('Hizmetler', 'Services') => $en ? [] : $pairs($serviceMenu ?? []),
-        $t('Destek', 'Support') => [
-            [$t('Kanal bağlama rehberleri', 'Channel guides (Turkish)'), route('site.help')],
-            [$t('Sık sorulanlar', 'FAQ'), $en ? route('site.en', 'faq') : route('site.faq')],
-            [$t('Belgeler (İngilizce)', 'Getting started'), $en ? route('site.en', 'getting-started') : route('site.en', 'docs')],
-            [$t('Sürüm notları (İngilizce)', 'Changelog'), route('site.en', 'changelog')],
+    $rows = [
+        $t('Çözümler', 'Solutions', 'Lösungen') => $pairs($problemMenu ?? []),
+        $t('Hizmetler', 'Services', 'Leistungen') => $pairs($serviceMenu ?? []),
+        // Blog ve yardım kılavuzu yalnız Türkçe; EN/DE'de listelenmez.
+        $t('Destek', 'Support', 'Hilfe') => $tr ? [
+            ['Kanal bağlama rehberleri', route('site.help')],
+            ['Sık sorulanlar', $u('faq')],
+            ['Belgeler (İngilizce)', route('site.en.docs')],
+            ['Sürüm notları (İngilizce)', route('site.en.changelog')],
+        ] : [
+            [$t('', 'Getting started', 'Erste Schritte'), $u('getting-started')],
+            [$t('', 'Documentation', 'Dokumentation'), $u('docs')],
+            [$t('', 'FAQ', 'Häufige Fragen'), $u('faq')],
+            [$t('', 'Changelog', 'Neuerungen'), $u('changelog')],
         ],
-        $t('Şirket', 'Company') => [
-            [$t('Hakkımızda', 'About'), route('site.about')],
-            [$t('Güvenlik ve KVKK', 'Security (Turkish)'), route('site.security')],
-            [$t('Görüşme planla', 'Book a call'), route('site.contact', ['konu' => 'gorusme']).'#form'],
+        $t('Şirket', 'Company', 'Unternehmen') => [
+            [$t('Hakkımızda', 'About us', 'Über uns'), $u('about')],
+            [$t('Güvenlik ve KVKK', 'Security and privacy', 'Sicherheit und Datenschutz'), $u('security')],
+            [$t('Görüşme planla', 'Book a call', 'Gespräch vereinbaren'), $u('contact', null, ['konu' => 'gorusme']).'#form'],
             ['34Devs', config('site.parent_url')],
         ],
-    ]);
+    ];
 @endphp
 <footer class="alt">
     <div class="alt__foto">
@@ -96,7 +102,7 @@
             <ul class="alt__logolar" aria-label="{{ $t('Bağlanan kanallar', 'Supported channels') }}">
                 @foreach ($logos as $ch)
                     <li>
-                        <a href="{{ route('site.channel', $ch['code']) }}" title="{{ $ch['name'] }}">
+                        <a href="{{ $u('channel', $ch['code']) }}" title="{{ $ch['name'] }}">
                             <img src="{{ $ch['icon'] }}" alt="{{ $ch['name'] }}" width="40" height="40" loading="lazy" decoding="async">
                         </a>
                     </li>

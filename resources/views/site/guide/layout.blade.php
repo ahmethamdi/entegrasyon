@@ -6,8 +6,6 @@
 --}}
 @extends('site.layout')
 
-@section('lang', 'en')
-@section('og_locale', 'en_GB')
 @section('title', $pageTitle)
 
 @section('content')

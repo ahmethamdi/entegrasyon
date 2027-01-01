@@ -15,7 +15,7 @@
 @extends('site.layout')
 
 @php
-    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
+    $t = \App\Support\Site\SiteText::picker($lang);
     $code = $channel['code'];
     $name = $channel['name'];
 
@@ -95,9 +95,9 @@
 
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
-        ['name' => $t('Ana sayfa', 'Home'), 'url' => route('home')],
-        ['name' => $t('Entegrasyonlar', 'Integrations'), 'url' => route('site.channels')],
-        ['name' => $name, 'url' => route('site.channel', $code)],
+        ['name' => $t('Ana sayfa', 'Home'), 'url' => $u('home')],
+        ['name' => $t('Entegrasyonlar', 'Integrations'), 'url' => $u('channels')],
+        ['name' => $name, 'url' => $u('channel', $code)],
     ]])
     @if (count($faqs))
         @include('site.partials.seo.faq', ['faqs' => $faqs])
@@ -110,7 +110,7 @@
             <div class="lg:col-span-6 lg:pb-16">
                 <nav aria-label="{{ $t('Konum', 'Breadcrumb') }}" class="text-sm text-ink-2">
                     <ol class="flex flex-wrap items-center gap-2">
-                        <li><a href="{{ route('site.channels') }}" class="link-u hover:text-ink">{{ $t('Entegrasyonlar', 'Integrations') }}</a></li>
+                        <li><a href="{{ $u('channels') }}" class="link-u hover:text-ink">{{ $t('Entegrasyonlar', 'Integrations') }}</a></li>
                         <li aria-hidden="true">/</li>
                         <li aria-current="page" class="font-semibold text-ink">{{ $name }}</li>
                     </ol>
@@ -145,7 +145,7 @@
                             <h3 class="heading-3">{{ $title }}</h3>
                             <p class="mt-2 max-w-[48ch]">{{ $body }}</p>
                             @if ($status)
-                                <p class="mt-3 text-sm font-semibold" data-status="{{ $status->value }}">{{ $status->publicLabel() }}</p>
+                                <p class="mt-3 text-sm font-semibold" data-status="{{ $status->value }}">{{ $status->publicLabel($lang) }}</p>
                             @endif
                         </div>
                         <div class="fk-crop mt-7">
@@ -159,7 +159,7 @@
                     <div class="border-t-2 border-ink pt-4">
                         <dt class="heading-3">{{ $title }}</dt>
                         @if ($status)
-                            <dd class="mt-1 text-sm font-semibold {{ $status->publicTone() === 'live' ? 'text-ok' : 'muted' }}" data-status="{{ $status->value }}">{{ $status->publicLabel() }}</dd>
+                            <dd class="mt-1 text-sm font-semibold {{ $status->publicTone() === 'live' ? 'text-ok' : 'muted' }}" data-status="{{ $status->value }}">{{ $status->publicLabel($lang) }}</dd>
                         @endif
                         <dd class="mt-2 muted">{{ $body }}</dd>
                     </div>
@@ -177,7 +177,7 @@
                 @if ($installOnly ?? false)
                     <ol class="fk-steps mt-8">
                         <li>
-                            <h3 class="heading-3">{{ $t("34Pazar uygulamasını {$name} mağazana kur", "Install the 34Pazar app in your {$name} store") }}</h3>
+                            <h3 class="heading-3">{{ $t("{$name} uygulamalarından Peaksite Pazaryeri'ni kur", "Install the Peaksite Pazaryeri app in your {$name} store") }}</h3>
                             <p class="mt-2 muted">{{ $form['help'] ?? $t("Kurulum bağlantısını bizden iste; adres ya da anahtar girmen gerekmez.", 'Ask us for the install link; you do not need to enter an address or a key.') }}</p>
                         </li>
                         <li>
@@ -189,10 +189,10 @@
                             <p class="mt-2 muted">{{ $t('Stok, fiyat ve ürün gönderimini Kanallar ekranında ayrı ayrı açıp kapatırsın.', 'Turn stock, price and product sending on or off separately on the Channels screen.') }}</p>
                         </li>
                     </ol>
-                    <p class="mt-8"><a href="{{ route('site.contact', ['konu' => 'destek']) }}#form" class="fk-link">{{ $t('Kurulumda yardım iste', 'Ask for help with the setup') }}</a></p>
+                    <p class="mt-8"><a href="{{ $u('contact', null, ['konu' => 'destek']) }}#form" class="fk-link">{{ $t('Kurulumda yardım iste', 'Ask for help with the setup') }}</a></p>
                 @elseif (! $connectable)
                     <p class="lead mt-4">{{ $t("{$name} bağlantısını seninle birlikte kuruyoruz. Mağazanı yaz, adımları gönderelim.", "We set up the {$name} connection together with you. Tell us about your store and we will send the steps.") }}</p>
-                    <a href="{{ route('site.contact', ['konu' => 'destek']) }}#form" class="btn btn-primary mt-6">{{ $t('Bize yaz', 'Contact us') }}</a>
+                    <a href="{{ $u('contact', null, ['konu' => 'destek']) }}#form" class="btn btn-primary mt-6">{{ $t('Bize yaz', 'Contact us') }}</a>
                 @else
                     <ol class="fk-steps mt-8">
                         <li>
@@ -227,8 +227,8 @@
                             </p>
                         </li>
                     </ol>
-                    @if ($hasGuide)
-                        <p class="mt-8"><a href="{{ route('site.help.channel', $code) }}" class="fk-link">{{ $t("{$name} bağlama rehberini aç", "Open the {$name} connection guide") }}</a></p>
+                    @if ($hasGuide && $lang === 'tr')
+                        <p class="mt-8"><a href="{{ route('site.help.channel', $code) }}" class="fk-link">{{ $t("{$name} bağlama rehberini aç", '') }}</a></p>
                     @endif
                 @endif
             </div>
@@ -256,7 +256,7 @@
                         </dl>
                     </div>
                     <p class="fk-trust mt-4 rounded-2xl px-6 py-5">{{ $t('Gizli anahtarlar kaydedildikten sonra panelde bir daha gösterilmez.', 'Secret keys are never shown in the panel again after saving.') }}
-                        <a href="{{ route('site.security') }}" class="font-semibold underline underline-offset-4">{{ $t('Verini nasıl koruyoruz', 'How we protect your data') }}</a></p>
+                        <a href="{{ $u('security') }}" class="font-semibold underline underline-offset-4">{{ $t('Verini nasıl koruyoruz', 'How we protect your data') }}</a></p>
                 </div>
             @else
                 <div class="lg:col-span-6 lg:pt-2">
@@ -278,7 +278,7 @@
             <div class="wrap grid gap-8 lg:grid-cols-12 lg:gap-14">
                 <div class="lg:col-span-4">
                     <h2 id="kanal-sss-h2" class="heading-2">{{ $t("{$name} hakkında sık sorulanlar", "Questions about {$name}") }}</h2>
-                    <p class="mt-4 muted">{{ $t('Cevabı burada yoksa', 'Not answered here?') }} <a href="{{ route('site.contact') }}" class="fk-link">{{ $t('bize yaz', 'Contact us') }}</a></p>
+                    <p class="mt-4 muted">{{ $t('Cevabı burada yoksa', 'Not answered here?') }} <a href="{{ $u('contact') }}" class="fk-link">{{ $t('bize yaz', 'Contact us') }}</a></p>
                 </div>
                 <div class="fk-faq lg:col-span-8">
                     @include('site.partials.faq', ['faqs' => $faqs, 'openFirst' => true])
@@ -292,10 +292,10 @@
         <section class="wrap pb-16 lg:pb-20" aria-labelledby="diger-kanal-h2">
             <h2 id="diger-kanal-h2" class="heading-2">{{ $t("{$name} ile birlikte bağlayabileceğin kanallar", "Channels you can connect alongside {$name}") }}</h2>
             <div class="mt-7">
-                @include('site.partials.channel-list', ['channels' => $others, 'mini' => true, 'lang' => $lang ?? 'tr'])
+                @include('site.partials.channel-list', ['channels' => $others, 'mini' => true])
             </div>
         </section>
     @endif
 
-    @include('site.partials.cta', ['lang' => $lang ?? 'tr'])
+    @include('site.partials.cta')
 @endsection

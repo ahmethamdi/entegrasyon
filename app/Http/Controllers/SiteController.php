@@ -21,6 +21,8 @@ use App\Support\Site\ContactForm;
 use App\Support\Site\Faq;
 use App\Support\Site\Services;
 use App\Support\Site\SiteProof;
+use App\Support\Site\SiteText;
+use App\Support\Site\SiteUrl;
 use App\Support\Site\Solutions;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -55,35 +57,46 @@ final class SiteController extends Controller
         'privacy' => 'Privacy Policy (English)',
     ];
 
-    public function home(Request $request): View
+    /**
+     * EN/DE alt bilgisindeki yasal bağlantılar. Metinler Türkçedir (gizlilik
+     * İngilizce de var) ve hukuk metni burada ÇEVRİLMEZ; bağlantı sayfanın
+     * dilini açıkça yazar ki ziyaretçi habersiz Türkçe sayfaya düşmesin.
+     */
+    private const LEGAL_LINKS = [
+        'en' => [
+            'kunye' => 'Legal notice (Turkish)',
+            'privacy' => 'Privacy Policy',
+            'cerez' => 'Cookie policy (Turkish)',
+            'kullanim-kosullari' => 'Terms of use (Turkish)',
+            'mesafeli-satis' => 'Distance service contract (Turkish)',
+        ],
+        'de' => [
+            'kunye' => 'Impressum (Türkisch)',
+            'privacy' => 'Datenschutz (Englisch)',
+            'cerez' => 'Cookies (Türkisch)',
+            'kullanim-kosullari' => 'Nutzungsbedingungen (Türkisch)',
+            'mesafeli-satis' => 'Fernabsatzvertrag (Türkisch)',
+        ],
+    ];
+
+    public function home(Request $request, string $lang = 'tr'): View
     {
-        return $this->page('site.home', $request);
+        return $this->page('site.home', $request, $lang, 'home');
     }
 
-    /** Ana sayfanın İngilizcesi — aynı şablon, `lang` = en. */
-    public function homeEn(Request $request): View
+    public function features(Request $request, string $lang = 'tr'): View
     {
-        return $this->page('site.home', $request, ['lang' => 'en']);
+        return $this->page('site.features', $request, $lang, 'features');
     }
 
-    public function features(Request $request): View
+    public function pricing(Request $request, string $lang = 'tr'): View
     {
-        return $this->page('site.features', $request);
+        return $this->page('site.pricing', $request, $lang, 'pricing');
     }
 
-    public function pricing(Request $request): View
+    public function channels(Request $request, string $lang = 'tr'): View
     {
-        return $this->page('site.pricing', $request);
-    }
-
-    public function pricingEn(Request $request): View
-    {
-        return $this->page('site.pricing', $request, ['lang' => 'en']);
-    }
-
-    public function channels(Request $request): View
-    {
-        return $this->page('site.channels', $request);
+        return $this->page('site.channels', $request, $lang, 'channels');
     }
 
     /**
@@ -93,7 +106,7 @@ final class SiteController extends Controller
      * için sayfa açmak desteklemediğimiz bir şeyi destekliyormuş gibi
      * arama sonucuna çıkarırdı.
      */
-    public function channel(Request $request, string $channel): View
+    public function channel(Request $request, string $channel, string $lang = 'tr'): View
     {
         $type = ChannelType::query()->where('code', $channel)->first(['code', 'name', 'kind', 'adapter_class', 'is_active']);
 
@@ -105,75 +118,78 @@ final class SiteController extends Controller
         // (`ChannelConnectForm`, /yardim rehberiyle aynı kaynak); ortak
         // sorular panel yardımından. Ayrı metin yazılmaz.
         $defined = ChannelConnectForm::isDefined($type->code);
+        // Form ve yardım metni `__()` ile çevrilir; dil metinden ÖNCE kurulmalı.
+        app()->setLocale($lang);
 
-        return $this->page('site.channel', $request, [
+        return $this->page('site.channel', $request, $lang, ['channel', $type->code], [
             'channel' => $this->presentChannel($type),
             'form' => $defined ? ChannelConnectForm::present($type->code) : null,
             'installOnly' => $defined && ChannelConnectForm::installOnly($type->code),
             'hasGuide' => $this->hasGuide($type->code),
             'channelFaqs' => HelpController::channelQuestions(),
-            'legend' => SiteProof::legend(),
         ]);
     }
 
-    public function about(Request $request): View
+    public function about(Request $request, string $lang = 'tr'): View
     {
-        return $this->page('site.about', $request);
+        return $this->page('site.about', $request, $lang, 'about');
     }
 
     /**
-     * /iletisim — bilgiler + form (site sprint 1). `?konu=` ve `?hizmet=`
+     * İletişim: bilgiler + form (site sprint 1). `?konu=` ve `?hizmet=`
      * formu ön seçili açar ("Görüşme planla", hizmetlerin "Teklif al"ı);
      * tanınmayan değer sessizce yok sayılır.
      */
-    public function contact(Request $request): View
+    public function contact(Request $request, string $lang = 'tr'): View
     {
         $topic = (string) $request->query('konu', '');
         $service = (string) $request->query('hizmet', '');
 
-        return $this->page('site.contact', $request, [
-            'topics' => ContactForm::TOPICS,
-            'services' => Services::all(),
+        return $this->page('site.contact', $request, $lang, 'contact', [
+            'topics' => ContactForm::topics($lang),
+            'services' => Services::all($lang),
             'presetTopic' => array_key_exists($topic, ContactForm::TOPICS) ? $topic : null,
             'presetService' => array_key_exists($service, Services::all()) ? $service : null,
             'formStamp' => FormShield::stamp(ContactForm::FORM),
         ]);
     }
 
-    /** /hizmetler — 34Devs'in 34Pazar çevresinde verdiği hizmetler. */
-    public function services(Request $request): View
+    /** Hizmetler: 34Devs'in 34Pazar çevresinde verdiği işler. */
+    public function services(Request $request, string $lang = 'tr'): View
     {
-        return $this->page('site.services.index', $request, ['services' => Services::all()]);
+        return $this->page('site.services.index', $request, $lang, 'services', ['services' => Services::all($lang)]);
     }
 
-    /** /hizmetler/{slug} — yalnız ayrı sayfası olan hizmet; diğerleri 404. */
-    public function service(Request $request, string $slug): View
+    /** Yalnız ayrı sayfası olan hizmet; diğerleri 404. */
+    public function service(Request $request, string $slug, string $lang = 'tr'): View
     {
-        $service = Services::find($slug);
+        $service = Services::find($slug, $lang);
 
         abort_if($service === null || ! $service['detail'], 404);
 
-        return $this->page("site.services.{$slug}", $request, ['service' => $service]);
+        return $this->page("site.services.{$service['slug']}", $request, $lang, ['service', $service['slug']], ['service' => $service]);
     }
 
-    /** /sss — genel sorular (ana sayfadaki kısa listenin tamamı, `Faq`). */
-    public function faq(Request $request): View
+    /** Genel sorular (ana sayfadaki kısa listenin tamamı, `Faq`). */
+    public function faq(Request $request, string $lang = 'tr'): View
     {
-        return $this->page('site.faq', $request, [
-            'faqs' => Faq::general($this->planList(), $this->channelList()),
+        app()->setLocale($lang);
+
+        return $this->page('site.faq', $request, $lang, 'faq', [
+            'faqs' => Faq::general($this->planList($lang), $this->channelList(), $lang),
             'channelFaqs' => HelpController::channelQuestions(),
         ]);
     }
 
-    /** /guvenlik — yalnız kodda/altyapıda doğrulanan güvenlik ve KVKK olguları. */
-    public function security(Request $request): View
+    /** Yalnız kodda/altyapıda doğrulanan güvenlik ve kişisel veri olguları. */
+    public function security(Request $request, string $lang = 'tr'): View
     {
-        return $this->page('site.security', $request);
+        return $this->page('site.security', $request, $lang, 'security');
     }
 
     public function blogIndex(Request $request, Blog $blog): View
     {
-        return $this->page('site.blog.index', $request, ['posts' => $blog->all()]);
+        return $this->page('site.blog.index', $request, 'tr', null, ['posts' => $blog->all()]);
     }
 
     public function blogShow(Request $request, Blog $blog, string $slug): View
@@ -182,39 +198,25 @@ final class SiteController extends Controller
 
         abort_if($post === null, 404);
 
-        return $this->page('site.blog.show', $request, ['post' => $post, 'related' => $blog->related($post, 3)]);
+        return $this->page('site.blog.show', $request, 'tr', null, ['post' => $post, 'related' => $blog->related($post, 3)]);
     }
 
     /**
-     * İngilizce yardım sayfaları (Shopify App Store listelemesindeki FAQ,
-     * Changelog, Tutorial, Documentation bağlantıları). Tanıtım sitesi
-     * Türkçedir; bu sayfalar yalnız uygulamayı kullanan satıcı içindir.
+     * Kullanım sayfaları (EN · DE): başlangıç, belgeler, sürüm notları.
+     * Türkçe karşılıkları /yardim altında ayrı içeriktir.
      */
-    public const ENGLISH_PAGES = [
-        'getting-started' => 'Getting started',
-        'docs' => 'Documentation',
-        'faq' => 'FAQ',
-        'changelog' => 'Changelog',
+    public const GUIDE_PAGES = [
+        'getting-started' => ['en' => 'Getting started', 'de' => 'Erste Schritte'],
+        'docs' => ['en' => 'Documentation', 'de' => 'Dokumentation'],
+        'changelog' => ['en' => 'Changelog', 'de' => 'Neuerungen'],
     ];
 
-    /** Çözüm sayfası (TR) — yalnız `resources/content/solutions.php`'deki çözümler. */
-    public function solution(Request $request, string $slug): View
+    /** Çözüm sayfası: özellik (`solutions.php`) ya da iş sorunu (`problems.php`). */
+    public function solution(Request $request, string $slug, string $lang = 'tr'): View
     {
-        return $this->solutionPage($request, $slug, 'tr');
-    }
-
-    /** Çözüm sayfası (EN). */
-    public function solutionEn(Request $request, string $slug): View
-    {
-        return $this->solutionPage($request, $slug, 'en');
-    }
-
-    private function solutionPage(Request $request, string $slug, string $lang): View
-    {
-        // Site sprint 1 · iş sorununa göre sayfalar aynı adres alanında (yalnız TR).
-        $problem = $lang === 'tr' ? Solutions::findProblem($slug) : null;
+        $problem = Solutions::findProblem($slug, $lang);
         if ($problem !== null) {
-            return $this->page('site.problem', $request, [
+            return $this->page('site.problem', $request, $lang, ['solution', $problem['slug']], [
                 'problem' => $problem,
                 'proofRows' => $this->proofRows($problem['proof']),
                 'proofServices' => array_values(array_filter(
@@ -228,25 +230,18 @@ final class SiteController extends Controller
 
         abort_if($solution === null, 404);
 
-        return $this->page('site.solution', $request, [
-            'lang' => $lang,
+        return $this->page('site.solution', $request, $lang, ['solution', $solution['slug']], [
             'solution' => $solution,
             'copy' => $solution[$lang],
             'solutionChannels' => Solutions::channels($solution),
-            'alternate' => [
-                'tr' => route('site.solution', $solution['slug']),
-                'en' => route('site.en.solution', $solution['en_slug']),
-            ],
         ]);
     }
 
-    public function english(Request $request, string $page): View
+    public function guide(Request $request, string $lang = 'en', string $guide = 'docs'): View
     {
-        abort_unless(array_key_exists($page, self::ENGLISH_PAGES), 404);
-
-        return $this->page("site.en.{$page}", $request, [
-            'pageTitle' => self::ENGLISH_PAGES[$page],
-            'englishPages' => self::ENGLISH_PAGES,
+        return $this->page("site.guide.{$guide}", $request, $lang, $guide, [
+            'pageTitle' => self::GUIDE_PAGES[$guide][$lang],
+            'guidePages' => array_map(fn (array $titles): string => $titles[$lang], self::GUIDE_PAGES),
         ]);
     }
 
@@ -254,7 +249,8 @@ final class SiteController extends Controller
     {
         abort_unless(array_key_exists($page, self::LEGAL_PAGES), 404);
 
-        return $this->page("site.legal.{$page}", $request, ['legalTitle' => self::LEGAL_PAGES[$page]]);
+        // Gizlilik metninin İngilizcesi İngilizce menüyle açılır; metin değişmez.
+        return $this->page("site.legal.{$page}", $request, $page === 'privacy' ? 'en' : 'tr', null, ['legalTitle' => self::LEGAL_PAGES[$page]]);
     }
 
     /**
@@ -272,7 +268,7 @@ final class SiteController extends Controller
      */
     public function helpIndex(Request $request): View
     {
-        return $this->page('site.help.index', $request, [
+        return $this->page('site.help.index', $request, 'tr', null, [
             'articles' => $this->helpArticles()->all(),
             'guides' => array_values(array_filter($this->channelList(), fn (array $c): bool => $this->hasGuide($c['code']))),
         ]);
@@ -291,13 +287,13 @@ final class SiteController extends Controller
 
             abort_if($article === null, 404);
 
-            return $this->page('site.help.article', $request, [
+            return $this->page('site.help.article', $request, 'tr', null, [
                 'post' => $article,
                 'related' => $articles->related($article, 3),
             ]);
         }
 
-        return $this->page('site.help.channel', $request, [
+        return $this->page('site.help.channel', $request, 'tr', null, [
             'channel' => $this->presentChannel($type),
             'form' => ChannelConnectForm::present($type->code),
             'installOnly' => ChannelConnectForm::installOnly($type->code),
@@ -321,35 +317,25 @@ final class SiteController extends Controller
 
     public function sitemap(Blog $blog): Response
     {
-        $urls = [
-            ['loc' => route('home'), 'lastmod' => null],
-            ['loc' => route('site.en.home'), 'lastmod' => null],
-            ['loc' => route('site.features'), 'lastmod' => null],
-            ['loc' => route('site.pricing'), 'lastmod' => null],
-            ['loc' => route('site.en.pricing'), 'lastmod' => null],
-            ['loc' => route('site.channels'), 'lastmod' => null],
-            ['loc' => route('site.about'), 'lastmod' => null],
-            ['loc' => route('site.contact'), 'lastmod' => null],
-            ['loc' => route('site.blog'), 'lastmod' => null],
-            ['loc' => route('site.services'), 'lastmod' => null],
-            ['loc' => route('site.faq'), 'lastmod' => null],
-            ['loc' => route('site.security'), 'lastmod' => null],
-        ];
+        // Üç dilde var olan her sayfa `SiteUrl`'den; yeni sayfa kendiliğinden girer.
+        $pages = [];
+        foreach (array_keys(SiteUrl::PAGES) as $page) {
+            $pages = [...$pages, ...match ($page) {
+                'channel' => array_map(fn (array $c): array => [$page, $c['code']], $this->channelList()),
+                'solution' => array_map(fn (string $slug): array => [$page, $slug], [...array_keys(Solutions::all()), ...array_keys(Solutions::problems())]),
+                'service' => array_map(fn (string $slug): array => [$page, $slug], array_keys(array_filter(Services::all(), fn (array $s): bool => $s['detail']))),
+                default => [[$page, null]],
+            }];
+        }
 
-        foreach (Services::all() as $slug => $service) {
-            if ($service['detail']) {
-                $urls[] = ['loc' => route('site.service', $slug), 'lastmod' => null];
+        $urls = [];
+        foreach ($pages as [$page, $param]) {
+            foreach (SiteUrl::alternates($page, $param) as $url) {
+                $urls[] = ['loc' => $url, 'lastmod' => null];
             }
         }
 
-        foreach (array_keys(Solutions::problems()) as $slug) {
-            $urls[] = ['loc' => route('site.solution', $slug), 'lastmod' => null];
-        }
-
-        foreach ($this->channelList() as $channel) {
-            $urls[] = ['loc' => route('site.channel', $channel['code']), 'lastmod' => null];
-        }
-
+        $urls[] = ['loc' => route('site.blog'), 'lastmod' => null];
         $urls[] = ['loc' => route('site.help'), 'lastmod' => null];
         foreach ($this->channelList() as $channel) {
             if ($this->hasGuide($channel['code'])) {
@@ -358,11 +344,6 @@ final class SiteController extends Controller
         }
         foreach ($this->helpArticles()->all() as $article) {
             $urls[] = ['loc' => route('site.help.channel', $article->slug), 'lastmod' => $article->updatedAt ?? $article->publishedAt];
-        }
-
-        foreach (Solutions::all() as $slug => $solution) {
-            $urls[] = ['loc' => route('site.solution', $slug), 'lastmod' => null];
-            $urls[] = ['loc' => route('site.en.solution', $solution['en_slug']), 'lastmod' => null];
         }
 
         foreach ($blog->all() as $post) {
@@ -415,21 +396,34 @@ final class SiteController extends Controller
 
     // ─────────────────────────────────────────────────── ortak veri
 
-    /** @param array<string, mixed> $data */
-    private function page(string $view, Request $request, array $data = []): View
+    /**
+     * @param  string|array{0: string, 1: string}|null  $sayfa  `SiteUrl` sayfa anahtarı (ya da [anahtar, parametre]); yalnız Türkçe olan sayfada null
+     * @param  array<string, mixed>  $data
+     */
+    private function page(string $view, Request $request, string $lang, string|array|null $sayfa, array $data = []): View
     {
+        // `__()` metinleri (bağlantı formu, yardım soruları) ve tarih biçimi sayfanın dilinde.
+        app()->setLocale($lang);
+
+        [$key, $param] = [...(array) ($sayfa ?? [null]), null];
+        $alternates = SiteUrl::alternates($key, $param);
+
         return view($view, [
-            'plans' => $this->planList(),
+            'plans' => $this->planList($lang),
             'channels' => $this->channelList(),
             'isLoggedIn' => $request->user() !== null,
             // S12 · "Demoyu incele" yalnız demo kuruluysa (bağlantı 404 vermesin).
             'demoAvailable' => (bool) config('entegrasyon.demo.enabled')
                 && Cache::remember(DemoAccount::SITE_CACHE_KEY, 600, fn (): bool => DemoAccount::user() !== null),
-            'legalPages' => self::LEGAL_PAGES,
-            'lang' => 'tr',
-            'solutionMenu' => Solutions::menu(($data['lang'] ?? 'tr') === 'en' ? 'en' : 'tr'),
-            'problemMenu' => Solutions::problemMenu(),
-            'serviceMenu' => Services::menu(),
+            'legalPages' => self::LEGAL_LINKS[$lang] ?? self::LEGAL_PAGES,
+            'lang' => $lang,
+            'u' => SiteUrl::picker($lang),
+            'sitePage' => $key,
+            'alternates' => $alternates,
+            'languages' => SiteUrl::switcher($alternates),
+            'solutionMenu' => Solutions::menu($lang),
+            'problemMenu' => Solutions::problemMenu($lang),
+            'serviceMenu' => Services::menu($lang),
             ...$data,
         ]);
     }
@@ -442,7 +436,7 @@ final class SiteController extends Controller
      *
      * @return list<array{code: string, name: string, priceMonthly: string, currency: string, productLimit: int|null, channelLimit: int|null, hasInvoiceLimit: bool, invoiceLimit: int|null, hasUserLimit: bool, userLimit: int|null, showAi: bool, aiLimit: int|null}>
      */
-    private function planList(): array
+    private function planList(string $lang): array
     {
         $ai = AiFeature::enabled();
 
@@ -452,7 +446,7 @@ final class SiteController extends Controller
             ->get(['code', 'name', 'price_monthly', 'currency', 'limits'])
             ->map(fn (Plan $plan): array => [
                 'code' => $plan->code,
-                'name' => $plan->name,
+                'name' => SiteText::planName($plan->code, $plan->name, $lang),
                 'priceMonthly' => (string) $plan->price_monthly,
                 'currency' => $plan->currency ?? 'TRY',
                 'productLimit' => $plan->limits['products'] ?? null,

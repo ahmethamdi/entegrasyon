@@ -27,4 +27,58 @@ final class SiteText
             default => $tr,
         };
     }
+
+    /** Dilin kendi adı (dil seçici) ve Open Graph yerel kodu. */
+    public const NAMES = ['tr' => 'Türkçe', 'en' => 'English', 'de' => 'Deutsch'];
+
+    public const OG_LOCALES = ['tr' => 'tr_TR', 'en' => 'en_US', 'de' => 'de_DE'];
+
+    /**
+     * Paket adının çevirisi YALNIZ görünümdedir: veritabanındaki ad (panel,
+     * fatura) Türkçe kalır. Listede olmayan paket kendi adıyla yazılır.
+     */
+    private const PLAN_NAMES = [
+        'en' => ['free' => 'Free', 'starter' => 'Starter', 'pro' => 'Professional', 'business' => 'Business'],
+        'de' => ['free' => 'Kostenlos', 'starter' => 'Starter', 'pro' => 'Professional', 'business' => 'Business'],
+    ];
+
+    public static function planName(string $code, string $name, string $lang): string
+    {
+        return self::PLAN_NAMES[$lang][$code] ?? $name;
+    }
+
+    /** Sayı biçimi: TR ve DE 5.000 · EN 5,000. */
+    public static function number(float|int $value, string $lang, int $decimals = 0): string
+    {
+        return $lang === 'en'
+            ? number_format($value, $decimals, '.', ',')
+            : number_format($value, $decimals, ',', '.');
+    }
+
+    /** Aylık tutar: TR/DE "1.499 ₺", EN "₺1,499". TRY dışında simge uydurulmaz, kod yazılır. */
+    public static function money(string $amount, string $currency, string $lang): string
+    {
+        $value = (float) $amount;
+        $number = self::number($value, $lang, floor($value) === $value ? 0 : 2);
+
+        return match (true) {
+            $currency !== 'TRY' => "{$number} {$currency}",
+            $lang === 'en' => "₺{$number}",
+            default => "{$number} ₺",
+        };
+    }
+
+    /**
+     * Ad listesi: "A, B ve C".
+     *
+     * @param  list<string>  $names
+     */
+    public static function join(array $names, string $lang): string
+    {
+        $last = array_pop($names);
+
+        return $names === []
+            ? (string) $last
+            : implode(', ', $names).' '.self::picker($lang)('ve', 'and', 'und').' '.$last;
+    }
 }

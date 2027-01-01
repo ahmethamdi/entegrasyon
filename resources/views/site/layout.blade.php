@@ -10,15 +10,15 @@
     Panelin CSS/JS'i (app.css, app.js, Vue) burada YÜKLENMEZ: tanıtım
     sayfası yalnız kendi küçük dosyalarını indirir, ilk boyama hızlı olur.
 
-    DİL: üst menü ve alt bilgi sayfanın `@section('lang')` diliyle yazılır;
-    İngilizce belge sayfalarında Türkçe menü durmaz.
+    DİL (TR · EN · DE): `$lang` denetleyiciden gelir; üst menü, alt bilgi,
+    og:locale ve hreflang ondan yazılır. hreflang `$alternates`'ten
+    (`SiteUrl`), görünümde elle yazılmaz: iki yönlü ve eksiksiz kalsın.
 --}}
 @php
-    $siteLang = trim($__env->yieldContent('lang')) ?: ($lang ?? 'tr');
-    $siteText = \App\Support\Site\SiteText::picker($siteLang);
+    $siteText = \App\Support\Site\SiteText::picker($lang);
 @endphp
 <!DOCTYPE html>
-<html lang="@yield('lang', 'tr')">
+<html lang="{{ $lang }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,8 +26,14 @@
     <meta name="description" content="@yield('description')">
     <meta name="google-site-verification" content="ZdqZyhjTplIROutinsk_NYi2f2J5i1VHpybCIQxoHUQ" />
     <link rel="canonical" href="@hasSection('canonical')@yield('canonical')@else{{ url()->current() }}@endif">
+    @if (count($alternates) > 1)
+        @foreach ($alternates as $code => $url)
+            <link rel="alternate" hreflang="{{ $code }}" href="{{ $url }}">
+        @endforeach
+        <link rel="alternate" hreflang="x-default" href="{{ $alternates['tr'] ?? $alternates['en'] }}">
+    @endif
     <meta property="og:type" content="website">
-    <meta property="og:locale" content="@yield('og_locale', 'tr_TR')">
+    <meta property="og:locale" content="{{ \App\Support\Site\SiteText::OG_LOCALES[$lang] }}">
     <meta property="og:site_name" content="34Pazar">
     <meta property="og:title" content="@yield('title')">
     <meta property="og:description" content="@yield('description')">
@@ -45,12 +51,18 @@
 </head>
 <body>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-ink focus:px-4 focus:py-3 focus:font-semibold focus:text-white">
-        {{ $siteText('İçeriğe geç', 'Skip to content') }}
+        {{ $siteText('İçeriğe geç', 'Skip to content', 'Zum Inhalt springen') }}
     </a>
-    @include('site.partials.header', ['lang' => $siteLang])
+    @push('dil-secici')
+        @include('site.partials.dil-secici', ['class' => 'dil--ust'])
+    @endpush
+    @push('dil-secici-alt')
+        @include('site.partials.dil-secici', ['class' => 'dil--alt'])
+    @endpush
+    @include('site.partials.header')
     <main id="main">
         @yield('content')
     </main>
-    @include('site.partials.footer', ['lang' => $siteLang])
+    @include('site.partials.footer')
 </body>
 </html>

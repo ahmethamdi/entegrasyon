@@ -8,6 +8,8 @@ use App\Mail\ContactMessageMail;
 use App\Support\Security\FormShield;
 use App\Support\Site\ContactForm;
 use App\Support\Site\Services;
+use App\Support\Site\SiteText;
+use App\Support\Site\SiteUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -31,10 +33,14 @@ use Throwable;
  */
 final class ContactMessageController extends Controller
 {
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, string $lang = 'tr'): RedirectResponse
     {
+        // Doğrulama ve bot kalkanı mesajları formun dilinde; kayıt ve e-posta Türkçe kalır.
+        app()->setLocale($lang);
+        $t = SiteText::picker($lang);
+
         if (! FormShield::admit(ContactForm::FORM, $request)) {
-            return $this->done();
+            return $this->done($lang);
         }
 
         $data = $request->validate([
@@ -45,14 +51,14 @@ final class ContactMessageController extends Controller
             'service' => ['nullable', 'string', Rule::in(array_keys(Services::all()))],
             'message' => ['required', 'string', 'min:10', 'max:5000'],
         ], [
-            'phone.regex' => 'Telefon numarasında yalnız rakam, boşluk ve + ( ) - kullanılabilir.',
+            'phone.regex' => $t('Telefon numarasında yalnız rakam, boşluk ve + ( ) - kullanılabilir.', 'A phone number may only contain digits, spaces and + ( ) -.', 'Eine Telefonnummer darf nur Ziffern, Leerzeichen und + ( ) - enthalten.'),
         ], [
-            'name' => 'ad',
-            'email' => 'e-posta',
-            'phone' => 'telefon',
-            'topic' => 'konu',
-            'service' => 'hizmet',
-            'message' => 'mesaj',
+            'name' => $t('ad', 'name', 'Name'),
+            'email' => $t('e-posta', 'email', 'E-Mail'),
+            'phone' => $t('telefon', 'phone', 'Telefon'),
+            'topic' => $t('konu', 'topic', 'Thema'),
+            'service' => $t('hizmet', 'service', 'Leistung'),
+            'message' => $t('mesaj', 'message', 'Nachricht'),
         ]);
 
         $row = [
@@ -77,11 +83,11 @@ final class ContactMessageController extends Controller
             Log::warning('contact_form.mail_failed', ['id' => $id, 'error' => $e::class]);
         }
 
-        return $this->done();
+        return $this->done($lang);
     }
 
-    private function done(): RedirectResponse
+    private function done(string $lang): RedirectResponse
     {
-        return redirect()->to(route('site.contact').'#form')->with('contact_sent', true);
+        return redirect()->to(SiteUrl::find('contact', $lang).'#form')->with('contact_sent', true);
     }
 }

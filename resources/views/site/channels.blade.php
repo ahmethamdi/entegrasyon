@@ -10,11 +10,10 @@
 @extends('site.layout')
 
 @php
-    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
+    $t = \App\Support\Site\SiteText::picker($lang);
     $available = array_values(array_filter($channels, fn ($c) => $c['available']));
     $names = array_column($available, 'name');
-    $and = $t('ve', 'and');
-    $list = count($names) > 1 ? implode(', ', array_slice($names, 0, -1))." {$and} ".end($names) : implode('', $names);
+    $list = \App\Support\Site\SiteText::join($names, $lang);
     $description = $list
         ? $t("{$list} entegrasyonu: stok, fiyat, sipariş ve ürün tek panelden.", "{$list}: stock, prices, orders and products from one panel.")
         : $t('Pazaryeri ve e-ticaret entegrasyonları: stok, fiyat, sipariş ve ürün tek panelden.', 'Marketplace and online store integrations: stock, prices, orders and products from one panel.');
@@ -61,8 +60,8 @@
 
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
-        ['name' => $t('Ana sayfa', 'Home'), 'url' => route('home')],
-        ['name' => $t('Entegrasyonlar', 'Integrations'), 'url' => route('site.channels')],
+        ['name' => $t('Ana sayfa', 'Home'), 'url' => $u('home')],
+        ['name' => $t('Entegrasyonlar', 'Integrations'), 'url' => $u('channels')],
     ]])
 @endpush
 
@@ -74,13 +73,13 @@
                 <p class="mt-5 max-w-[46ch] text-lg">{{ $t('Pazaryerlerini ve kendi mağazanı bağla. Stok, fiyat ve siparişler tek yerden yürür.', 'Connect your marketplaces and your own store. Stock, prices and orders run from one place.') }}</p>
                 <div class="mt-7 flex flex-wrap gap-3">
                     <a href="{{ $isLoggedIn ? url('/panel') : route('register') }}" class="btn btn-light btn-lg !text-ink">{{ $isLoggedIn ? $t('Panele git', 'Open panel') : $t('Ücretsiz dene', 'Try free') }}</a>
-                    <a href="{{ route('site.pricing') }}" class="btn btn-ghost-light btn-lg">{{ $t('Paketleri gör', 'See plans') }}</a>
+                    <a href="{{ $u('pricing') }}" class="btn btn-ghost-light btn-lg">{{ $t('Paketleri gör', 'See plans') }}</a>
                 </div>
             </div>
             @if (count($available))
                 <ul class="fk-wall lg:col-span-6">
                     @foreach ([...$local, ...$stores, ...$abroad, ...$erps] as $ch)
-                        <li><a href="{{ route('site.channel', $ch['code']) }}" aria-label="{{ $ch['name'] }}">@include('site.partials.channel-icon', ['ch' => $ch, 'size' => 'lg'])</a></li>
+                        <li><a href="{{ $u('channel', $ch['code']) }}" aria-label="{{ $ch['name'] }}">@include('site.partials.channel-icon', ['ch' => $ch, 'size' => 'lg'])</a></li>
                     @endforeach
                 </ul>
             @endif
@@ -101,7 +100,7 @@
                     <p class="{{ $loop->first ? 'max-w-[34ch]' : 'mt-3' }} text-ink-2">{{ $text }}</p>
                 </div>
                 <div class="{{ $loop->first ? 'mt-7' : 'lg:col-span-8' }}">
-                    @include('site.partials.channel-list', ['channels' => $items, 'min' => $loop->first ? '19rem' : '17rem', 'lang' => $lang ?? 'tr'])
+                    @include('site.partials.channel-list', ['channels' => $items, 'min' => $loop->first ? '19rem' : '17rem'])
                 </div>
             </section>
         @endforeach
@@ -130,7 +129,7 @@
                             @foreach ([...$local, ...$stores, ...$abroad, ...$erps] as $ch)
                                 <tr role="row">
                                     <th scope="row">
-                                        <a href="{{ route('site.channel', $ch['code']) }}" class="flex items-center gap-3 font-semibold hover:underline">
+                                        <a href="{{ $u('channel', $ch['code']) }}" class="flex items-center gap-3 font-semibold hover:underline">
                                             @include('site.partials.channel-icon', ['ch' => $ch, 'size' => 'md']){{ $ch['name'] }}
                                         </a>
                                     </th>
@@ -149,7 +148,7 @@
                     </table>
                 </div>
                 <p class="mt-6 text-lg">{{ $t('Sattığın kanal listede yok mu?', 'Is your channel missing?') }}
-                    <a href="{{ route('site.contact') }}" class="fk-link">{{ $t('Hangisi olduğunu bize yaz', 'Tell us which one') }}</a></p>
+                    <a href="{{ $u('contact') }}" class="fk-link">{{ $t('Hangisi olduğunu bize yaz', 'Tell us which one') }}</a></p>
             </div>
         </section>
     @endif
@@ -176,5 +175,5 @@
         </div>
     </section>
 
-    @include('site.partials.cta', ['lang' => $lang ?? 'tr'])
+    @include('site.partials.cta')
 @endsection

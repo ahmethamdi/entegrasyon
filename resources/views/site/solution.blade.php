@@ -1,5 +1,5 @@
 {{--
-    Çözüm sayfası — TR (/cozumler/{slug}) ve EN (/en/solutions/{slug}).
+    Çözüm sayfası: /cozumler/{slug}, /en/solutions/{slug}, /de/loesungen/{slug}.
     Metin `resources/content/solutions.php`, kadrajlar ve zemin rengi
     `resources/content/page-shots.php`; kanal listesi adaptör yeteneğinden
     (`Solutions::channels`) ve matristen (`SiteProof`): çalışmayan kanal
@@ -8,8 +8,7 @@
 @extends('site.layout')
 
 @php
-    $en = $lang === 'en';
-    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
+    $t = \App\Support\Site\SiteText::picker($lang);
     $faqs = $copy['faqs'];
     $tasarim = require resource_path('content/page-shots.php');
     $g = $tasarim[$solution['slug']] ?? ['zemin' => 'mavi', 'duzen' => 'genis', 'giris' => ['urunler', 'urunler-tablo'], 'adimlar' => []];
@@ -34,7 +33,6 @@
         ->values();
 
     $invoiceStatus = $solution['slug'] === 'e-fatura' ? $proofSource->service('Nilvera e-fatura') : null;
-    $tonEn = fn ($s) => match ($s->publicTone()) { 'live' => 'Supported', default => 'In channel panel' };
 
     // Menüde bu çözümden sonra gelen üçü görselli, kalanı düz bağlantı.
     $sira = collect($solutionMenu)->values();
@@ -42,19 +40,14 @@
     $digerleri = $sira->slice($yer + 1)->concat($sira->slice(0, $yer))->values();
 @endphp
 
-@section('lang', $lang)
-@section('og_locale', $en ? 'en_US' : 'tr_TR')
 @section('title', $copy['title'])
 @section('description', \Illuminate\Support\Str::limit($copy['description'], 157))
 @section('og_image', asset($solution['shot']))
 
 @push('jsonld')
-    <link rel="alternate" hreflang="tr" href="{{ $alternate['tr'] }}">
-    <link rel="alternate" hreflang="en" href="{{ $alternate['en'] }}">
-    <link rel="alternate" hreflang="x-default" href="{{ $alternate['tr'] }}">
     @include('site.partials.seo.breadcrumb', ['items' => [
-        ['name' => $t('Ana sayfa', 'Home'), 'url' => route('home')],
-        ['name' => $t('Özellikler', 'Features'), 'url' => route('site.features')],
+        ['name' => $t('Ana sayfa', 'Home'), 'url' => $u('home')],
+        ['name' => $t('Özellikler', 'Features'), 'url' => $u('features')],
         ['name' => $copy['menu'], 'url' => url()->current()],
     ]])
     @include('site.partials.seo.faq', ['faqs' => $faqs])
@@ -64,7 +57,7 @@
     {{-- ═══════════════════════════════════════ GİRİŞ: iki düzen --}}
     <section class="oz-giris zemin-{{ $g['zemin'] }}" aria-labelledby="cozum-h1">
         <div class="wrap pt-8 lg:pt-10">
-            @include('site.partials.yol', ['yol' => [[$t('Ana sayfa', 'Home'), route('home')], [$t('Özellikler', 'Features'), route('site.features')], [$copy['menu'], null]]])
+            @include('site.partials.yol', ['yol' => [[$t('Ana sayfa', 'Home'), $u('home')], [$t('Özellikler', 'Features'), $u('features')], [$copy['menu'], null]]])
             <div class="grid lg:grid-cols-12 {{ $g['duzen'] === 'genis' ? 'gap-x-12 gap-y-6 pt-8 lg:pt-12' : 'gap-10 pt-8 lg:gap-12 lg:pt-12' }}">
                 <div class="{{ $g['duzen'] === 'genis' ? 'lg:col-span-7' : 'lg:col-span-5 lg:pb-20' }}">
                     <h1 id="cozum-h1" class="oz-baslik oz-baslik--orta">{{ $copy['h1'] }}</h1>
@@ -72,12 +65,12 @@
                         <p class="lead mt-5">{{ $copy['lead'] }}</p>
                     @endif
                     @if ($invoiceStatus && $invoiceStatus !== \App\Domain\Channels\Certification\CertificationStatus::PRODUCTION_VERIFIED)
-                        <p class="mt-5 flex flex-wrap items-center gap-2 font-semibold">{{ $t('Nilvera bağlantısı:', 'Nilvera connection:') }} <span class="badge badge--{{ $invoiceStatus->publicTone() }}" data-status="{{ $invoiceStatus->value }}">{{ $en ? $tonEn($invoiceStatus) : $invoiceStatus->publicLabel() }}</span></p>
+                        <p class="mt-5 flex flex-wrap items-center gap-2 font-semibold">{{ $t('Nilvera bağlantısı:', 'Nilvera connection:') }} <span class="badge badge--{{ $invoiceStatus->publicTone() }}" data-status="{{ $invoiceStatus->value }}">{{ $invoiceStatus->publicLabel($lang) }}</span></p>
                     @endif
                     @if ($g['duzen'] !== 'genis')
                         <div class="mt-8 flex flex-wrap gap-3">
                             <a href="{{ route('register') }}" class="btn btn-primary btn-lg">{{ $t('Ücretsiz dene', 'Try free') }}</a>
-                            <a href="{{ route('site.pricing') }}" class="btn btn-secondary btn-lg">{{ $t('Fiyatlar', 'Pricing') }}</a>
+                            <a href="{{ $u('pricing') }}" class="btn btn-secondary btn-lg">{{ $t('Fiyatlar', 'Pricing') }}</a>
                         </div>
                     @endif
                 </div>
@@ -86,7 +79,7 @@
                         <p class="lead">{{ $copy['lead'] }}</p>
                         <div class="mt-6 flex flex-wrap gap-3">
                             <a href="{{ route('register') }}" class="btn btn-primary btn-lg">{{ $t('Ücretsiz dene', 'Try free') }}</a>
-                            <a href="{{ route('site.pricing') }}" class="btn btn-secondary btn-lg">{{ $t('Fiyatlar', 'Pricing') }}</a>
+                            <a href="{{ $u('pricing') }}" class="btn btn-secondary btn-lg">{{ $t('Fiyatlar', 'Pricing') }}</a>
                         </div>
                     </div>
                     <div class="mt-6 lg:col-span-12 lg:mt-8">
@@ -173,7 +166,7 @@
                 </div>
                 <ul class="grid grid-cols-2 content-start gap-3 sm:grid-cols-3 lg:col-span-8">
                     @foreach ($kanallar as $ch)
-                        <li><a href="{{ route('site.channel', $ch['code']) }}" class="kanal-kutu">@include('site.partials.channel-icon', ['ch' => $ch, 'size' => 'sm'])<span>{{ $ch['name'] }}</span></a></li>
+                        <li><a href="{{ $u('channel', $ch['code']) }}" class="kanal-kutu">@include('site.partials.channel-icon', ['ch' => $ch, 'size' => 'sm'])<span>{{ $ch['name'] }}</span></a></li>
                     @endforeach
                 </ul>
             </div>
@@ -197,9 +190,8 @@
                     <li>{{ str_replace(':gun', (string) config('site.refund_days'), $t('Ücretli pakette ilk ödemeden sonraki :gun gün içinde ücret iadesi isteyebilirsin', 'On paid plans you can ask for a refund within :gun days of your first payment')) }}</li>
                 </ul>
                 <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-                    <a href="{{ route('site.security') }}" class="mavi-bag">{{ $t('Güvenlik', 'Security') }}</a>
-                    <a href="{{ route('site.contact') }}" class="mavi-bag">{{ $t('Bize yaz', 'Contact us') }}</a>
-                    <a href="{{ $en ? $alternate['tr'] : $alternate['en'] }}" hreflang="{{ $en ? 'tr' : 'en' }}" lang="{{ $en ? 'tr' : 'en' }}" class="mavi-bag">{{ $en ? 'Türkçe' : 'English' }}</a>
+                    <a href="{{ $u('security') }}" class="mavi-bag">{{ $t('Güvenlik', 'Security') }}</a>
+                    <a href="{{ $u('contact') }}" class="mavi-bag">{{ $t('Bize yaz', 'Contact us') }}</a>
                 </p>
             </aside>
         </div>

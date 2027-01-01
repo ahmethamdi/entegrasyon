@@ -1,5 +1,5 @@
 {{--
-    34pazar.com ana sayfası. TR (/) ve EN (/en) aynı şablon; `$lang` metni seçer.
+    34pazar.com ana sayfası. TR (/), EN (/en) ve DE (/de) aynı şablon; `$lang` metni seçer.
 
     1 Oca 2027 yeniden tasarım (kullanıcı kararı: "daha renkli ve güvenilir").
     Giriş güven mavisi bir kutuda, panelin GERÇEK ekranı kutunun altından
@@ -23,18 +23,16 @@
 @extends('site.layout')
 
 @php
-    $en = ($lang ?? 'tr') !== 'tr';
-    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
+    // Panel ekranının İngilizcesi hem EN hem DE sayfada kullanılır; Almanca panel yok.
+    $en = $lang !== 'tr';
+    $t = \App\Support\Site\SiteText::picker($lang);
     $img = fn (string $name): string => asset('images/site/ana/'.$name.($en ? '-en' : '').'.webp');
 
     $available = array_values(array_filter($channels, fn ($c) => $c['available']));
     // Resmî logosu olmayan kanal için boş kutu çizilmez; Entegrasyonlar sayfasında listelenir.
     $logos = array_values(array_filter($available, fn ($c) => $c['icon'] ?? null));
 
-    $names = array_column($available, 'name');
-    $availableNames = count($names) > 1
-        ? implode(', ', array_slice($names, 0, -1)).$t(' ve ', ' and ').$names[count($names) - 1]
-        : implode('', $names);
+    $availableNames = \App\Support\Site\SiteText::join(array_column($available, 'name'), $lang);
 
     $freePlan = collect($plans)->first(fn ($p) => (float) $p['priceMonthly'] === 0.0);
     $refundDays = (int) config('site.refund_days');
@@ -59,7 +57,7 @@
     ];
 
     // Adım görselleri panelden gerçek ekran. Üçüncüsü kârlılık tablosu: siparişler kanal logolarıyla.
-    $stepShots = \App\Support\Site\StepShots::row(['kanal-bagla', 'ice-aktar'], 2, $en ? 'en' : 'tr');
+    $stepShots = \App\Support\Site\StepShots::row(['kanal-bagla', 'ice-aktar'], 2, $lang);
     $stepShots = $stepShots
         ? [...$stepShots, ['src' => 'images/site/ana/adim-siparis'.($en ? '-en' : '').'.webp', 'w' => 960, 'h' => 720, 'mx' => 36, 'my' => 9]]
         : null;
@@ -70,11 +68,11 @@
     ];
 
     // SSS — tek kaynak (`Faq`); ana sayfada ilk beşi, tamamı /sss'te.
-    $allFaqs = \App\Support\Site\Faq::general($plans, $channels, $en ? 'en' : 'tr');
+    $allFaqs = \App\Support\Site\Faq::general($plans, $channels, $lang);
     $faqs = array_slice($allFaqs, 0, 5);
 
-    $description = $en
-        ? 'Manage your marketplace and online store stock, orders and prices from one panel. A sale on one channel reduces stock on all the others.'
+    $description = $lang !== 'tr'
+        ? $t('', 'Manage stock, orders and prices of your marketplaces and online store in one panel. A sale on one channel lowers stock on all the others.', 'Bestand, Bestellungen und Preise Ihrer Marktplätze und Ihres Onlineshops in einem Panel. Ein Verkauf senkt den Bestand auf allen Kanälen.')
         : ($availableNames
             ? "{$availableNames} mağazalarını tek panelden yönet. Bir kanalda satılan ürünün stoğu diğerlerinde de düşer; siparişler tek listede."
             : 'Bütün satış kanallarını tek panelden yönet. Bir kanalda satılan ürünün stoğu diğerlerinde de düşer; siparişler tek listede.');
@@ -83,15 +81,10 @@
     $signupLabel = $isLoggedIn ? $t('Panele git', 'Open panel') : $t('Ücretsiz dene', 'Try free');
 @endphp
 
-@section('lang', $en ? 'en' : 'tr')
-@section('og_locale', $en ? 'en_US' : 'tr_TR')
 @section('title', $t('Pazaryeri entegrasyonu: stok, sipariş ve kargo tek panelde', 'Marketplace integration: stock, orders and shipping in one panel'))
 @section('description', \Illuminate\Support\Str::limit($description, 157))
 
 @push('jsonld')
-    <link rel="alternate" hreflang="tr" href="{{ route('home') }}">
-    <link rel="alternate" hreflang="en" href="{{ route('site.en.home') }}">
-    <link rel="alternate" hreflang="x-default" href="{{ route('home') }}">
     @include('site.partials.seo.software', ['plans' => $plans])
 @endpush
 
@@ -136,14 +129,14 @@
                 <ul class="home-logos ana-logolar" style="--adet: {{ count($logos) }}">
                     @foreach ($logos as $ch)
                         <li>
-                            <a href="{{ route('site.channel', $ch['code']) }}">
+                            <a href="{{ $u('channel', $ch['code']) }}">
                                 <img src="{{ $ch['icon'] }}" alt="" width="56" height="56" decoding="async">
                                 <span>{{ $ch['name'] }}</span>
                             </a>
                         </li>
                     @endforeach
                     <li class="ana-logolar__hepsi">
-                        <a href="{{ route('site.channels') }}"><span>{{ $t('Bütün entegrasyonlar', 'All integrations') }}</span> <span aria-hidden="true">→</span></a>
+                        <a href="{{ $u('channels') }}"><span>{{ $t('Bütün entegrasyonlar', 'All integrations') }}</span> <span aria-hidden="true">→</span></a>
                     </li>
                 </ul>
             </div>
@@ -233,7 +226,7 @@
             <div class="ana-kargo__yazi">
                 <h2 id="kargo-baslik" class="ana-h2">{{ $t('Kargo ve fatura, siparişin içinde.', 'Shipping and invoice, inside the order.') }}</h2>
                 <p>{{ $t('Siparişi açtığında kalemler, kargo gönderisi ve fatura aynı ekranda. Takip numarası, bildirimi destekleyen kanallara kendiliğinden iletilir.', 'Open an order and its items, shipment and invoice are on the same screen. Tracking numbers go to the channels that accept them.') }}</p>
-                <p><a class="ana-bag" href="{{ $en ? route('site.features') : route('site.solution', 'kargo-bildirimi') }}">{{ $t('Kargo bildirimi nasıl çalışır', 'How it works') }} <span aria-hidden="true">→</span></a></p>
+                <p><a class="ana-bag" href="{{ $u('solution', 'kargo-bildirimi') }}">{{ $t('Kargo bildirimi nasıl çalışır', 'How it works') }} <span aria-hidden="true">→</span></a></p>
             </div>
             <div class="ana-kargo__ekran">
                 <img class="ana-kargo__a" src="{{ $img('kalemler') }}" width="1248" height="{{ $en ? 798 : 722 }}" loading="lazy" decoding="async" alt="{{ $t('Siparişin kalemleri ve toplamı', 'Order items and total') }}">
@@ -260,9 +253,7 @@
                         </li>
                     @endforeach
                 </ul>
-                @unless ($en)
-                    <p class="ana-guven__son"><a class="ana-bag" href="{{ route('site.security') }}">Güvenlik ve KVKK ayrıntıları <span aria-hidden="true">→</span></a></p>
-                @endunless
+                <p class="ana-guven__son"><a class="ana-bag" href="{{ $u('security') }}">{{ $t('Güvenlik ve KVKK ayrıntıları', 'Security and privacy in detail') }} <span aria-hidden="true">→</span></a></p>
             </div>
         </div>
     </section>
@@ -277,7 +268,7 @@
                         <li><a href="{{ $item['url'] }}">{{ $item['label'] }}</a></li>
                     @endforeach
                 </ul>
-                <p class="mt-8"><a class="ana-bag" href="{{ route('site.features') }}">{{ $t('Bütün özellikler', 'All features') }} <span aria-hidden="true">→</span></a></p>
+                <p class="mt-8"><a class="ana-bag" href="{{ $u('features') }}">{{ $t('Bütün özellikler', 'All features') }} <span aria-hidden="true">→</span></a></p>
             </div>
         </section>
     @endif
@@ -288,9 +279,7 @@
             <div class="ana-ikili">
                 <h2 id="nasil-baslik" class="ana-h2">{{ $t('Üç adımda kurulur.', 'Set up in three steps.') }}</h2>
                 <p>{{ $t('Kod yazmazsın. Ücretli pakette kurulumu ve ilk ürün aktarımını birlikte yaparız.', 'No code. On paid plans we do the setup and first import with you.') }}
-                    @unless ($en)
-                        <a class="ana-bag" href="{{ route('site.services') }}">Kurulum ve hizmetler <span aria-hidden="true">→</span></a>
-                    @endunless
+                    <a class="ana-bag" href="{{ $u('services') }}">{{ $t('Kurulum ve hizmetler', 'Setup and services') }} <span aria-hidden="true">→</span></a>
                 </p>
             </div>
             <ol class="ana-adim">
@@ -314,11 +303,11 @@
                 <div class="ana-ikili">
                     <h2 id="fiyat-baslik" class="ana-h2">{{ $t('İşinin büyüklüğüne göre paket.', 'A plan for the size of your business.') }}</h2>
                     <p>{{ $t('Fiyatlar aylık ve Türk lirası. Özellikler her pakette aynı; ürün, kanal, kullanıcı ve fatura sayısı değişir.', 'Prices are monthly, in Turkish lira. Features are the same in every plan; products, channels, users and invoices differ.') }}
-                        <a class="ana-bag" href="{{ $en ? route('site.en.pricing') : route('site.pricing') }}">{{ $t('Paketleri karşılaştır', 'Compare plans') }} <span aria-hidden="true">→</span></a>
+                        <a class="ana-bag" href="{{ $u('pricing') }}">{{ $t('Paketleri karşılaştır', 'Compare plans') }} <span aria-hidden="true">→</span></a>
                     </p>
                 </div>
                 <div class="mt-10">
-                    @include('site.partials.plans', ['plans' => $plans, 'isLoggedIn' => $isLoggedIn, 'lang' => $lang ?? 'tr'])
+                    @include('site.partials.plans', ['plans' => $plans, 'isLoggedIn' => $isLoggedIn])
                 </div>
             </div>
         </section>
@@ -331,13 +320,13 @@
                 <h2 id="sss-baslik" class="ana-h2">{{ $t('Sık sorulanlar', 'Frequently asked questions') }}</h2>
                 <p>{{ $t('Aradığın cevap burada yoksa bize yaz.', 'Can\'t find your answer? Write to us.') }}</p>
                 <p class="ana-sss__bag">
-                    <a class="ana-bag" href="{{ $en ? route('site.en', 'faq') : route('site.faq') }}">{{ $t('Bütün sorular', 'All questions') }} <span aria-hidden="true">→</span></a>
-                    <a class="ana-bag" href="{{ route('site.contact') }}">{{ $t('Bize yaz', 'Write to us') }} <span aria-hidden="true">→</span></a>
+                    <a class="ana-bag" href="{{ $u('faq') }}">{{ $t('Bütün sorular', 'All questions') }} <span aria-hidden="true">→</span></a>
+                    <a class="ana-bag" href="{{ $u('contact') }}">{{ $t('Bize yaz', 'Write to us') }} <span aria-hidden="true">→</span></a>
                 </p>
             </div>
             @include('site.partials.faq', ['faqs' => $faqs, 'openFirst' => true])
         </div>
     </section>
 
-    @include('site.partials.cta', ['lang' => $lang ?? 'tr'])
+    @include('site.partials.cta')
 @endsection

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Channels\Certification;
 
+use App\Support\Site\SiteText;
+
 /**
  * S15 · bir kanal × yetenek hücresinin durumu.
  *
@@ -43,32 +45,29 @@ enum CertificationStatus: string
     }
 
     /**
-     * Tanıtım sitesinde gösterilen DÜRÜST etiket (6 Kas 2026 · site sprint 1).
-     *
-     * Sitede "çalışır" demek gerçek hesapta denenmemiş kanalı denenmiş gibi
-     * gösteriyordu. Ayrım üç basamaklıdır ve İÇ DURUM ADI satıcıya gitmez:
-     *   gerçek satıcı hesabında → "Canlıda doğrulandı"
-     *   kanalın test sunucusunda → "Test ortamında doğrulandı"
-     *   kod + sahte test         → "Test ediliyor" (gerçek hesapta denenmedi)
-     * Kod yoksa satır kanalın kendi panelinde yapılır; başarısız gerçek
-     * deneme "Şu an çalışmıyor" der.
+     * Tanıtım sitesinde gösterilen etiket (TR · EN · DE). Doğrulama düzeyi
+     * yazılmaz (1 Oca 2027 kararı); satıcıya işi NEREDEN yapacağı söylenir.
      */
-    public function publicLabel(): string
+    public function publicLabel(string $lang = 'tr'): string
     {
+        $t = SiteText::picker($lang);
+
         return match ($this) {
-            self::PRODUCTION_VERIFIED, self::SANDBOX_VERIFIED, self::IMPLEMENTED, self::MOCK_TESTED => 'Destekleniyor',
-            self::FAILED => 'Şu an çalışmıyor',
-            self::NOT_SUPPORTED, self::NOT_IMPLEMENTED => 'Kanalın panelinde',
+            self::PRODUCTION_VERIFIED, self::SANDBOX_VERIFIED, self::IMPLEMENTED, self::MOCK_TESTED => $t('Destekleniyor', 'Supported', 'Unterstützt'),
+            self::FAILED => $t('Şu an çalışmıyor', 'Not working right now', 'Derzeit nicht verfügbar'),
+            self::NOT_SUPPORTED, self::NOT_IMPLEMENTED => $t('Kanalın panelinde', 'In the channel\'s panel', 'Im Portal des Kanals'),
         };
     }
 
-    /** Etiketin tek cümlelik açıklaması — sitedeki "durumlar ne demek" listesi. */
-    public function publicNote(): string
+    /** Etiketin tek cümlelik açıklaması. */
+    public function publicNote(string $lang = 'tr'): string
     {
+        $t = SiteText::picker($lang);
+
         return match ($this) {
-            self::PRODUCTION_VERIFIED, self::SANDBOX_VERIFIED, self::IMPLEMENTED, self::MOCK_TESTED => '34Pazar panelinden yapılır.',
-            self::FAILED => 'Gerçek denemede başarısız oldu; düzelene kadar bu işi kanalın kendi panelinden yaparsın.',
-            self::NOT_SUPPORTED, self::NOT_IMPLEMENTED => 'Bu iş 34Pazar\'dan yapılmıyor; kanalın kendi satıcı panelinden yaparsın.',
+            self::PRODUCTION_VERIFIED, self::SANDBOX_VERIFIED, self::IMPLEMENTED, self::MOCK_TESTED => $t('34Pazar panelinden yapılır.', 'Done from the 34Pazar panel.', 'Erledigen Sie im 34Pazar-Panel.'),
+            self::FAILED => $t('Şu an 34Pazar\'dan yapılamıyor; bu işi kanalın kendi panelinden yaparsın.', 'Not available from 34Pazar right now; use the channel\'s own panel.', 'Derzeit nicht über 34Pazar möglich. Nutzen Sie das Portal des Kanals.'),
+            self::NOT_SUPPORTED, self::NOT_IMPLEMENTED => $t('Bu iş 34Pazar\'dan yapılmıyor; kanalın kendi satıcı panelinden yaparsın.', 'Not done from 34Pazar; use the channel\'s own seller panel.', 'Nicht über 34Pazar möglich. Nutzen Sie das Verkäuferportal des Kanals.'),
         };
     }
 

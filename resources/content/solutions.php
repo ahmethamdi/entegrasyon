@@ -17,6 +17,7 @@ declare(strict_types=1);
 return [
     'stok-senkronu' => [
         'en_slug' => 'inventory-sync',
+        'de_slug' => 'bestandssynchronisation',
         'icon' => 'stock',
         'channels' => 'SupportsInventory',
         'shot' => 'images/site/cozum/stok.jpg',
@@ -41,12 +42,12 @@ return [
             'faqs' => [
                 ['q' => 'Aynı ürün iki kanalda aynı anda satılırsa ne olur?', 'a' => 'İki sipariş de kaydedilir. Stok sıfırın altına inerse sipariş "fazla satış" olarak işaretlenir ve ana sayfanda en üstte görünür. Kanallara eksi sayı gönderilmez, sıfır gönderilir.'],
                 ['q' => 'Stok kanala ne kadar sürede gider?', 'a' => 'Değişiklikten sonra iş kuyruğuyla gönderilir; kanalın hız sınırına göre genelde birkaç dakika içinde. Siparişler kanallardan 5 dakikada bir alınır.'],
-                ['q' => 'Stoğu kanala göndermeyi kapatabilir miyim?', 'a' => 'Evet. Her bağlantıda stok, fiyat ve ürün yayını için ayrı izin vardır. Yeni bağlantılarda bu izinler kapalı başlar; sen açarsın.'],
+                ['q' => 'Stoğu kanala göndermeyi kapatabilir miyim?', 'a' => 'Evet. Her bağlantıda stok, fiyat ve ürün yayını için ayrı izin vardır. Yeni bağlantılarda bu izinler kapalı başlar, sen açarsın. Shopify\'da stok ve fiyat açık başlar; istersen kapatırsın.'],
             ],
         ],
         'en' => [
             'menu' => 'Inventory sync',
-            'menu_hint' => 'One stock count, no overselling',
+            'menu_hint' => 'One stock count, overselling protection',
             'title' => 'Inventory sync and overselling protection',
             'description' => 'One stock count across all your channels: a sale on one channel reduces stock on the others. Regular checks catch channel drift and flag overselling.',
             'h1' => 'Sold on one channel, reduced on all of them.',
@@ -64,13 +65,37 @@ return [
             'faqs' => [
                 ['q' => 'What if the same item sells on two channels at once?', 'a' => 'Both orders are recorded. If stock goes below zero the order is flagged as oversold and shown first on your home screen. Channels never receive a negative number; they get zero.'],
                 ['q' => 'How quickly does stock reach a channel?', 'a' => 'Changes are sent through a job queue, usually within a few minutes depending on the channel\'s rate limit. Orders are fetched from channels every 5 minutes.'],
-                ['q' => 'Can I stop sending stock to a channel?', 'a' => 'Yes. Each connection has separate switches for stock, price and product publishing. New connections start with them off.'],
+                ['q' => 'Can I stop sending stock to a channel?', 'a' => 'Yes. Each connection has separate switches for stock, price and product publishing. New connections start with them off. Shopify is the exception: stock and price start on and you can turn them off.'],
+            ],
+        ],
+        'de' => [
+            'menu' => 'Bestandssynchronisation',
+            'menu_hint' => 'Ein Bestand, Schutz vor Überverkäufen',
+            'title' => 'Bestandssynchronisation und Schutz vor Überverkäufen',
+            'description' => 'Ein Bestand für alle Kanäle: Ein Verkauf auf einem Kanal senkt den Bestand auf den anderen. Regelmäßige Prüfungen finden Abweichungen und markieren Überverkäufe.',
+            'h1' => 'Auf einem Kanal verkauft, überall abgezogen.',
+            'lead' => '34Pazar führt für jedes Produkt genau einen Bestand. Kommt eine Bestellung über Trendyol, Shopify oder einen anderen Kanal, sinkt der Bestand und die neue Zahl geht an alle verbundenen Kanäle.',
+            'problems' => [
+                'Derselbe Artikel wird auf zwei Kanälen verkauft, obwohl nur noch einer da ist.',
+                'Den Bestand auf jedem Kanal von Hand zu korrigieren kostet Stunden, und irgendwo wird es vergessen.',
+                'Der Bestand auf dem Kanal weicht unbemerkt von Ihrer Zahl ab.',
+            ],
+            'how' => [
+                ['Produkte importieren', 'Die Produkte Ihrer Kanäle werden über die Artikelnummer (SKU) zugeordnet. Der Bestand liegt an einer Stelle.'],
+                ['Bestellungen senken den Bestand', 'Bestellungen werden regelmäßig abgerufen, jeder Verkauf wird genau einmal abgezogen.'],
+                ['Die neue Zahl geht an jeden Kanal', 'Ein Abgleich liest den Bestand auf dem Kanal. Abweichungen sehen Sie im Panel, sie werden korrigiert.'],
+            ],
+            'faqs' => [
+                ['q' => 'Was passiert, wenn derselbe Artikel gleichzeitig auf zwei Kanälen verkauft wird?', 'a' => 'Beide Bestellungen werden erfasst. Fällt der Bestand unter null, wird die Bestellung als Überverkauf markiert und steht auf Ihrer Startseite ganz oben. An die Kanäle geht nie eine negative Zahl, sondern null.'],
+                ['q' => 'Wie schnell kommt der Bestand beim Kanal an?', 'a' => 'In der Regel innerhalb weniger Minuten, je nach Anfragelimit des Kanals. Bestellungen werden alle 5 Minuten abgerufen.'],
+                ['q' => 'Kann ich das Senden des Bestands abschalten?', 'a' => 'Ja. Jede Verbindung hat eigene Schalter für Bestand, Preis und Produktveröffentlichung. Bei neuen Verbindungen sind sie aus. Ausnahme ist Shopify: Dort sind Bestand und Preis von Anfang an eingeschaltet, und Sie können sie ausschalten.'],
             ],
         ],
     ],
 
     'siparis-yonetimi' => [
         'en_slug' => 'order-management',
+        'de_slug' => 'auftragsverwaltung',
         'icon' => 'orders',
         'channels' => 'SupportsOrders',
         'shot' => 'images/site/cozum/siparis.jpg',
@@ -89,7 +114,7 @@ return [
             ],
             'how' => [
                 ['Kanalını bağla', 'Siparişler 5 dakikada bir alınır; webhook sunan kanallarda anında gelir.'],
-                ['Sipariş tek listede', 'Kanal, durum ve kargo durumuna göre süz; ayrıntıda kalemleri gör.'],
+                ['Sipariş tek listede', 'Kargo bekleyeni, fazla satılanı ve eşleşmeyeni tek tıkla süz; ayrıntıda kalemleri gör.'],
                 ['İptal ve iade stoğa yansır', 'Her olay bir kez işlenir; eşleşmeyen kalem bekler, ürün eklenince düşülür.'],
             ],
             'faqs' => [
@@ -112,7 +137,7 @@ return [
             ],
             'how' => [
                 ['Connect your channel', 'Orders are fetched every 5 minutes; channels with webhooks deliver instantly.'],
-                ['One order list', 'Filter by channel, status and shipping; open an order to see its items.'],
+                ['One order list', 'Filter orders waiting to ship, oversold or not matched; open an order to see its items.'],
                 ['Cancellations and returns update stock', 'Each event is processed once; unmatched items wait until the product exists.'],
             ],
             'faqs' => [
@@ -121,10 +146,34 @@ return [
                 ['q' => 'What about partial returns?', 'a' => 'Only the returned quantity is processed; the whole order is not added back to stock.'],
             ],
         ],
+        'de' => [
+            'menu' => 'Auftragsverwaltung',
+            'menu_hint' => 'Bestellungen aller Kanäle in einer Liste',
+            'title' => 'Auftragsverwaltung',
+            'description' => 'Bestellungen von Marktplätzen und Onlineshops in einer Liste. Stornos und Retouren werden korrekt im Bestand verbucht, Bestellungen mit unbekannten Produkten gehen nicht verloren.',
+            'h1' => 'Alle Bestellungen in einer Liste.',
+            'lead' => 'Die Bestellungen jedes Kanals landen auf einem Bildschirm, mit Status, Betrag, Positionen und Versand. Der Bestand stornierter Bestellungen wird zurückgebucht, und zwar nur einmal.',
+            'problems' => [
+                'Sie melden sich bei jedem Marktplatz einzeln an, um Bestellungen zu prüfen.',
+                'Der Bestand stornierter Bestellungen wird gar nicht oder doppelt zurückgebucht.',
+                'Bestellungen mit Produkten, die das System nicht kennt, verschwinden.',
+            ],
+            'how' => [
+                ['Kanal verbinden', 'Bestellungen werden alle 5 Minuten abgerufen. Kanäle mit Webhooks melden sie sofort.'],
+                ['Eine Liste für alle Bestellungen', 'Filtern Sie offene Sendungen, Überverkäufe und nicht zugeordnete Artikel. In den Details stehen alle Positionen.'],
+                ['Stornos und Retouren im Bestand', 'Jeder Vorgang wird einmal verbucht. Nicht zugeordnete Positionen warten, bis das Produkt angelegt ist.'],
+            ],
+            'faqs' => [
+                ['q' => 'Speichern Sie Namen und Adressen meiner Kunden?', 'a' => 'Nein. In der Bestellung steht nur eine Kundenreferenz. Personenbezogene Felder werden vor dem Speichern maskiert.'],
+                ['q' => 'Was ist, wenn eine Bestellung ein unbekanntes Produkt enthält?', 'a' => 'Die Bestellung wird trotzdem erfasst, die Position wartet als „Bestand nicht abgezogen“. Sobald Sie das Produkt mit derselben SKU anlegen, wird der Bestand abgezogen.'],
+                ['q' => 'Und bei Teilretouren?', 'a' => 'Es wird nur die zurückgegebene Menge verbucht, nicht die ganze Bestellung.'],
+            ],
+        ],
     ],
 
     'e-fatura' => [
         'en_slug' => 'e-invoicing',
+        'de_slug' => 'e-rechnung',
         'icon' => 'scale',
         'channels' => 'SupportsInvoiceData',
         'shot' => 'images/site/cozum/e-fatura.jpg',
@@ -132,7 +181,7 @@ return [
         'tr' => [
             'menu' => 'E-fatura (Nilvera)',
             'menu_hint' => 'Siparişin faturası Nilvera\'dan',
-            'title' => 'E-fatura ve e-arşiv — Nilvera entegrasyonu',
+            'title' => 'Nilvera ile e-fatura ve e-arşiv',
             'description' => 'Siparişin faturasını kendi Nilvera hesabından kes: alıcı mükellefse e-fatura, değilse e-arşiv. e-Arşiv iptali, pazaryerine fatura dosyası ve bağlantısı.',
             'h1' => 'Siparişin faturası, kendi Nilvera hesabından.',
             'lead' => 'Nilvera API anahtarını bağla; sipariş ekranından faturayı kes. Alıcı e-fatura mükellefiyse e-fatura, değilse e-arşiv kesilir. Alıcının adı, adresi ve kimlik numarası fatura anında kanaldan okunur, 34Pazar\'da saklanmaz.',
@@ -156,7 +205,7 @@ return [
         'en' => [
             'menu' => 'E-invoicing (Nilvera)',
             'menu_hint' => 'Invoices from your Nilvera account',
-            'title' => 'E-invoicing for Turkey — Nilvera integration',
+            'title' => 'E-invoicing for Turkey with Nilvera',
             'description' => 'Issue Turkish e-invoices (e-Fatura / e-Arşiv) from your own Nilvera account, cancel e-Arşiv invoices, and send invoice files and links to marketplaces.',
             'h1' => 'Invoices from your own Nilvera account.',
             'lead' => 'Connect your Nilvera API key and issue the invoice from the order screen: e-Fatura for registered buyers, e-Arşiv for everyone else. Buyer details are read from the channel at invoicing time and not stored by 34Pazar.',
@@ -177,10 +226,35 @@ return [
                 ['q' => 'Who sells the credits?', 'a' => 'Nilvera. The invoicing contract and credits are in your own Nilvera account; 34Pazar is not an intermediary.'],
             ],
         ],
+        'de' => [
+            'menu' => 'E-Rechnung (Nilvera)',
+            'menu_hint' => 'Rechnungen aus Ihrem Nilvera-Konto',
+            'title' => 'Türkische E-Rechnung mit Nilvera',
+            'description' => 'Stellen Sie türkische E-Rechnungen (e-Fatura, e-Arşiv) aus Ihrem eigenen Nilvera-Konto aus, stornieren Sie e-Arşiv-Belege und übermitteln Sie Rechnungen an die Marktplätze.',
+            'h1' => 'Die Rechnung zur Bestellung, aus Ihrem eigenen Nilvera-Konto.',
+            'lead' => 'Hinterlegen Sie Ihren Nilvera-API-Schlüssel und stellen Sie die Rechnung direkt aus der Bestellung aus: e-Fatura für registrierte Käufer, e-Arşiv für alle anderen. Die Käuferdaten werden erst beim Ausstellen vom Kanal gelesen und nicht bei 34Pazar gespeichert.',
+            'problems' => [
+                'Sie tippen jede Rechnung von Hand ins Portal.',
+                'Sie vergessen, die Rechnung beim Marktplatz hochzuladen.',
+                'Rechnungen stornierter Bestellungen bleiben als Extraarbeit liegen.',
+            ],
+            'how' => [
+                ['Nilvera verbinden', 'Sie fügen den API-Schlüssel aus dem Nilvera-Portal in der Rechnungsansicht ein. Er wird verschlüsselt gespeichert.'],
+                ['Rechnung aus der Bestellung', 'Einzeln, gesammelt oder automatisch, im Rahmen des Monatskontingents Ihres Tarifs. Das Guthaben läuft über Ihr Nilvera-Konto.'],
+                ['An den Kanal übermitteln', 'Trendyol erhält die Datei, Hepsiburada und n11 erhalten einen dauerhaften Link zur Rechnung.'],
+            ],
+            'faqs' => [
+                ['q' => 'Wie funktioniert eine Stornierung?', 'a' => 'Die e-Arşiv-Rechnung einer stornierten Bestellung wird in Nilvera storniert, solange Nilvera das zulässt. Eine e-Fatura wird nicht storniert, hier stellt der Käufer eine Retourenrechnung aus.'],
+                ['q' => 'Und bei Retouren?', 'a' => 'Nilvera stellt nur elektronische Belege aus, die Retoure buchen Sie in Ihrer Buchhaltung. Ist der Käufer für e-Fatura registriert, stellt er die Retourenrechnung aus.'],
+                ['q' => 'Liegen die Rechnungs-PDFs bei Ihnen?', 'a' => 'Nein. Der Link für den Marktplatz ruft das PDF bei jedem Öffnen von Nilvera ab. Wir speichern keine Datei.'],
+                ['q' => 'Von wem kommt das Guthaben?', 'a' => 'Von Nilvera. Vertrag und Guthaben gehören zu Ihrem Nilvera-Konto, 34Pazar ist kein Vermittler.'],
+            ],
+        ],
     ],
 
     'fiyat-kurallari' => [
         'en_slug' => 'pricing-rules',
+        'de_slug' => 'preisregeln',
         'icon' => 'price',
         'channels' => 'SupportsPricing',
         'shot' => 'images/site/cozum/fiyat-kurali.jpg',
@@ -231,10 +305,34 @@ return [
                 ['q' => 'What if two campaigns overlap?', 'a' => 'The campaign giving the lowest price applies.'],
             ],
         ],
+        'de' => [
+            'menu' => 'Preisregeln und Aktionen',
+            'menu_hint' => 'Kanalaufschlag, befristete Rabatte, Verlustschutz',
+            'title' => 'Preisregeln, befristete Aktionen und Verlustschutz',
+            'description' => 'Prozentualer oder fester Aufschlag je Kanal, Rundung auf ,90 oder ,99, Aktionen mit Laufzeit und ein Verlustschutz, der zu niedrige Preise stoppt.',
+            'h1' => 'Für jeden Kanal der passende Preis, ohne Verlust.',
+            'lead' => 'Sie legen die Regel einmal fest, zum Beispiel „Trendyol +15 %, auf ,90 runden“. Eine befristete Aktion senkt den Preis zum Start und stellt ihn am Ende wieder her. Liegt ein Preis unter Einkaufspreis plus Mindestmarge, wird er nicht gesendet.',
+            'problems' => [
+                'Sie rechnen den Provisionsaufschlag für jeden Kanal von Hand aus.',
+                'Nach der Aktion vergessen Sie, den alten Preis wiederherzustellen.',
+                'Ein Tippfehler (199 statt 1999) führt zu einem Verkauf mit Verlust.',
+            ],
+            'how' => [
+                ['Kanalregel festlegen', 'Prozentualer und/oder fester Aufschlag, Rundung (x,90 · x,99 · ganze Zahl).'],
+                ['Aktion planen', 'Zeitraum, Rabatt in Prozent oder als Betrag, Auswahl von Produkten und Kanälen.'],
+                ['Verlustschutz einschalten', 'Einkaufspreis und Mindestmarge: Preise unter der Grenze werden nicht gesendet, der Grund steht im Panel.'],
+            ],
+            'faqs' => [
+                ['q' => 'Was ist, wenn der Kanal eine andere Währung nutzt?', 'a' => 'Schalten Sie in der Preisregel des Kanals die Währungsumrechnung ein. Ihr Preis in TRY wird zum Devisenankaufskurs der türkischen Zentralbank umgerechnet, mit Ihrem Aufschlag, Ihrer Rundung und Ihrem Mindestpreis. Ist die Umrechnung aus oder der Kurs älter als 4 Tage, wird kein Preis gesendet und das Panel fragt nach einem Kanalpreis.'],
+                ['q' => 'Kann ich für ein Produkt einen eigenen Kanalpreis eingeben?', 'a' => 'Ja. Ein von Hand eingegebener Kanalpreis hat Vorrang vor der Regel. Der Verlustschutz prüft auch ihn.'],
+                ['q' => 'Was passiert, wenn sich zwei Aktionen überschneiden?', 'a' => 'Es gilt die Aktion mit dem niedrigsten Preis.'],
+            ],
+        ],
     ],
 
     'tedarikci-xml' => [
         'en_slug' => 'supplier-xml',
+        'de_slug' => 'lieferanten-xml',
         'icon' => 'link',
         'channels' => null,
         'shot' => 'images/site/cozum/tedarikci.jpg',
@@ -253,7 +351,7 @@ return [
             ],
             'how' => [
                 ['XML adresini ekle', 'Adresi gir; ilk okumada gelecek ürünleri ve değişiklikleri önizle.'],
-                ['Stok politikasını seç', 'Tedarikçi stoğu bilgi amaçlı mı, yoksa senin stoğunu mu belirlesin — sen seçersin.'],
+                ['Stok politikasını seç', 'Tedarikçi stoğu yalnız bilgi olarak dursun ya da senin stoğunu belirlesin. Seçim senin.'],
                 ['Düzenli güncelleme', 'Değişen kayıtlar işlenir; listede bir kaydın yokluğu "stok sıfır" sayılmaz.'],
             ],
             'faqs' => [
@@ -276,7 +374,7 @@ return [
             ],
             'how' => [
                 ['Add the XML address', 'Enter the address and preview the products and changes from the first read.'],
-                ['Choose a stock policy', 'Supplier stock as information only, or as your stock — your choice.'],
+                ['Choose a stock policy', 'Keep supplier stock as information only, or let it set your own stock. You decide.'],
                 ['Regular updates', 'Changed records are processed; a missing record is not treated as zero stock.'],
             ],
             'faqs' => [
@@ -285,10 +383,34 @@ return [
                 ['q' => 'Can I add a margin?', 'a' => 'Channel pricing rules also apply to supplier prices.'],
             ],
         ],
+        'de' => [
+            'menu' => 'Lieferanten-XML',
+            'menu_hint' => 'Produkte, Bestand und Preise vom Großhändler',
+            'title' => 'Lieferantendaten per XML einbinden',
+            'description' => 'Binden Sie die XML-Produktliste Ihres Großhändlers ein: neue Produkte anlegen, Bestand und Preise regelmäßig aktualisieren. Jede Änderung sehen Sie vorab.',
+            'h1' => 'Die Liste Ihres Großhändlers wird zu Ihrem Bestand.',
+            'lead' => 'Sie geben die XML-Adresse des Lieferanten ein, 34Pazar liest die Liste regelmäßig. Neue Produkte und Änderungen bei Bestand und Preis erscheinen zuerst in der Vorschau und werden nach Ihrer Bestätigung übernommen.',
+            'problems' => [
+                'Sie übertragen die Bestandsliste des Großhändlers jeden Tag von Hand.',
+                'Artikel, die beim Lieferanten ausverkauft sind, werden bei Ihnen weiter verkauft.',
+                'Eine fehlerhafte XML-Datei setzt den ganzen Katalog auf null.',
+            ],
+            'how' => [
+                ['XML-Adresse eintragen', 'Adresse eingeben und die Produkte und Änderungen aus dem ersten Abruf in der Vorschau prüfen.'],
+                ['Umgang mit dem Bestand wählen', 'Soll der Lieferantenbestand nur zur Information dienen oder Ihren Bestand bestimmen? Das entscheiden Sie.'],
+                ['Regelmäßige Aktualisierung', 'Geänderte Einträge werden übernommen. Fehlt ein Eintrag in der Liste, gilt das nicht als Bestand null.'],
+            ],
+            'faqs' => [
+                ['q' => 'Was ist, wenn die XML-Datei fehlerhaft ist?', 'a' => 'Die Daten werden geprüft, bevor etwas übernommen wird. Eine fehlerhafte Liste ändert kein einziges Produkt.'],
+                ['q' => 'Was ist, wenn der Lieferant ein Produkt aus der Liste nimmt?', 'a' => 'Ein fehlender Eintrag gilt nicht als Bestand null. So verschwindet nicht versehentlich Ihr ganzer Katalog aus dem Verkauf.'],
+                ['q' => 'Kann ich eine Marge aufschlagen?', 'a' => 'Ja. Die Preisregeln der Kanäle gelten auch für Lieferantenpreise.'],
+            ],
+        ],
     ],
 
     'excel-toplu-duzenleme' => [
         'en_slug' => 'bulk-edit',
+        'de_slug' => 'excel-massenbearbeitung',
         'icon' => 'upload',
         'channels' => null,
         'shot' => 'images/site/cozum/excel.jpg',
@@ -339,10 +461,34 @@ return [
                 ['q' => 'Do changes reach my channels?', 'a' => 'Yes, if the connection\'s stock and price permissions are on.'],
             ],
         ],
+        'de' => [
+            'menu' => 'Massenbearbeitung mit Excel',
+            'menu_hint' => 'Bestand und Preise in der Tabelle ändern',
+            'title' => 'Bestand und Preise gesammelt in Excel bearbeiten',
+            'description' => 'Laden Sie Ihre Produkte als Excel-Datei herunter, ändern Sie Bestand und Preise und laden Sie sie wieder hoch. Erst kommt die Vorschau, zwischenzeitlich geänderte Zeilen bleiben unberührt.',
+            'h1' => 'Hunderte Produkte in einer Tabelle aktualisieren.',
+            'lead' => 'Produktliste als Excel-Datei herunterladen, bearbeiten, wieder hochladen. 34Pazar zeigt zuerst, was sich ändert, übernimmt es nach Ihrer Bestätigung und sendet es an die Kanäle.',
+            'problems' => [
+                'Für eine Preisänderung öffnen Sie Hunderte Produkte einzeln.',
+                'Ein Fehler beim Hochladen bringt die ganze Liste durcheinander.',
+                'Ein Verkauf während der Bearbeitung wird mit der alten Zahl überschrieben.',
+            ],
+            'how' => [
+                ['Excel-Datei herunterladen', 'Alle Produkte mit SKU, Bestand und Preis.'],
+                ['In der Tabelle ändern', 'Verarbeitet werden nur die Zellen, die Sie geändert haben.'],
+                ['Vorschau prüfen und übernehmen', 'Zeilen, die sich seit dem Herunterladen geändert haben, werden nicht übernommen. Sie erhalten einen Hinweis.'],
+            ],
+            'faqs' => [
+                ['q' => 'Was passiert bei einem Verkauf, während ich die Tabelle bearbeite?', 'a' => 'Zeilen, die sich seit dem Herunterladen geändert haben, werden nicht übernommen, die Vorschau weist Sie darauf hin. Die neue Zahl bleibt erhalten.'],
+                ['q' => 'Und wenn ich die falsche Datei hochlade?', 'a' => 'Zuerst erscheint die Vorschau. Ohne Ihre Bestätigung ändert sich nichts.'],
+                ['q' => 'Gehen die Änderungen an die Kanäle?', 'a' => 'Ja, wenn das Senden von Bestand und Preis für die Verbindung eingeschaltet ist.'],
+            ],
+        ],
     ],
 
     'kargo-bildirimi' => [
         'en_slug' => 'shipment-tracking',
+        'de_slug' => 'versandmeldung',
         'icon' => 'truck',
         'channels' => 'SupportsFulfillment',
         'shot' => 'images/site/cozum/siparis-detay.jpg',
@@ -367,7 +513,7 @@ return [
             'faqs' => [
                 ['q' => 'Hangi kanallarda çalışır?', 'a' => 'Aşağıdaki listede olan kanallarda. Listede olmayan kanalda numarayı kanalın kendi panelinden girersin.'],
                 ['q' => 'Kargo firmam kanalın listesinde yoksa?', 'a' => 'Kanalın "Diğer" seçeneğiyle gönderilir.'],
-                ['q' => 'Kargo etiketi basıyor musunuz?', 'a' => 'Hayır. 34Pazar takip numarasını iletir; etiketi kargo firmanın sisteminden alırsın.'],
+                ['q' => 'Kargo etiketi basıyor musunuz?', 'a' => 'Trendyol siparişlerinde ortak kargo etiketini, kendi kargo sözleşmenle panelden açtığın gönderide o gönderinin etiketini alırsın. Diğer siparişlerde etiketi kanalın ya da kargo firmanın sisteminden alırsın.'],
             ],
         ],
         'en' => [
@@ -390,59 +536,105 @@ return [
             'faqs' => [
                 ['q' => 'Which channels are supported?', 'a' => 'The channels listed below. On other channels you enter the number in the channel\'s own panel.'],
                 ['q' => 'My carrier isn\'t in the channel\'s list?', 'a' => 'It is sent with the channel\'s "Other" option.'],
-                ['q' => 'Do you print shipping labels?', 'a' => 'No. 34Pazar sends the tracking number; labels come from your carrier\'s system.'],
+                ['q' => 'Do you print shipping labels?', 'a' => 'For Trendyol orders you get the common shipping label in the panel, and the label of any shipment you create there with your own carrier contract. For other orders the label comes from the channel or your carrier.'],
+            ],
+        ],
+        'de' => [
+            'menu' => 'Versandmeldung',
+            'menu_hint' => 'Die Sendungsnummer geht an den Kanal',
+            'title' => 'Sendungsnummern an die Kanäle melden',
+            'description' => 'Sie tragen die Sendungsnummer einmal in der Bestellung ein. Sie geht an den Kanal, und die Bestellung gilt dort als versendet. Klappt es nicht, steht der Grund in der Bestellung.',
+            'h1' => 'Die Sendungsnummer nur einmal eintragen.',
+            'lead' => 'Wählen Sie in der Bestellung den Versanddienst und tragen Sie die Sendungsnummer ein. 34Pazar sendet sie an den Kanal. Unterstützt der Kanal das, gilt die Bestellung auch dort als versendet. Falls nicht, sehen Sie den Grund und können erneut senden.',
+            'problems' => [
+                'Sie geben Sendungsnummern in jedem Kanal einzeln ein.',
+                'Ein zweiter Versuch legt ein zweites Paket zur selben Bestellung an.',
+                'Sie wissen nicht, ob die Nummer angekommen ist.',
+            ],
+            'how' => [
+                ['Bestellung öffnen', 'Versanddienst wählen, Sendungsnummer eintragen.'],
+                ['Die Nummer geht an den Kanal', 'Wo es möglich ist, werden zuerst die Sendungen auf dem Kanal gelesen. Dieselbe Nummer legt so kein zweites Paket an.'],
+                ['Status verfolgen', 'In der Bestellung steht, ob die Nummer gesendet wurde. Bei einem Fehler korrigieren Sie sie und senden erneut.'],
+            ],
+            'faqs' => [
+                ['q' => 'Auf welchen Kanälen funktioniert das?', 'a' => 'Auf den unten aufgeführten. Auf anderen Kanälen tragen Sie die Nummer direkt im Panel des Kanals ein.'],
+                ['q' => 'Mein Versanddienst steht nicht in der Liste des Kanals?', 'a' => 'Dann wird die Nummer mit der Option „Sonstige“ des Kanals gesendet.'],
+                ['q' => 'Kann ich Versandetiketten drucken?', 'a' => 'Für Trendyol-Bestellungen erhalten Sie das gemeinsame Versandetikett im Panel, ebenso das Etikett für Sendungen, die Sie dort über Ihren eigenen Versandvertrag anlegen. Für alle anderen Bestellungen kommt das Etikett vom Kanal oder vom Versanddienst.'],
             ],
         ],
     ],
 
     'yurtdisi-pazaryerleri' => [
         'en_slug' => 'international-marketplaces',
+        'de_slug' => 'internationale-marktplaetze',
         'icon' => 'map',
         'channels' => ['amazon', 'ebay', 'etsy', 'kaufland', 'otto'],
         'shot' => 'images/site/cozum/kanallar.jpg',
         'how_shots' => ['kanal-bagla-yurtdisi', 'fiyat-kurali', 'siparis-liste'],
         'tr' => [
             'menu' => 'Yurtdışı pazaryerleri',
-            'menu_hint' => 'eBay ve Kaufland, kur çevirisiyle',
-            'title' => 'Yurtdışı pazaryerleri: eBay ve Kaufland',
-            'description' => 'Avrupa ve dünya pazaryerlerinde stok, fiyat ve sipariş tek panelden. Kanalın para birimi farklıysa yanlış fiyat gitmez.',
+            'menu_hint' => 'Avrupa ve dünya pazarı, kur çevirisiyle',
+            'title' => 'Yurtdışı pazaryerlerinde satış',
+            'description' => 'Avrupa ve dünya pazaryerlerinde stok, fiyat ve sipariş tek panelden. Kanalın para birimi farklıysa fiyatın çevrilir, yanlış tutar gitmez.',
             'h1' => 'Türkiye\'den dünyaya, aynı stokla.',
-            'lead' => 'eBay ve Kaufland\'ı Türkiye\'deki kanallarınla aynı stoğa bağla.',
+            'lead' => 'Yurtdışı pazaryerlerini Türkiye\'deki kanallarınla aynı stoğa bağla. Fiyatın, pazaryerinin para birimine çevrilerek gider.',
             'problems' => [
                 'Yurtdışı satış için ayrı bir stok tablosu tutuyorsun.',
                 'TL fiyat yurtdışı kanala aynı rakamla gidiyor.',
                 'Her pazaryerinin farklı panelini ayrı ayrı izliyorsun.',
             ],
             'how' => [
-                ['Kanalı bağla', 'Kaufland\'da API anahtarı, eBay\'de kanalın kendi izin ekranı.'],
+                ['Kanalı bağla', 'API anahtarıyla ya da pazaryerinin kendi izin ekranıyla. Form hangisinin gerektiğini gösterir.'],
                 ['Kur çevirisini aç', 'TL fiyatın TCMB kuruyla kanalın birimine (EUR, USD…) çevrilir; kur payı ve yuvarlamayı sen seçersin. İstersen kanal fiyatını elle de girebilirsin.'],
                 ['Stok ve sipariş tek yerde', 'Yurtdışı siparişi de stoktan düşer; Türkiye kanalların güncellenir.'],
             ],
             'faqs' => [
                 ['q' => 'Kur çevirisi yapıyor musunuz?', 'a' => 'Evet. Kanalın fiyat kuralında açarsın: TL fiyat TCMB döviz alış kuruyla çevrilir, üstüne kur payı ve yuvarlama uygulanır. Kur çekilemezse ya da 4 günden eskiyse fiyat gönderilmez; TL fiyat yanlışlıkla euro olarak satılmaz.'],
-                ['q' => 'Yeni ürünü yurtdışı kanalda açabilir miyim?', 'a' => 'eBay\'de ürün yayını var. Kaufland\'da şimdilik kanaldaki mevcut ürünlerinin stok ve fiyatını yönetirsin.'],
+                ['q' => 'Yeni ürünü yurtdışı kanalda açabilir miyim?', 'a' => 'Kanala göre değişir. Ürün yayını olan kanala ürünü panelden gönderirsin, diğerlerinde kanaldaki mevcut ürünlerinin stok ve fiyatını yönetirsin. Hangi kanalda ne yapabildiğin o kanalın sayfasında yazar.'],
             ],
         ],
         'en' => [
             'menu' => 'International marketplaces',
-            'menu_hint' => 'eBay and Kaufland, with currency conversion',
-            'title' => 'International marketplaces: eBay and Kaufland',
-            'description' => 'Stock, prices and orders on European and global marketplaces from one panel. If the channel uses another currency, a wrong price is never sent.',
+            'menu_hint' => 'Europe and worldwide, with currency conversion',
+            'title' => 'Sell on international marketplaces',
+            'description' => 'Stock, prices and orders on European and global marketplaces from one panel. Prices are converted to the channel\'s currency, so a wrong amount is not sent.',
             'h1' => 'Sell abroad from the same stock.',
-            'lead' => 'Connect eBay and Kaufland to the same stock as your other channels.',
+            'lead' => 'Connect international marketplaces to the same stock as your Turkish channels. Your prices are converted to the marketplace\'s currency.',
             'problems' => [
                 'You keep a separate stock sheet for international sales.',
                 'Your TRY price goes to a EUR channel with the same number.',
                 'You watch each marketplace\'s panel separately.',
             ],
             'how' => [
-                ['Connect the channel', 'API keys for Kaufland; the channel\'s own consent screen for eBay.'],
+                ['Connect the channel', 'With API keys or the marketplace\'s own consent screen. The form shows which one is needed.'],
                 ['Turn on currency conversion', 'Your TRY price is converted to the channel\'s currency (EUR, USD…) at the CBRT rate, with the markup and rounding you choose. You can still enter a channel price by hand.'],
                 ['One stock, one order list', 'International orders reduce the same stock; your other channels are updated.'],
             ],
             'faqs' => [
                 ['q' => 'Do you convert currencies?', 'a' => 'Yes. Turn it on in the channel\'s price rule: your TRY price is converted at the CBRT forex buying rate, then your markup and rounding are applied. If the rate cannot be fetched or is older than 4 days, the price is not sent, so a TRY price is never sold as euros by mistake.'],
-                ['q' => 'Can I create new listings abroad?', 'a' => 'eBay supports publishing. On Kaufland you currently manage stock and prices of your existing listings.'],
+                ['q' => 'Can I create new listings abroad?', 'a' => 'It depends on the channel. Where publishing is supported you send the product from the panel; on the others you manage stock and prices of your existing listings. Each channel page says what you can do there.'],
+            ],
+        ],
+        'de' => [
+            'menu' => 'Internationale Marktplätze',
+            'menu_hint' => 'Europa und weltweit, mit Währungsumrechnung',
+            'title' => 'Internationale Marktplätze anbinden',
+            'description' => 'Bestand, Preise und Bestellungen auf europäischen und weltweiten Marktplätzen in einem Panel. Bei anderer Währung wird Ihr Preis umgerechnet, ein falscher Betrag geht nicht raus.',
+            'h1' => 'Ins Ausland verkaufen, aus demselben Bestand.',
+            'lead' => 'Verbinden Sie internationale Marktplätze mit demselben Bestand wie Ihre türkischen Kanäle. Ihre Preise werden in die Währung des Marktplatzes umgerechnet.',
+            'problems' => [
+                'Für den Auslandsverkauf führen Sie eine eigene Bestandstabelle.',
+                'Ihr Preis in TRY geht mit derselben Zahl an einen Euro-Kanal.',
+                'Sie behalten die Panels aller Marktplätze einzeln im Blick.',
+            ],
+            'how' => [
+                ['Kanal verbinden', 'Mit API-Schlüssel oder über die Freigabeseite des Marktplatzes. Das Formular zeigt, was gebraucht wird.'],
+                ['Währungsumrechnung einschalten', 'Ihr Preis in TRY wird zum Kurs der türkischen Zentralbank in die Währung des Kanals (EUR, USD …) umgerechnet. Aufschlag und Rundung bestimmen Sie. Einen Kanalpreis können Sie auch von Hand eingeben.'],
+                ['Bestand und Bestellungen an einem Ort', 'Auch Auslandsbestellungen senken den Bestand, Ihre übrigen Kanäle werden aktualisiert.'],
+            ],
+            'faqs' => [
+                ['q' => 'Rechnen Sie Währungen um?', 'a' => 'Ja, Sie schalten es in der Preisregel des Kanals ein: Der Preis in TRY wird zum Devisenankaufskurs der türkischen Zentralbank umgerechnet, danach greifen Aufschlag und Rundung. Fehlt der Kurs oder ist er älter als 4 Tage, wird kein Preis gesendet. So wird ein Lira-Preis nicht versehentlich als Euro-Preis verkauft.'],
+                ['q' => 'Kann ich auf ausländischen Kanälen neue Produkte anlegen?', 'a' => 'Das hängt vom Kanal ab. Wo das Veröffentlichen möglich ist, senden Sie das Produkt aus dem Panel. Auf den übrigen Kanälen verwalten Sie Bestand und Preise Ihrer vorhandenen Angebote. Was wo möglich ist, steht auf der Seite des Kanals.'],
             ],
         ],
     ],

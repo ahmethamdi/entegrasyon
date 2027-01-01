@@ -67,6 +67,8 @@ use App\Http\Controllers\WooAuthController;
 use App\Http\Middleware\EnsureCarrierShippingEnabled;
 use App\Http\Middleware\EnsureSmsEnabled;
 use App\Http\Middleware\SetLocale;
+use App\Support\Site\SiteText;
+use App\Support\Site\SiteUrl;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -137,39 +139,42 @@ Route::post('/locale', LocaleController::class)->name('locale.update');
 
 // Tanıtım sitesi Türkçe yazıldı; tarayıcı diline göre dil değiştirilseydi
 // Türkçe metnin içinde İngilizce tarih/ay adı basılırdı (blog).
+//
+// Üç dil (1 Oca 2027): sayfaların adresi ve adı `SiteUrl::PAGES`'ten; dil
+// rotanın varsayılan parametresidir. Tarayıcı diline ya da IP'ye göre
+// yönlendirme YOK, ziyaretçi dili seçiciden değiştirir.
 Route::controller(SiteController::class)->withoutMiddleware(SetLocale::class)->group(function (): void {
-    Route::get('/', 'home')->name('home');
-    Route::get('/ozellikler', 'features')->name('site.features');
-    Route::get('/fiyatlar', 'pricing')->name('site.pricing');
-    Route::get('/entegrasyonlar', 'channels')->name('site.channels');
-    Route::get('/entegrasyonlar/{channel}', 'channel')->where('channel', '[a-z0-9-]+')->name('site.channel');
-    Route::get('/hakkimizda', 'about')->name('site.about');
-    Route::get('/iletisim', 'contact')->name('site.contact');
-    // Site sprint 1 (6 Kas 2026): hizmetler, SSS, güvenlik sayfaları.
-    Route::get('/hizmetler', 'services')->name('site.services');
-    Route::get('/hizmetler/{slug}', 'service')->where('slug', '[a-z0-9-]+')->name('site.service');
-    Route::get('/sss', 'faq')->name('site.faq');
-    Route::get('/guvenlik', 'security')->name('site.security');
+    foreach (SiteUrl::PAGES as $key => $page) {
+        foreach (array_intersect_key($page, array_flip(SiteText::LANGS)) as $lang => $path) {
+            $route = Route::get($path, $page['action'])->name(SiteUrl::routeName($key, $lang))
+                ->where(['channel' => '[a-z0-9-]+', 'slug' => '[a-z0-9-]+'])
+                ->defaults('lang', $lang);
+
+            if ($page['action'] === 'guide') {
+                $route->defaults('guide', $key);
+            }
+        }
+    }
+
+    // Yalnız Türkçe: blog, yardım kılavuzu ve yasal metinler.
     Route::get('/blog', 'blogIndex')->name('site.blog');
     Route::get('/blog/{slug}', 'blogShow')->where('slug', '[a-z0-9-]+')->name('site.blog.show');
     Route::get('/yasal/{page}', 'legal')->where('page', '[a-z0-9-]+')->name('site.legal');
-    // İngilizce yardım sayfaları — Shopify App Store listelemesi bunlara bağlanır.
-    Route::get('/cozumler/{slug}', 'solution')->where('slug', '[a-z0-9-]+')->name('site.solution');
-    Route::get('/en/solutions/{slug}', 'solutionEn')->where('slug', '[a-z0-9-]+')->name('site.en.solution');
-    Route::get('/en', 'homeEn')->name('site.en.home');
-    Route::get('/en/pricing', 'pricingEn')->name('site.en.pricing');
-    Route::get('/en/{page}', 'english')->where('page', '[a-z0-9-]+')->name('site.en');
     Route::get('/yardim', 'helpIndex')->name('site.help');
     Route::get('/yardim/{channel}', 'helpChannel')->where('channel', '[a-z0-9-]+')->name('site.help.channel');
     Route::get('/sitemap.xml', 'sitemap')->name('site.sitemap');
 });
 
-// İletişim formu (site sprint 1). Dil ara katmanı yok: hata mesajları sitenin
-// dili olan Türkçe kalsın. Bot kalkanı denetleyicide (FormShield).
-Route::post('/iletisim', [ContactMessageController::class, 'store'])
-    ->withoutMiddleware(SetLocale::class)
-    ->middleware('throttle:contact')
-    ->name('site.contact.store');
+// İletişim formu (site sprint 1). Dil ara katmanı yok: hata mesajları
+// formun sayfasının dilinde, rotanın `lang` varsayılanından. Bot kalkanı
+// denetleyicide (FormShield).
+foreach (SiteText::LANGS as $lang) {
+    Route::post(SiteUrl::PAGES['contact'][$lang], [ContactMessageController::class, 'store'])
+        ->withoutMiddleware(SetLocale::class)
+        ->middleware('throttle:contact')
+        ->defaults('lang', $lang)
+        ->name(SiteUrl::routeName('contact', $lang).'.store');
+}
 
 // ─────────────────────────────────────────────────────────── Shopify kurulumu
 //

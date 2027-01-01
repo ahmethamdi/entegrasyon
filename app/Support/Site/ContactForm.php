@@ -23,6 +23,18 @@ final class ContactForm
         'diger' => 'Diğer',
     ];
 
+    /** Formda görünen konu adları; e-posta ve yönetim ekranı Türkçe kalır (`topicLabel`). */
+    private const TRANSLATED = [
+        'en' => ['gorusme' => 'Book a call', 'teklif' => 'Service quote', 'destek' => 'Support', 'diger' => 'Other'],
+        'de' => ['gorusme' => 'Gespräch vereinbaren', 'teklif' => 'Angebot für eine Leistung', 'destek' => 'Support', 'diger' => 'Sonstiges'],
+    ];
+
+    /** @return array<string, string> */
+    public static function topics(string $lang = 'tr'): array
+    {
+        return self::TRANSLATED[$lang] ?? self::TOPICS;
+    }
+
     public static function topicLabel(string $key): string
     {
         return self::TOPICS[$key] ?? $key;

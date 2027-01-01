@@ -19,7 +19,7 @@
 @extends('site.layout')
 
 @php
-    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
+    $t = \App\Support\Site\SiteText::picker($lang);
     $available = array_values(array_filter($channels, fn ($c) => $c['available']));
     $pushes = array_values(array_filter($available, fn ($c) => $c['cargoPush']));
     $manual = array_values(array_filter($available, fn ($c) => ! $c['cargoPush']));
@@ -43,8 +43,8 @@
 
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
-        ['name' => $t('Ana sayfa', 'Home'), 'url' => route('home')],
-        ['name' => $t('Özellikler', 'Features'), 'url' => route('site.features')],
+        ['name' => $t('Ana sayfa', 'Home'), 'url' => $u('home')],
+        ['name' => $t('Özellikler', 'Features'), 'url' => $u('features')],
     ]])
 @endpush
 
@@ -64,7 +64,7 @@
                     @if ($demoAvailable)
                         <a href="{{ route('demo') }}" class="btn btn-secondary btn-lg" rel="nofollow">{{ $t('Demo paneli gör', 'See the demo panel') }}</a>
                     @else
-                        <a href="{{ route('site.pricing') }}" class="btn btn-secondary btn-lg">{{ $t('Fiyatları gör', 'See pricing') }}</a>
+                        <a href="{{ $u('pricing') }}" class="btn btn-secondary btn-lg">{{ $t('Fiyatları gör', 'See pricing') }}</a>
                     @endif
                 </div>
             </div>
@@ -205,7 +205,7 @@
                     <h3 class="heading-3 mavi-yazi mt-8">{{ $t('Numaranın gönderildiği kanallar', 'Channels that receive the number') }}</h3>
                     <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                         @foreach ($pushes as $ch)
-                            <li><a href="{{ route('site.channel', $ch['code']) }}" class="kanal-kutu border border-line">@include('site.partials.channel-icon', ['ch' => $ch, 'size' => 'sm'])<span>{{ $ch['name'] }}</span></a></li>
+                            <li><a href="{{ $u('channel', $ch['code']) }}" class="kanal-kutu border border-line">@include('site.partials.channel-icon', ['ch' => $ch, 'size' => 'sm'])<span>{{ $ch['name'] }}</span></a></li>
                         @endforeach
                     </ul>
                 @endif
@@ -274,7 +274,7 @@
                 <div class="lg:col-span-5">
                     <h2 id="guven-h2" class="oz-baslik oz-baslik--orta mavi-yazi">{{ $t('Mağazanın anahtarı emin ellerde.', 'Your store keys are kept safe.') }}</h2>
                     <p class="mt-5 text-lg muted">{{ $t('Kanallarına resmî API\'leri üzerinden bağlanırız; panel şifreni hiç istemeyiz. Yeni bağlantıda stok, fiyat ve ürün gönderimi kapalı başlar, izni sen açarsın.', 'We connect through each channel\'s official API and never ask for your channel password. On a new connection, sending stock, prices and products starts switched off; you turn it on.') }}</p>
-                    <p class="mt-6"><a href="{{ route('site.security') }}" class="mavi-bag">{{ $t('Güvenlik ve KVKK ayrıntıları', 'Security and data protection details') }}</a></p>
+                    <p class="mt-6"><a href="{{ $u('security') }}" class="mavi-bag">{{ $t('Güvenlik ve KVKK ayrıntıları', 'Security and data protection details') }}</a></p>
                 </div>
                 <dl class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-7">
                     @foreach ([

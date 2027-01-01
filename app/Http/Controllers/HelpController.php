@@ -180,30 +180,30 @@ final class HelpController extends Controller
                 'items' => [
                     [
                         'q' => __('Anahtarlarım değişti, yeni bağlantı mı açmalıyım?'),
-                        'a' => __('Hayır. Aynı mağazayı yeniden bağlayın; sistem var olan bağlantıyı günceller. Yeni satır açılsaydı ürün ve sipariş geçmişiniz eski bağlantıda kalırdı. Anahtar yenileme kotanızdan da etkilenmez.'),
+                        'a' => __('Hayır. Aynı mağazayı yeniden bağla; var olan bağlantın güncellenir, ürün ve sipariş geçmişin yerinde kalır. Anahtar yenilemek paket hakkından düşmez.'),
                     ],
                     [
                         'q' => __('Bağlantım “sağlıksız” oldu, ürünlerim silinir mi?'),
-                        'a' => __('Hayır. Sağlıksız bağlantıya yeni iş gönderilmez ama bağlantı ve ona bağlı geçmiş silinmez. Sorunu giderip sağlık kontrolünü yeniden çalıştırın.'),
+                        'a' => __('Hayır. Sağlıksız bağlantıya yeni gönderim yapılmaz ama bağlantı ve geçmişi silinmez. Sorunu giderip sağlık kontrolünü yeniden çalıştır.'),
                     ],
                     [
                         'q' => __('Ürünü kanaldan kaldırmak siler mi?'),
-                        'a' => __('Silmez. Kaldırmayı destekleyen kanallarda ürün yalnız yayından çekilir: Shopify\'da arşivlenir, WooCommerce\'te taslağa alınır, Etsy\'de pasife alınır. Silme geri alınamaz ve kanaldaki yorumları, sıralamayı ve arama geçmişini de götürürdü. Trendyol, Hepsiburada, N11, Çiçeksepeti ve Pazarama\'da kaldırma bu sürümde 34Pazar\'dan yapılmaz; ürünü kanalın kendi panelinden satışa kapatın.'),
+                        'a' => __('Silmez. Kaldırmayı destekleyen kanallarda ürün yayından çekilir: Shopify\'da arşivlenir, WooCommerce\'te taslağa alınır. Yorumların ve arama geçmişin böylece yerinde kalır. Trendyol, Hepsiburada, N11, Çiçeksepeti ve Pazarama\'da ürünü kanalın kendi panelinden satışa kapatırsın.'),
                     ],
                     [
                         'q' => __('Ürünüm “gönderilecek bir şey yok” diyor.'),
-                        'a' => __('İki farklı sebep olabilir: içerik zaten güncel olduğu için gönderim atlanmıştır ya da eşleştirme eksik olduğu için engellenmiştir. Ekran hangisi olduğunu söyler; engelse “Kategori eşleştirme” ekranından eksikleri tamamlayın.'),
+                        'a' => __('İki sebebi olabilir: ürün zaten günceldir ya da kategori eşleştirmesi eksiktir. Ekran hangisi olduğunu söyler. Eşleştirme eksikse “Kategori eşleştirme” ekranından tamamla.'),
                     ],
                     // §14 · onay süreci. Satıcı bu farkı bilmezse
                     // Trendyol'a gönderdiği ürünün neden satmadığını
                     // anlamaz ve sorunu bizde arar.
                     [
                         'q' => __('Ürünü gönderdim ama kanalda görünmüyor.'),
-                        'a' => __('Pazaryerlerinde ürün gönderilir gönderilmez yayına girmez: kanal önce inceler. O sırada ürün “onay bekliyor” durumundadır ve yapmanız gereken bir şey yoktur. Kanal reddederse sebebini “Kanal onayları” ekranında görürsünüz. WooCommerce gibi kendi mağazanızda onay süreci yoktur, ürün anında yayına girer.'),
+                        'a' => __('Pazaryeri ürünü yayına almadan önce inceler. Bu sırada ürün “onay bekliyor” durumundadır, senin bir şey yapman gerekmez. Kanal reddederse sebebi “Kanal onayları” ekranında yazar. WooCommerce gibi kendi mağazanda onay süreci yoktur.'),
                     ],
                     [
                         'q' => __('Ürünüm reddedildi, ne yapmalıyım?'),
-                        'a' => __('“Kanal onayları” ekranında red sebebi yazılıdır — genellikle eksik bir bilgi ya da kanal kurallarına uymayan bir görseldir. Ürünü düzeltip kanala yeniden gönderin; sonraki kontrol turunda durum güncellenir. Reddedilen satır kendiliğinden düzelmez.'),
+                        'a' => __('Red sebebi “Kanal onayları” ekranında yazar. Genellikle eksik bir bilgi ya da kanal kurallarına uymayan bir görseldir. Ürünü düzeltip yeniden gönder; durumu sonraki kontrolde güncellenir.'),
                     ],
                 ],
             ],

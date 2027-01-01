@@ -1,5 +1,5 @@
 {{--
-    /fiyatlar (TR) ve /en/pricing (EN) — paketler `$plans`'tan (plans tablosu); elle fiyat yok.
+    /fiyatlar (TR), /en/pricing, /de/preise: paketler `$plans`'tan (plans tablosu); elle fiyat yok.
 
     KDV hakkında "dahil/hariç" BİLEREK yazılmaz: hukuki nitelik muhasebeciyle
     netleşmedi. Yazılan tek vergi cümlesi koddan doğrulanır (paketler
@@ -29,20 +29,19 @@
 @extends('site.layout')
 
 @php
-    $en = ($lang ?? 'tr') === 'en';
-    $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
+    $site = \App\Support\Site\SiteText::class;
+    $t = \App\Support\Site\SiteText::picker($lang);
 
     $freePlan = collect($plans)->first(fn ($p) => (float) $p['priceMonthly'] === 0.0);
-    $limit = fn (?int $v, string $unit): string => $v === null ? $t('sınırsız', 'unlimited')." {$unit}" : number_format($v, 0, ',', '.')." {$unit}";
-    $count = fn (?int $v): string => $v === null ? $t('Sınırsız', 'Unlimited') : number_format($v, 0, ',', '.');
-    $price = function (array $p) use ($t): string {
+    $limit = fn (?int $v, string $unit): string => $v === null ? $t('sınırsız', 'unlimited')." {$unit}" : $site::number($v, $lang)." {$unit}";
+    $count = fn (?int $v): string => $v === null ? $t('Sınırsız', 'Unlimited') : $site::number($v, $lang);
+    $price = function (array $p) use ($t, $site, $lang): string {
         $amount = (float) $p['priceMonthly'];
         if ($amount === 0.0) {
             return $t('Ücretsiz', 'Free');
         }
-        $formatted = number_format($amount, floor($amount) === $amount ? 0 : 2, ',', '.');
 
-        return ($p['currency'] ?? 'TRY') === 'TRY' ? $formatted.' ₺' : $formatted.' '.$p['currency'];
+        return $site::money($p['priceMonthly'], $p['currency'] ?? 'TRY', $lang);
     };
     $isFree = fn (array $p): bool => (float) $p['priceMonthly'] === 0.0;
 
@@ -53,7 +52,7 @@
     $available = array_values(array_filter($channels, fn ($c) => $c['available']));
 
     $refundDays = (int) config('site.refund_days');
-    $privacyUrl = route('site.legal', $en ? 'privacy' : 'gizlilik');
+    $privacyUrl = route('site.legal', $lang === 'tr' ? 'gizlilik' : 'privacy');
 
     // Ayrıntılı karşılaştırma. `null` = her pakette var; 'paid' = yalnız ücretli paketlerde.
     $groups = [
@@ -164,25 +163,17 @@
     // Başlangıç seçimi: ikinci basamak (ilk ücretli paket); en küçük paket zaten ilk kartta.
     $pickStart = $pickPlans[1] ?? $pickPlans[0] ?? null;
     $tableCount = count($plans);
-
-    $pricingTr = route('site.pricing');
-    $pricingEn = route('site.en.pricing');
 @endphp
 
-@section('lang', $en ? 'en' : 'tr')
-@section('og_locale', $en ? 'en_US' : 'tr_TR')
 @section('title', $t('Fiyatlar: aylık paketler, bütün kanallar her pakette', 'Pricing: monthly plans, every channel on every plan'))
 @section('description', $t('Aylık ödeme, taahhüt yok. Bütün kanallar her pakette; ücretli paketlerde ücretsiz kurulum ve tam iade süresi. Başlamak için kart gerekmez.', 'Monthly billing, no contract. Every channel on every plan; free setup and a full refund window on paid plans. No card needed to start.'))
 
 @push('jsonld')
-    <link rel="alternate" hreflang="tr" href="{{ $pricingTr }}">
-    <link rel="alternate" hreflang="en" href="{{ $pricingEn }}">
-    <link rel="alternate" hreflang="x-default" href="{{ $pricingTr }}">
     @include('site.partials.seo.software', ['plans' => $plans])
     @include('site.partials.seo.faq', ['faqs' => $faqs])
     @include('site.partials.seo.breadcrumb', ['items' => [
-        ['name' => $t('Ana sayfa', 'Home'), 'url' => $en ? route('site.en.home') : route('home')],
-        ['name' => $t('Fiyatlar', 'Pricing'), 'url' => $en ? $pricingEn : $pricingTr],
+        ['name' => $t('Ana sayfa', 'Home'), 'url' => $u('home')],
+        ['name' => $t('Fiyatlar', 'Pricing'), 'url' => $u('pricing')],
     ]])
 @endpush
 
@@ -225,7 +216,7 @@
         </div>
 
         <div class="wrap pb-14 lg:pb-20" id="paketler" aria-label="{{ $t('Paketler', 'Plans') }}">
-            @include('site.partials.plans', ['plans' => $plans, 'isLoggedIn' => $isLoggedIn, 'lang' => $lang ?? 'tr'])
+            @include('site.partials.plans', ['plans' => $plans, 'isLoggedIn' => $isLoggedIn])
         </div>
     </section>
 
@@ -245,7 +236,7 @@
                     <div class="pb-2 md:pb-10">
                         <h3 class="heading-3">{{ $t('Kurulumu birlikte yaparız', 'We set it up with you') }}</h3>
                         <p class="mt-2">{{ $t('Ücretli paketlerde ilk kanalını birlikte bağlar, ilk ürün aktarımını birlikte yaparız. Ayrı kurulum ücreti yok.', 'On paid plans we connect your first channel and run the first product import with you. No setup fee.') }}</p>
-                        <p class="mt-5"><a href="{{ route('site.contact', ['konu' => 'gorusme']) }}#form" class="fk-link">{{ $t('Görüşme planla', 'Book a call') }}</a></p>
+                        <p class="mt-5"><a href="{{ $u('contact', null, ['konu' => 'gorusme']) }}#form" class="fk-link">{{ $t('Görüşme planla', 'Book a call') }}</a></p>
                     </div>
                     <div class="relative h-56 md:h-auto md:min-h-72">
                         <img src="{{ asset('images/site/fiyat-kanal/bagla/trendyol.webp') }}" alt="{{ $t('Panelde kanal bağlama ekranı: kanal seçimi ve bağlantı bilgileri', 'Connect a channel in the panel: channel choice and connection details') }}" width="768" height="620" class="fk-screen absolute top-0 left-0 w-[34rem]" loading="lazy" decoding="async">
@@ -258,7 +249,7 @@
                 <div class="fk-box border border-line lg:col-span-6">
                     <h3 class="heading-3">{{ $t('Verin korunur', 'Your data is protected') }}</h3>
                     <p class="mt-2 muted">{{ $t('Kanal anahtarların şifreli saklanır, veritabanı her gece şifreli yedeklenir. Kartın Stripe sayfasında alınır, bize gelmez.', 'Channel keys are stored encrypted and the database is backed up, encrypted, every night. Your card is taken on Stripe\'s page and never reaches us.') }}
-                        <a href="{{ route('site.security') }}" class="fk-link">{{ $t('Güvenlik ve KVKK', 'Security and privacy') }}</a></p>
+                        <a href="{{ $u('security') }}" class="fk-link">{{ $t('Güvenlik ve KVKK', 'Security and privacy') }}</a></p>
                 </div>
             </div>
         </div>
@@ -273,7 +264,7 @@
                     <p class="mt-4 muted">{{ $t('Hangi paketi seçersen seç hepsi açık. Paket yalnız kaç mağaza bağlayacağını belirler.', 'Whichever plan you choose, all of them are open. The plan only sets how many stores you connect.') }}</p>
                 </div>
                 <div class="lg:col-span-8">
-                    @include('site.partials.channel-list', ['endLink' => [route('site.channels'), $t('Hangi kanalda ne yönetilir?', 'What works on which channel?')], 'channels' => $available, 'mini' => true, 'lang' => $lang ?? 'tr'])
+                    @include('site.partials.channel-list', ['endLink' => [$u('channels'), $t('Hangi kanalda ne yönetilir?', 'What works on which channel?')], 'channels' => $available, 'mini' => true])
                 </div>
             </div>
         </section>
@@ -347,7 +338,7 @@
                 <div class="lg:sticky lg:top-24">
                     <h2 id="fiyat-sss" class="heading-2">{{ $t('Fiyat soruları', 'Pricing questions') }}</h2>
                     <p class="mt-4 muted">{{ $t('Cevabını burada bulamadıysan sor, paketi birlikte seçelim.', 'If your answer is not here, ask us and we will pick the plan together.') }}</p>
-                    <a href="{{ route('site.contact') }}" class="btn btn-secondary mt-5">{{ $t('Bize yaz', 'Contact us') }}</a>
+                    <a href="{{ $u('contact') }}" class="btn btn-secondary mt-5">{{ $t('Bize yaz', 'Contact us') }}</a>
                     <ul class="mt-8 grid gap-2 text-[0.9375rem]">
                         <li><a href="{{ route('site.legal', 'kullanim-kosullari') }}" class="fk-link">{{ $t('Kullanım koşulları', 'Terms of use (Turkish)') }}</a></li>
                         <li><a href="{{ route('site.legal', 'mesafeli-satis') }}" class="fk-link">{{ $t('Mesafeli hizmet sözleşmesi', 'Distance service contract (Turkish)') }}</a></li>
@@ -366,7 +357,7 @@
         </div>
     </section>
 
-    @include('site.partials.cta', ['lang' => $lang ?? 'tr'])
+    @include('site.partials.cta')
 
     @if (count($plans))
         {{-- Seçici JS'siz de okunur: ilk seçenekler ve en küçük paket sunucudan gelir. --}}

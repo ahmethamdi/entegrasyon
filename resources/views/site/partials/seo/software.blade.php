@@ -29,7 +29,7 @@
             // Schema.org fiyatı nokta ayraçlı düz sayı ister ("1499.00"), "1.499 TL" değil.
             'price' => number_format((float) $plan['priceMonthly'], 2, '.', ''),
             'priceCurrency' => $plan['currency'] ?? 'TRY',
-            'url' => route('site.pricing'),
+            'url' => $u('pricing'),
         ], $plans ?? []),
     ];
 @endphp
