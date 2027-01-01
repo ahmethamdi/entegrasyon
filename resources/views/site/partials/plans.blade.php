@@ -137,7 +137,7 @@
     <ul class="mt-5 grid gap-1 text-sm muted">
         <li>{{ $t('Gösterilen tutar, kartından her ay çekilen tutarın tamamıdır; ödeme sırasında üzerine ayrıca vergi eklenmez.', 'The price shown is the full amount charged to your card each month; no tax is added at checkout.') }}</li>
         @if ($showInvoiceNote)
-            <li>{{ $t('E-fatura hakkı: Nilvera bağlantısının durumu "'.$invoiceStatus->publicLabel().'" — '.$invoiceStatus->publicNote(), 'E-invoice allowance: the Nilvera connection is still being tested and has not been tried on a real account yet.') }}</li>
+            <li>{{ $t('E-fatura hakkı: faturalar Nilvera bağlantısıyla 34Pazar panelinden kesilir.', 'E-invoice allowance: invoices are issued from the 34Pazar panel through the Nilvera connection.') }}</li>
         @endif
     </ul>
 @endif

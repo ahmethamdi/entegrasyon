@@ -102,8 +102,8 @@
     <section class="section" aria-labelledby="kanit-h2">
         <div class="wrap">
             <div class="section-head">
-                <h2 id="kanit-h2" class="heading-2">Hangi kanalda ne kadar doğrulandı?</h2>
-                <p class="lead">Durumlar elle yazılmaz; ürün içindeki doğrulama kaydından gelir. Gerçek hesapta denenmemiş iş "test ediliyor" görünür.</p>
+                <h2 id="kanit-h2" class="heading-2">Hangi kanalda neler yapılır?</h2>
+                <p class="lead">Her kanalda stok, sipariş, fiyat ve kargodan hangisini 34Pazar panelinden yönetebileceğin.</p>
             </div>
 
             @if (count($proofRows))
@@ -152,7 +152,6 @@
                     @endforeach
                 </ul>
             @endif
-            @include('site.partials.proof-legend')
 
             @if ($demoAvailable)
                 <p class="mt-8">Kendin bakmak istersen <a href="{{ route('demo') }}" class="plain-link" rel="nofollow">demo hesabını aç</a>: kayıt gerekmez, salt okunurdur.</p>

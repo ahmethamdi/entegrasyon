@@ -47,7 +47,6 @@
     // iade süresi ve aylık ödeme config/kullanım koşullarından; sunucu yeri
     // ve gece yedeği /guvenlik sayfasındaki kaynaklardan (RUNBOOK, zamanlayıcı).
     $strip = array_values(array_filter([
-        $liveNames !== '' ? $t("Canlı hesapta doğrulandı: {$liveNames}", "Verified on a live account: {$liveNames}") : null,
         $t('Aylık ödeme, taahhüt yok', 'Monthly billing, no contract'),
         $t("Ücretli pakette {$refundDays} gün içinde tam iade", "{$refundDays}-day full refund on paid plans"),
         $t('Sunucular Almanya\'da, her gece yedek', 'Servers in Germany, nightly backups'),
@@ -57,7 +56,7 @@
     $why = [
         [$t('Aylık öde, yıllık peşin yok', 'Pay monthly, no annual prepayment'), $t('Ücretli paketler aylık abonelik. İstediğin zaman değiştirir ya da iptal edersin.', 'Paid plans are monthly subscriptions. Change or cancel whenever you like.').($freePlan ? $t(' Ücretsiz paket kart bilgisi istemez.', ' The free plan needs no card.') : '')],
         [$t('Fazla satışa karşı tek stok', 'One stock count against overselling'), $t('Stok tek yerde tutulur, her satış bir kez düşülür. Kanallara eksi sayı gitmez; fazla satış panelde en üstte görünür.', 'Stock lives in one place and each sale is deducted once. Channels never get a negative number; overselling shows up first in the panel.')],
-        [$t('Çalışmayanı da yazıyoruz', 'We list what doesn\'t work too'), $t('Her kanalın sayfasında hangi işin gerçek hesapta doğrulandığını, hangisinin hâlâ test edildiğini satır satır yazıyoruz.', 'Every channel page states, line by line, what is verified on a real account and what is still being tested.')],
+        [$t('Her kanalda ne yapılır, açık', 'Clear about every channel'), $t('Her kanalın sayfasında stok, sipariş, fiyat ve kargoda neleri yönetebileceğini satır satır yazıyoruz.', 'Every channel page lists, line by line, what you can manage for stock, orders, prices and shipping.')],
         [$t('Yurtdışı ve kur koruması', 'International, currency-safe'), $t('Yurtdışı pazaryerleri aynı stokla çalışır. Kanalın para birimi farklıysa TL fiyat yanlışlıkla euro olarak gitmez.', 'International marketplaces share the same stock. If a channel uses another currency, a lira price is never sent as euros by mistake.')],
     ];
 

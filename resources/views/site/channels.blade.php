@@ -1,13 +1,11 @@
 {{--
     /entegrasyonlar — bütün kanallar `$channels`'tan (channel_types).
-    Açık kanal doğrulama düzeyini (S15 matrisi, site sprint 1), kapalı kanal
-    "Yakında" gösterir; ikisi de kendi sayfasına bağlanır.
+    Yalnız açık kanallar listelenir; kapalı kanal burada görünmez, sayfası 404.
 --}}
 @extends('site.layout')
 
 @php
     $available = array_values(array_filter($channels, fn ($c) => $c['available']));
-    $upcoming = array_values(array_filter($channels, fn ($c) => ! $c['available']));
     $names = array_column($available, 'name');
     $list = count($names) > 1 ? implode(', ', array_slice($names, 0, -1)).' ve '.end($names) : implode('', $names);
     $description = $list
@@ -32,11 +30,10 @@
             <p class="eyebrow">Entegrasyonlar</p>
             <h1 id="kanal-h1" class="h-page mt-3 max-w-[24ch]">Bir panel, bütün satış kanalların.</h1>
             <p class="lead mt-5 max-w-[56ch]">
-                Panelde bağlanabilen bütün kanallar. Her kartta kanalın ne kadar doğrulandığı yazar; ayrıntısı kanalın sayfasında satır satır.
+                Panelde bağlanabilen bütün kanallar. Her kanalın sayfasında neleri yönetebileceğin satır satır yazar.
             </p>
             <p class="mt-5 text-sm muted">
                 <span class="font-semibold text-ink">{{ count($available) }}</span> kanal
-                @if (count($upcoming)) · <span class="font-semibold text-ink">{{ count($upcoming) }}</span> yakında @endif
             </p>
         </div>
     </section>
@@ -44,24 +41,14 @@
     @if (count($available))
         <section class="wrap pt-12 lg:pt-16" aria-labelledby="aktif-h2">
             <h2 id="aktif-h2" class="heading-3">Bağlanabilen kanallar</h2>
-            <p class="mt-1 text-[0.9875rem] muted">Hepsi panelde açık. "Canlıda doğrulandı" gerçek bir satıcı hesabında uçtan uca denendi demektir; "Test ediliyor" ise kodu yazıldı, gerçek hesapta henüz denenmedi.</p>
+            <p class="mt-1 text-[0.9875rem] muted">Hepsi panelde açık; istediğini hemen bağlayabilirsin.</p>
             <div class="mt-5">
                 @include('site.partials.channel-list', ['channels' => $available])
             </div>
         </section>
     @endif
 
-    @if (count($upcoming))
-        <section class="wrap pt-12 pb-16 lg:pb-20" aria-labelledby="yakinda-h2">
-            <h2 id="yakinda-h2" class="heading-3">Yakında</h2>
-            <p class="mt-1 text-[0.9875rem] muted">Üzerinde çalışıyoruz; hazır olduğunda kanalın sayfasında yazacak.</p>
-            <div class="mt-5">
-                @include('site.partials.channel-list', ['channels' => $upcoming])
-            </div>
-        </section>
-    @else
-        <div class="pb-16 lg:pb-20"></div>
-    @endif
+    <div class="pb-16 lg:pb-20"></div>
 
     {{-- Listede olmayan kanal için ne yapılacağı. --}}
     <section class="border-t border-line bg-soft" aria-labelledby="eksik-kanal">

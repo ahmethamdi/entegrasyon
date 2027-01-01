@@ -66,9 +66,6 @@
                     @foreach ($channelList as $ch)
                         <li>
                             <a class="footer-link" href="{{ route('site.channel', $ch['code']) }}">{{ $ch['name'] }}</a>
-                            @unless ($ch['available'])
-                                <span class="ml-1 text-xs muted">· yakında</span>
-                            @endunless
                         </li>
                     @endforeach
                 </ul>

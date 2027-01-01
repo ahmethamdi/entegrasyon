@@ -92,11 +92,11 @@
     $primaryLabel = $isLoggedIn ? 'Panele git' : 'Ücretsiz dene';
 
     $description = $isOn
-        ? "{$name} entegrasyonu: {$loc}ki stok, fiyat, sipariş ve ürünlerini diğer kanallarınla birlikte tek panelden yönet. Neyin ne kadar doğrulandığı tek tek."
+        ? "{$name} entegrasyonu: {$loc}ki stok, fiyat, sipariş ve ürünlerini diğer kanallarınla birlikte tek panelden yönet."
         : "{$name} entegrasyonu hazırlanıyor; panelde henüz açık değil. Hangi işin ne kadar hazır olduğu ve bağlanırken istenecek bilgiler bu sayfada.";
 @endphp
 
-@section('title', "{$name} entegrasyonu".($isOn ? ': stok, sipariş ve fiyat tek panelde' : ' (yakında)'))
+@section('title', "{$name} entegrasyonu".($isOn ? ': stok, sipariş ve fiyat tek panelde' : ''))
 @section('description', \Illuminate\Support\Str::limit($description, 157))
 
 @push('jsonld')
@@ -125,11 +125,6 @@
 
             <div class="mt-8 flex flex-wrap items-center gap-3">
                 <span class="text-sm font-semibold muted">{{ $kind }}</span>
-                @if (! $isOn)
-                    <span class="badge badge--soon">Yakında</span>
-                @elseif ($level)
-                    <span class="badge badge--{{ $level->publicTone() }}" data-level="{{ $level->value }}">{{ $level->publicLabel() }}</span>
-                @endif
             </div>
 
             @if ($channel['logo'] ?? null)
@@ -177,7 +172,6 @@
                     </div>
                 @endforeach
             </dl>
-            @include('site.partials.proof-legend')
         </div>
     </section>
     @endif

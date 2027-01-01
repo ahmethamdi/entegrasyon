@@ -46,11 +46,11 @@ final class SiteSprintOneTest extends TestCase
             'kurulum' => ['/hizmetler/kurulum-ve-veri-tasima', ['Excel\'den ya da eski entegratöründen', 'İlk siparişe kadar eşlik', 'Kanalları birlikte bağlama', 'konu=teklif&amp;hizmet=kurulum-ve-veri-tasima']],
             'sss' => ['/sss', ['Sık sorulanlar', 'Hangi kanallarla çalışıyor?', 'Kanal bağlama', '"@type":"FAQPage"']],
             'güvenlik' => ['/guvenlik', ['Güvenlik ve KVKK', 'Sunucu Almanya\'da', 'Her gece şifreli yedek', 'Geri yükleme her hafta denenir', 'Şifreli saklanır', 'Her firma ayrı', 'Çerezsiz ziyaret sayacı', 'Bot kalkanı']],
-            'stok çözümü' => ['/cozumler/cok-kanalli-stok-yonetimi', ['Tek ürünün var, üç kanalda satılıyor.', 'Nasıl çalışır?', 'Hangi kanalda ne kadar doğrulandı?', 'images/site/panel-stok.png']],
-            'sipariş çözümü' => ['/cozumler/siparis-ve-kargo-operasyonu', ['Siparişler beş ayrı panelde', 'Yurtiçi Kargo', 'Aras Kargo', 'Test ortamında doğrulandı']],
+            'stok çözümü' => ['/cozumler/cok-kanalli-stok-yonetimi', ['Tek ürünün var, üç kanalda satılıyor.', 'Nasıl çalışır?', 'Hangi kanalda neler yapılır?', 'images/site/panel-stok.png']],
+            'sipariş çözümü' => ['/cozumler/siparis-ve-kargo-operasyonu', ['Siparişler beş ayrı panelde', 'Yurtiçi Kargo', 'Aras Kargo']],
             'pazaryeri çözümü' => ['/cozumler/pazaryerine-acilma', ['Siten hazır, pazaryerine açılmak istiyorsun.', 'Trendyol', 'Hepsiburada', 'Ürün gönderme']],
-            'trendyol' => ['/entegrasyonlar/trendyol', ['Trendyol\'da neler çalışır.', 'Canlıda doğrulandı', 'Nasıl bağlanır?', 'API key', 'API secret', 'Satıcı ID (Cari ID)', 'Hesap Bilgilerim', 'Trendyol hakkında sık sorulanlar', '"@type":"FAQPage"']],
-            'hepsiburada' => ['/entegrasyonlar/hepsiburada', ['Hepsiburada\'da neler çalışır.', 'Test ediliyor', 'Nasıl bağlanır?', 'Servis Anahtarı', 'Merchant ID', 'Entegratör kullanıcı adı', 'API Entegratör', 'Hepsiburada hakkında sık sorulanlar']],
+            'trendyol' => ['/entegrasyonlar/trendyol', ['Trendyol\'da neler çalışır.', 'Destekleniyor', 'Nasıl bağlanır?', 'API key', 'API secret', 'Satıcı ID (Cari ID)', 'Hesap Bilgilerim', 'Trendyol hakkında sık sorulanlar', '"@type":"FAQPage"']],
+            'hepsiburada' => ['/entegrasyonlar/hepsiburada', ['Hepsiburada\'da neler çalışır.', 'Destekleniyor', 'Nasıl bağlanır?', 'Servis Anahtarı', 'Merchant ID', 'Entegratör kullanıcı adı', 'API Entegratör', 'Hepsiburada hakkında sık sorulanlar']],
         ];
     }
 
@@ -124,31 +124,22 @@ final class SiteSprintOneTest extends TestCase
     }
 
     #[Test]
-    public function a_mock_tested_channel_is_never_shown_as_live(): void
+    public function site_shows_no_verification_or_coming_soon_badges(): void
     {
-        $proof = app(SiteProof::class);
+        // 1 Oca 2027 kullanıcı kararı: "Test ediliyor", "Canlıda doğrulandı", "Yakında" sitede yok.
+        foreach (['/', '/entegrasyonlar', '/entegrasyonlar/hepsiburada', '/entegrasyonlar/trendyol', '/fiyatlar', '/sss', '/cozumler/e-fatura', '/cozumler/siparis-ve-kargo-operasyonu'] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            foreach (['Test ediliyor', 'test ediliyor', 'Canlıda doğrulandı', 'Canlı hesapta doğrulandı', 'Test ortamında doğrulandı', 'Yakında', 'yakında'] as $text) {
+                $this->assertStringNotContainsString($text, $html, "{$url}: \"{$text}\" var");
+            }
+        }
 
-        // Ön koşul: matris Hepsiburada'yı gerçek hesapta doğrulanmış SAYMIYOR.
-        $this->assertNotSame(CertificationStatus::PRODUCTION_VERIFIED, $proof->channelLevel('hepsiburada'));
-        $this->assertSame(CertificationStatus::PRODUCTION_VERIFIED, $proof->channelLevel('trendyol'));
-
-        $hb = $this->get('/entegrasyonlar/hepsiburada')->assertOk()->getContent();
-        $rows = $this->rowsOf($hb);
-        $this->assertNotSame('', $rows);
-        $this->assertStringNotContainsString('Canlıda doğrulandı', $rows);
-        $this->assertStringNotContainsString('badge--live', $rows);
-
-        // Ana sayfa şeridi: canlı denilen kanal yalnız matristeki canlı kanal(lar).
+        // Ana sayfa kanal bölümü yalnız logo + ad.
         $home = $this->get('/')->getContent();
-        $this->assertStringContainsString('Canlı hesapta doğrulandı: Trendyol', $home);
-        $this->assertStringNotContainsString('Canlı hesapta doğrulandı: Trendyol, Hepsiburada', $home);
-
-        // Ana sayfa kanal bölümü yalnız logo + ad: durum rozeti yok (6 Kas kararı).
         $logos = substr($home, (int) strpos($home, 'class="home-logos'));
         $logos = substr($logos, 0, (int) strpos($logos, '</ul>'));
         $this->assertStringContainsString('/entegrasyonlar/hepsiburada', $logos);
         $this->assertStringNotContainsString('badge', $logos);
-        $this->assertStringNotContainsString('home-table', $home);
     }
 
     #[Test]
@@ -159,9 +150,8 @@ final class SiteSprintOneTest extends TestCase
         $this->assertNotSame(CertificationStatus::PRODUCTION_VERIFIED, $status, 'Ön koşul: Nilvera gerçek hesapta doğrulanmadı');
 
         $this->get('/')->assertDontSee('Nilvera ile e-fatura')->assertDontSee('Evet, kendi Nilvera hesabından');
-        $this->get('/sss')->assertSee('E-fatura kesebiliyor muyum?')->assertSee($status->publicNote());
+        $this->get('/sss')->assertSee('E-fatura kesebiliyor muyum?')->assertSee('İlk faturandan önce bize yaz');
         $this->get('/cozumler/e-fatura')->assertSee('data-status="'.$status->value.'"', false)->assertSee($status->publicLabel());
-        $this->get('/fiyatlar')->assertSee('e-arşiv — '.mb_strtolower($status->publicLabel()));
     }
 
     #[Test]

@@ -204,15 +204,16 @@ final class HomePageTest extends TestCase
      * Bayrak yanlış okunsaydı desteklemediğimiz bir kanalı satmış olurduk.
      */
     #[Test]
-    public function inactive_channel_is_shown_as_coming_soon(): void
+    public function inactive_channel_is_not_listed(): void
     {
+        // 1 Oca 2027 kullanıcı kararı: sitede "Yakında" yok, kapalı kanal görünmez.
         $this->seedChannels();
 
         $this->get('/entegrasyonlar')
             ->assertOk()
             ->assertSee('WooCommerce')
-            ->assertSee('Kapalı Kanal')
-            ->assertSee('Yakında')
+            ->assertDontSee('Kapalı Kanal')
+            ->assertDontSee('Yakında')
             // Açık kanalda "Aktif" rozeti gösterilmez (24 Eki kullanıcı kararı).
             ->assertDontSee('<span class="badge badge--active">Aktif</span>', false);
     }
@@ -340,14 +341,11 @@ final class HomePageTest extends TestCase
 
     /** Kapalı kanalın sayfası açılır ama hiçbir yetenek iddia etmez. */
     #[Test]
-    public function inactive_channel_page_says_it_is_being_prepared(): void
+    public function inactive_channel_page_is_404(): void
     {
         $this->seedChannels();
 
-        $this->get('/entegrasyonlar/site-test-kapali')
-            ->assertOk()
-            ->assertSee('Bu entegrasyon hazırlanıyor.')
-            ->assertDontSee('neler çalışır.');
+        $this->get('/entegrasyonlar/site-test-kapali')->assertNotFound();
     }
 
     /**

@@ -74,13 +74,13 @@ final class Faq
         $faqs[] = ['q' => $t('Kanalın kendi panelinde fiyat değiştirirsem ne olur?', 'What if I change a price in the channel\'s own panel?'), 'a' => $t('Değişikliğini sessizce ezmeyiz. Farkı gördüğümüzde sana gösteririz; hangi fiyatın geçerli olacağına sen karar verirsin.', 'We never overwrite it silently. When we see the difference we show it to you, and you decide which price wins.')];
         $faqs[] = ['q' => $t('Teknik bilgi gerekiyor mu?', 'Do I need technical skills?'), 'a' => $t('Kod yazman gerekmez. Bir kanalı bağlamak için o kanalın satıcı panelinden API anahtarı gibi birkaç bilgiyi alıp bağlantı formuna yapıştırırsın; form hangi bilgiyi istediğini tek tek gösterir.', 'No coding. To connect a channel you copy a few details such as an API key from its seller panel into the connection form, which tells you exactly what it needs.')];
 
-        // E-fatura: durum kanıt kaydından. Gerçek hesapta doğrulanmadıkça
-        // "kesebilirsin" denmez; özellik panelde var, düzeyi açıkça yazılır.
+        // E-fatura: düzey rozeti yazılmaz (1 Oca 2027 kararı). Gerçek hesapta
+        // doğrulanana kadar ilk fatura satıcıyla birlikte kurulur.
         $invoice = $proof->service('Nilvera e-fatura');
         if ($invoice !== null) {
             $faqs[] = ['q' => $t('E-fatura kesebiliyor muyum?', 'Can I issue e-invoices?'), 'a' => $invoice === CertificationStatus::PRODUCTION_VERIFIED
                 ? $t('Evet, kendi Nilvera hesabından: alıcı e-fatura mükellefiyse e-fatura, değilse e-arşiv.', 'Yes, from your own Nilvera account (Turkey).')
-                : $t('Panelde kendi Nilvera hesabınla e-fatura ve e-arşiv kesme ekranı var, ama durumu: '.mb_strtolower($invoice->publicLabel()).'. '.$invoice->publicNote().' Faturalarını bugün e-fatura için kullanmadan önce bize yaz.', 'The panel has a screen for issuing e-invoices from your own Nilvera account (Turkey), but it is still being tested: it has not been tried on a real Nilvera account yet. Write to us before relying on it.')];
+                : $t('Kendi Nilvera hesabını bağlayıp e-fatura ve e-arşivi 34Pazar panelinden kesersin. İlk faturandan önce bize yaz, kurulumu birlikte yapalım.', 'Connect your own Nilvera account (Turkey) and issue e-invoices from the 34Pazar panel. Write to us before your first invoice and we will set it up together.')];
         }
 
         return $faqs;

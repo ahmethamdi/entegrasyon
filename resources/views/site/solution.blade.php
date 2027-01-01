@@ -22,7 +22,7 @@
         'SupportsFulfillment' => \App\Domain\Channels\Certification\ChannelCapability::SHIPMENT,
     ][is_string($solution['channels'] ?? null) ? $solution['channels'] : ''] ?? null;
     $invoiceStatus = $solution['slug'] === 'e-fatura' ? $proofSource->service('Nilvera e-fatura') : null;
-    $tonEn = fn ($s) => match ($s->publicTone()) { 'live' => 'Verified live', 'sandbox' => 'Verified in sandbox', 'testing' => 'Being tested', default => 'In channel panel' };
+    $tonEn = fn ($s) => match ($s->publicTone()) { 'live' => 'Supported', default => 'In channel panel' };
 @endphp
 
 @section('lang', $lang)
@@ -60,7 +60,6 @@
                 @if ($invoiceStatus && $invoiceStatus !== \App\Domain\Channels\Certification\CertificationStatus::PRODUCTION_VERIFIED)
                     <div class="notice mt-6" role="note">
                         <p class="flex flex-wrap items-center gap-2 font-semibold text-ink">{{ $t('Durum:', 'Status:') }} <span class="badge badge--{{ $invoiceStatus->publicTone() }}" data-status="{{ $invoiceStatus->value }}">{{ $en ? $tonEn($invoiceStatus) : $invoiceStatus->publicLabel() }}</span></p>
-                        <p class="mt-1 text-sm muted">{{ $t($invoiceStatus->publicNote().' Faturalarını bu ekrandan kesmeye başlamadan önce bize yaz; ilk faturaları birlikte deneyelim.', 'Built and tested against the documented Nilvera examples; not yet tried on a real Nilvera account. Write to us before relying on it.') }}</p>
                     </div>
                 @endif
                 <div class="mt-8 flex flex-wrap gap-3">
@@ -122,7 +121,7 @@
         <section class="section" aria-labelledby="kanal-h2">
             <div class="wrap">
                 <h2 id="kanal-h2" class="heading-2">{{ $t('Hangi kanallarda?', 'Which channels?') }}</h2>
-                <p class="lead mt-3 max-w-[60ch]">{{ $t('Bu özelliğin kodu aşağıdaki kanallarda var. Her kartta gerçek hesapta mı yoksa yalnız testte mi doğrulandığı yazar.', 'This feature is built for the channels below. Each card shows whether it is verified on a real account or only in tests.') }}</p>
+                <p class="lead mt-3 max-w-[60ch]">{{ $t('Bu özellik aşağıdaki kanallarda 34Pazar panelinden kullanılır.', 'This feature works for the channels below from the 34Pazar panel.') }}</p>
                 <ul class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
                     @foreach ($solutionChannels as $ch)
                         <li>

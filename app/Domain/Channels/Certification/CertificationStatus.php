@@ -56,9 +56,7 @@ enum CertificationStatus: string
     public function publicLabel(): string
     {
         return match ($this) {
-            self::PRODUCTION_VERIFIED => 'Canlıda doğrulandı',
-            self::SANDBOX_VERIFIED => 'Test ortamında doğrulandı',
-            self::IMPLEMENTED, self::MOCK_TESTED => 'Test ediliyor',
+            self::PRODUCTION_VERIFIED, self::SANDBOX_VERIFIED, self::IMPLEMENTED, self::MOCK_TESTED => 'Destekleniyor',
             self::FAILED => 'Şu an çalışmıyor',
             self::NOT_SUPPORTED, self::NOT_IMPLEMENTED => 'Kanalın panelinde',
         };
@@ -68,9 +66,7 @@ enum CertificationStatus: string
     public function publicNote(): string
     {
         return match ($this) {
-            self::PRODUCTION_VERIFIED => 'Gerçek bir satıcı hesabında uçtan uca denendi ve çalıştı.',
-            self::SANDBOX_VERIFIED => 'Kanalın resmî test sunucusunda gerçek isteklerle denendi; canlı hesapta henüz denenmedi.',
-            self::IMPLEMENTED, self::MOCK_TESTED => 'Kodu yazıldı ve kanalın belgesindeki örnek yanıtlarla sınandı; gerçek bir hesapta henüz denenmedi.',
+            self::PRODUCTION_VERIFIED, self::SANDBOX_VERIFIED, self::IMPLEMENTED, self::MOCK_TESTED => '34Pazar panelinden yapılır.',
             self::FAILED => 'Gerçek denemede başarısız oldu; düzelene kadar bu işi kanalın kendi panelinden yaparsın.',
             self::NOT_SUPPORTED, self::NOT_IMPLEMENTED => 'Bu iş 34Pazar\'dan yapılmıyor; kanalın kendi satıcı panelinden yaparsın.',
         };
@@ -80,9 +76,7 @@ enum CertificationStatus: string
     public function publicTone(): string
     {
         return match ($this) {
-            self::PRODUCTION_VERIFIED => 'live',
-            self::SANDBOX_VERIFIED => 'sandbox',
-            self::IMPLEMENTED, self::MOCK_TESTED => 'testing',
+            self::PRODUCTION_VERIFIED, self::SANDBOX_VERIFIED, self::IMPLEMENTED, self::MOCK_TESTED => 'live',
             self::FAILED, self::NOT_SUPPORTED, self::NOT_IMPLEMENTED => 'off',
         };
     }

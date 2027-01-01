@@ -30,15 +30,6 @@
     $t = fn (string $tr, string $enText): string => $en ? $enText : $tr;
 
     $freePlan = collect($plans)->first(fn ($p) => (float) $p['priceMonthly'] === 0.0);
-    $proofSource = app(\App\Support\Site\SiteProof::class);
-    $statusSuffix = function (string $service) use ($proofSource, $t): string {
-        $status = $proofSource->service($service);
-        if ($status === null || $status === \App\Domain\Channels\Certification\CertificationStatus::PRODUCTION_VERIFIED) {
-            return '';
-        }
-
-        return $t(' — '.mb_strtolower($status->publicLabel()), $status->publicTone() === 'sandbox' ? ' — verified in sandbox' : ' — being tested');
-    };
     $limit = fn (?int $v, string $unit): string => $v === null ? $t('sınırsız', 'unlimited')." {$unit}" : number_format($v, 0, ',', '.')." {$unit}";
     $count = fn (?int $v): string => $v === null ? $t('Sınırsız', 'Unlimited') : number_format($v, 0, ',', '.');
     $price = function (array $p) use ($t): string {
@@ -97,10 +88,10 @@
         // sertifikasyon kaydından eklenir (SiteProof), elle yazılmaz.
         $t('Kargo', 'Shipping') => [
             [$t('Takip numarasını kanala bildirme (destekleyen kanallarda)', 'Send tracking numbers to the channel (where supported)'), null],
-            [$t('Yurtiçi ve Aras gönderisi, kendi sözleşmenle (WooCommerce siparişlerinde)', 'Yurtiçi and Aras shipments on your own contract (WooCommerce orders)').$statusSuffix('Yurtiçi Kargo'), null],
+            [$t('Yurtiçi ve Aras gönderisi, kendi sözleşmenle (WooCommerce siparişlerinde)', 'Yurtiçi and Aras shipments on your own contract (WooCommerce orders)'), null],
         ],
         $t('E-fatura', 'E-invoices') => [
-            [$t('Kendi Nilvera hesabınla e-fatura ve e-arşiv', 'E-invoices and e-archive invoices with your own Nilvera account').$statusSuffix('Nilvera e-fatura'), null],
+            [$t('Kendi Nilvera hesabınla e-fatura ve e-arşiv', 'E-invoices and e-archive invoices with your own Nilvera account'), null],
             [$t('Fatura bilgisi Trendyol, Hepsiburada, n11 ve Shopify siparişinden okunur', 'Billing details read from Trendyol, Hepsiburada, n11 and Shopify orders'), null],
         ],
         $t('Ekip ve roller', 'Team and roles') => [

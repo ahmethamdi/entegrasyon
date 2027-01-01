@@ -99,7 +99,7 @@ final class SiteController extends Controller
 
         // Uygulama kaydı eksik kanal (`isOffered`) vitrinde YOK: sayfası
         // olsaydı satıcı bağlanamayacağı bir kanalı arayıp bulurdu.
-        abort_if($type === null || ($type->is_active && ! $type->isOffered()), 404);
+        abort_if($type === null || ! $type->is_active || ! $type->isOffered(), 404);
 
         // Site sprint 1 · bağlantı adımları panelin GERÇEK formundan
         // (`ChannelConnectForm`, /yardim rehberiyle aynı kaynak); ortak
@@ -477,7 +477,7 @@ final class SiteController extends Controller
             ->get(['code', 'name', 'kind', 'adapter_class', 'is_active'])
             // Açık ama sunulamayan kanal listede "Yakında" da görünmez:
             // tamamen çıkar (24 Eki kararı: "yakında" denmez).
-            ->reject(fn (ChannelType $type): bool => $type->is_active && ! $type->isOffered())
+            ->reject(fn (ChannelType $type): bool => ! $type->is_active || ! $type->isOffered())
             ->map(fn (ChannelType $type): array => $this->presentChannel($type))
             ->values()
             ->all();

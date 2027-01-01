@@ -6,7 +6,7 @@
 @extends('site.layout')
 
 @section('title', 'Sık sorulanlar')
-@section('description', '34Pazar hakkında sık sorulanlar: hangi kanallar bağlanıyor ve ne kadar doğrulandı, fazla satış, fiyat kuralları, ödeme, iptal ve kanal bağlama.')
+@section('description', '34Pazar hakkında sık sorulanlar: hangi kanallar bağlanıyor, fazla satış, fiyat kuralları, ödeme, iptal ve kanal bağlama.')
 
 @push('jsonld')
     @include('site.partials.seo.faq', ['faqs' => array_merge($faqs, $channelFaqs)])
