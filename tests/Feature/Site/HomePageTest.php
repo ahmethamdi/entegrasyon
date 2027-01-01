@@ -95,20 +95,20 @@ final class HomePageTest extends TestCase
     }
 
     /**
-     * Site sprint 1 (6 Kas 2026): giriş AÇIK zeminde ve panelin GERÇEK
-     * ekranını gösterir (telefonda panelin kendi mobil görüntüsü); çizgili
-     * logo diyagramı ve "Nilvera ile e-fatura" şeridi YOK. Üst şerit
-     * ve telefon numarası YOK (kullanıcı kararı).
+     * Giriş panelin GERÇEK ekranını gösterir (telefonda panelin kendi mobil
+     * görüntüsü); çizgili logo diyagramı ve "Nilvera ile e-fatura" şeridi
+     * YOK. 1 Oca 2027: giriş yuvarlak güven mavisi kutuda, tek kanalın adı
+     * sloganda geçmez. Üst şerit ve telefon numarası YOK.
      */
     #[Test]
-    public function home_hero_is_light_and_shows_the_real_panel(): void
+    public function home_hero_shows_the_real_panel(): void
     {
         $this->seedChannels();
 
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString('images/site/panel-ana-sayfa.png', $html);
-        $this->assertStringContainsString('images/site/panel-mobil.png', $html);
+        $this->assertStringContainsString('images/site/ana/hero.webp', $html);
+        $this->assertStringContainsString('images/site/ana/heromob.webp', $html);
         $this->assertStringNotContainsString('class="dg', $html);
         $this->assertStringNotContainsString('Nilvera ile e-fatura', $html);
         $this->assertStringNotContainsString('on-navy', $html);
@@ -116,6 +116,34 @@ final class HomePageTest extends TestCase
         $this->assertStringNotContainsString('class="topbar"', $html);
         $this->assertStringNotContainsString(config('site.whatsapp_display'), $html);
         $this->assertStringNotContainsString('tel:', $html);
+    }
+
+    /**
+     * Alt bilgi: kapanış cümlesi TEK yerde (çağrı bandı ayrıca çizilmez),
+     * sayfanın verdiği başlık genel cümlenin yerine geçer; e-posta var,
+     * adres ve şehir yok (kullanıcı kararı, 1 Oca 2027).
+     */
+    #[Test]
+    public function footer_carries_the_closing_call_and_only_the_email(): void
+    {
+        $this->seedChannels();
+
+        $footer = fn (string $url): string => strstr($this->get($url)->assertOk()->getContent(), '<footer');
+
+        $home = $footer('/');
+        $this->assertStringContainsString('Mağazalarını bugün tek panele topla.', $home);
+        $this->assertStringContainsString('mailto:'.config('site.contact_email'), $home);
+        $this->assertStringContainsString('Künye', $home);
+        foreach (['street', 'postal_code', 'city', 'country'] as $key) {
+            $this->assertStringNotContainsString((string) config("site.{$key}"), $home, $key);
+        }
+
+        $services = $footer('/hizmetler/kurulum-ve-veri-tasima');
+        $this->assertStringContainsString('Geçişi birlikte planlayalım.', $services);
+        $this->assertStringNotContainsString('Mağazalarını bugün tek panele topla.', $services);
+        $this->assertSame(1, substr_count($services, '<h2'));
+        // Çağrı partial'ı olmayan sayfada da kapanış genel cümleyle durur.
+        $this->assertStringContainsString('Mağazalarını bugün tek panele topla.', $footer('/iletisim'));
     }
 
     /**
@@ -152,7 +180,7 @@ final class HomePageTest extends TestCase
         $this->get('/en')
             ->assertOk()
             ->assertSee('<html lang="en">', false)
-            ->assertSee('Sold on Trendyol, stock dropped on every channel.')
+            ->assertSee('All your stores, one panel.')
             ->assertSee('E-invoices / month')
             ->assertSee('hreflang="tr"', false);
 

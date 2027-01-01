@@ -9,7 +9,14 @@
 
     Panelin CSS/JS'i (app.css, app.js, Vue) burada YÜKLENMEZ: tanıtım
     sayfası yalnız kendi küçük dosyalarını indirir, ilk boyama hızlı olur.
+
+    DİL: üst menü ve alt bilgi sayfanın `@section('lang')` diliyle yazılır;
+    İngilizce belge sayfalarında Türkçe menü durmaz.
 --}}
+@php
+    $siteLang = trim($__env->yieldContent('lang')) ?: ($lang ?? 'tr');
+    $siteText = \App\Support\Site\SiteText::picker($siteLang);
+@endphp
 <!DOCTYPE html>
 <html lang="@yield('lang', 'tr')">
 <head>
@@ -30,7 +37,7 @@
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <meta name="theme-color" content="#CE310D">
+    <meta name="theme-color" content="#17457A">
     {{-- Kurum bilgisi her sayfada; sayfaya özel JSON-LD ardından gelir. --}}
     @include('site.partials.seo.organization')
     @stack('jsonld')
@@ -38,12 +45,12 @@
 </head>
 <body>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-ink focus:px-4 focus:py-3 focus:font-semibold focus:text-white">
-        İçeriğe geç
+        {{ $siteText('İçeriğe geç', 'Skip to content') }}
     </a>
-    @include('site.partials.header')
+    @include('site.partials.header', ['lang' => $siteLang])
     <main id="main">
         @yield('content')
     </main>
-    @include('site.partials.footer')
+    @include('site.partials.footer', ['lang' => $siteLang])
 </body>
 </html>

@@ -1,22 +1,21 @@
 {{--
     34pazar.com ana sayfası. TR (/) ve EN (/en) aynı şablon; `$lang` metni seçer.
 
-    6 Kas 2026 · site sprint 1 — kullanıcının kesin tasarım kuralları:
-      - Giriş AÇIK ZEMİNDE; sağda panelin GERÇEK ekranı (telefonda panelin
-        kendi mobil görüntüsü). Lacivert blok ve çizgili logo diyagramı kalktı.
-      - Gölge, parıltı, cam efekti, kayan yazı YOK; bölümler 1px çizgi + zemin
-        tonuyla ayrılır. İkonlu renkli kart yağmuru yerine düz liste/tablo.
-      - Şeritte YALNIZ doğru iddialar. "Nilvera ile e-fatura" kalktı:
-        sertifikasyon matrisinde yalnız sahte testli.
+    1 Oca 2027 yeniden tasarım (kullanıcı kararı: "daha renkli ve güvenilir").
+    Giriş güven mavisi bir kutuda, panelin GERÇEK ekranı kutunun altından
+    taşar. Dolu renk yalnız yuvarlak kutuda, kenardan kenara koyu bant yok.
+    Gölge, parıltı, cam, kayan yazı yok. Kırmızı eylem, mavi güven ve ürün,
+    yeşil olumlu, sarı tek vurgu.
 
-    Akış: giriş (+ şerit) → iş sorununa göre çözümler → kanal tablosu
-    (doğrulama düzeyiyle) → neden 34Pazar → 3 adım → hizmetler → paketler →
-    SSS (kısa; tamamı /sss) → son çağrı.
+    Akış: giriş → kanal logoları → koşullar (güven) → stok → siparişler →
+    fiyat → kargo ve fatura → güvenlik → bütün özellikler → 3 adım →
+    paketler → SSS; kapanış cümlesi alt bilginin başında.
 
     DEĞİŞMEZ KURAL — SAYFA VERİ UYDURMAZ (SiteController ile aynı kural):
-      Fiyat ve kanal listesi denetleyiciden; kanal/kargo/e-fatura durumu
-      `SiteProof`'tan (S15 matrisi). Müşteri sayısı, yorum, puan, "bilmem
-      kaç satıcı" gibi sahip olmadığımız hiçbir rakam yok.
+      Fiyat ve kanal listesi denetleyiciden, iade süresi config'den,
+      güvenlik cümleleri /guvenlik sayfasındaki kaynaklardan. Müşteri
+      sayısı, yorum, puan yok. Ekranlar demo hesabından gerçek görüntü
+      (public/images/site/ana); sorun gösteren ekran kullanılmaz.
 
     "HİÇ FAZLA SATMAZSIN" DENMEZ: iki kanalda neredeyse aynı anda satış
       olursa ya da kanal satışı geç bildirirse fazla satış yine olabilir.
@@ -24,54 +23,50 @@
 @extends('site.layout')
 
 @php
-    $en = ($lang ?? 'tr') === 'en';
+    $en = ($lang ?? 'tr') !== 'tr';
     $t = \App\Support\Site\SiteText::picker($lang ?? 'tr');
-    $proof = app(\App\Support\Site\SiteProof::class);
+    $img = fn (string $name): string => asset('images/site/ana/'.$name.($en ? '-en' : '').'.webp');
 
     $available = array_values(array_filter($channels, fn ($c) => $c['available']));
+    // Resmî logosu olmayan kanal için boş kutu çizilmez; Entegrasyonlar sayfasında listelenir.
+    $logos = array_values(array_filter($available, fn ($c) => $c['icon'] ?? null));
 
-    $join = function (array $names) use ($t): string {
-        if (count($names) <= 1) {
-            return implode('', $names);
-        }
-
-        return implode(', ', array_slice($names, 0, -1)).$t(' ve ', ' and ').$names[count($names) - 1];
-    };
-    $availableNames = $join(array_column($available, 'name'));
-    $liveNames = $join($proof->liveChannelNames($channels));
+    $names = array_column($available, 'name');
+    $availableNames = count($names) > 1
+        ? implode(', ', array_slice($names, 0, -1)).$t(' ve ', ' and ').$names[count($names) - 1]
+        : implode('', $names);
 
     $freePlan = collect($plans)->first(fn ($p) => (float) $p['priceMonthly'] === 0.0);
     $refundDays = (int) config('site.refund_days');
 
-    // Şerit: YALNIZ doğrulanabilir iddialar. Canlı kanal adı matristen gelir;
-    // iade süresi ve aylık ödeme config/kullanım koşullarından; sunucu yeri
-    // ve gece yedeği /guvenlik sayfasındaki kaynaklardan (RUNBOOK, zamanlayıcı).
-    $strip = array_values(array_filter([
-        $t('Aylık ödeme, taahhüt yok', 'Monthly billing, no contract'),
-        $t("Ücretli pakette {$refundDays} gün içinde tam iade", "{$refundDays}-day full refund on paid plans"),
-        $t('Sunucular Almanya\'da, her gece yedek', 'Servers in Germany, nightly backups'),
+    // Koşullar: her biri bir kaynağa dayanır (plans tablosu, config, güvenlik sayfası).
+    $terms = array_values(array_filter([
+        $freePlan ? ['0 ₺', $t('Ücretsiz paketle başlarsın', 'Start on the free plan'), $t('Kart bilgisi istenmez. Süresi yoktur, istediğin kadar kalırsın.', 'No card required. It has no end date, stay as long as you like.')] : null,
+        [$t('Aylık', 'Monthly'), $t('Taahhüt yok', 'No contract'), $t('Ay ay ödersin. Paketini istediğin zaman değiştirir ya da iptal edersin.', 'You pay month by month and change or cancel your plan whenever you like.')],
+        [$t("{$refundDays} gün", "{$refundDays} days"), $t('Tam iade', 'Full refund'), $t('Ücretli pakete geçtin ve olmadı mı? İlk ödemeden sonra paranı geri alırsın.', 'Moved to a paid plan and it is not for you? Get your first payment back.')],
     ]));
 
-    // Yalnız koddan doğrulanmış iddialar (B2 incelemesi). İkon yok: düz liste.
-    $why = [
-        [$t('Aylık öde, yıllık peşin yok', 'Pay monthly, no annual prepayment'), $t('Ücretli paketler aylık abonelik. İstediğin zaman değiştirir ya da iptal edersin.', 'Paid plans are monthly subscriptions. Change or cancel whenever you like.').($freePlan ? $t(' Ücretsiz paket kart bilgisi istemez.', ' The free plan needs no card.') : '')],
-        [$t('Fazla satışa karşı tek stok', 'One stock count against overselling'), $t('Stok tek yerde tutulur, her satış bir kez düşülür. Kanallara eksi sayı gitmez; fazla satış panelde en üstte görünür.', 'Stock lives in one place and each sale is deducted once. Channels never get a negative number; overselling shows up first in the panel.')],
-        [$t('Her kanalda ne yapılır, açık', 'Clear about every channel'), $t('Her kanalın sayfasında stok, sipariş, fiyat ve kargoda neleri yönetebileceğini satır satır yazıyoruz.', 'Every channel page lists, line by line, what you can manage for stock, orders, prices and shipping.')],
-        [$t('Yurtdışı ve kur koruması', 'International, currency-safe'), $t('Yurtdışı pazaryerleri aynı stokla çalışır. Kanalın para birimi farklıysa TL fiyat yanlışlıkla euro olarak gitmez.', 'International marketplaces share the same stock. If a channel uses another currency, a lira price is never sent as euros by mistake.')],
+    $security = [
+        [$t('Anahtarların şifreli saklanır', 'Your keys are stored encrypted'), $t('API bilgilerin AES-256 ile şifrelenir ve panelde bir daha gösterilmez.', 'API credentials are encrypted with AES-256 and never shown again in the panel.')],
+        [$t('Her gece şifreli yedek', 'Encrypted backup every night'), $t('Yedek ayrı bir veri merkezinde durur ve her hafta geri açılarak denenir.', 'Backups sit in a separate data centre and are test-restored every week.')],
+        [$t('Alıcı bilgisi tutulmaz', 'No buyer details kept'), $t('Alıcının adı, telefonu ve adresi sipariş kaydında saklanmaz.', 'Buyer names, phone numbers and addresses are not stored on the order.')],
     ];
 
     $steps = [
-        [$t('Kanallarını bağla', 'Connect your channels'), $t('Satış yaptığın mağazaları ekle. Bağlantı formu, kanalın satıcı panelinden hangi bilgiyi alacağını tek tek gösterir.', 'Add the stores you sell on. The connection form shows exactly which details to copy from each channel\'s seller panel.')],
-        [$t('Ürünlerini eşle', 'Match your products'), $t('Ürünlerini kanaldan ya da CSV dosyasıyla içe aktar. Ürünler stok koduyla (SKU) eşleşir; aynı ürün iki kez açılmaz.', 'Import products from a channel or a CSV file. Products match by SKU, so nothing is created twice.')],
-        [$t('Tek yerden yönet', 'Manage from one place'), $t('Siparişler tek listeye düşer, stok her satışta bütün kanallarda birlikte güncellenir, fiyatı tek yerden değiştirirsin.', 'Orders land in one list, stock updates on every channel with each sale, and you change prices in one place.')],
+        [$t('Kanallarını bağla', 'Connect your channels'), $t('Bağlantı formu, satıcı panelinden hangi bilgiyi alacağını tek tek gösterir.', 'The form shows exactly which details to copy from each seller panel.')],
+        [$t('Ürünlerini eşle', 'Match your products'), $t('Ürünlerini kanaldan ya da CSV dosyasıyla al. Aynı stok kodu tek üründe birleşir.', 'Import from a channel or a CSV file. The same SKU becomes one product.')],
+        [$t('Tek yerden yönet', 'Manage from one place'), $t('Siparişler tek listeye düşer, stok her satışta bağlı kanallarda güncellenir.', 'Orders land in one list and every sale updates stock on connected channels.')],
     ];
 
-    // Adım görselleri: panelden gerçek ekran (StepShots; EN sayfada İngilizce panel).
-    $stepShots = \App\Support\Site\StepShots::row(['kanal-bagla', 'ice-aktar', 'yapman-gerekenler'], count($steps), $en ? 'en' : 'tr');
+    // Adım görselleri panelden gerçek ekran. Üçüncüsü kârlılık tablosu: siparişler kanal logolarıyla.
+    $stepShots = \App\Support\Site\StepShots::row(['kanal-bagla', 'ice-aktar'], 2, $en ? 'en' : 'tr');
+    $stepShots = $stepShots
+        ? [...$stepShots, ['src' => 'images/site/ana/adim-siparis'.($en ? '-en' : '').'.webp', 'w' => 960, 'h' => 720, 'mx' => 36, 'my' => 9]]
+        : null;
     $stepAlts = [
         $t('Panelde kanal bağlama ekranı: kanal seçimi ve bağlantı bilgileri formu', 'Panel screen for connecting a channel: channel picker and credentials form'),
-        $t('Panelde toplu içe aktarma ekranı: CSV yükleme ve geçmiş içe aktarmada yeni, güncellenen ve hatalı ürün sayıları', 'Panel import screen: CSV upload and the new, updated and failed counts of a past import'),
-        $t('Panel ana sayfası: Yapman gerekenler listesi ve kanalların durumu', 'Panel home: the to-do list and the state of your channels'),
+        $t('Panelde içe aktarma ekranı: kanaldan ürün çekme ve geçmiş aktarımlar', 'Panel import screen: pulling products from a channel and past imports'),
+        $t('Panelde farklı kanallardan gelen siparişler tek tabloda', 'Orders from different channels in one table in the panel'),
     ];
 
     // SSS — tek kaynak (`Faq`); ana sayfada ilk beşi, tamamı /sss'te.
@@ -85,7 +80,7 @@
             : 'Bütün satış kanallarını tek panelden yönet. Bir kanalda satılan ürünün stoğu diğerlerinde de düşer; siparişler tek listede.');
 
     $signupUrl = $isLoggedIn ? url('/panel') : route('register');
-    $signupLabel = $isLoggedIn ? $t('Panele git', 'Open panel') : $t('Ücretsiz başla', 'Start free');
+    $signupLabel = $isLoggedIn ? $t('Panele git', 'Open panel') : $t('Ücretsiz dene', 'Try free');
 @endphp
 
 @section('lang', $en ? 'en' : 'tr')
@@ -101,189 +96,234 @@
 @endpush
 
 @section('content')
-    {{-- ═══════════════════════════════════════ GİRİŞ (açık zemin, gerçek panel) --}}
-    <section aria-labelledby="hero-baslik" class="home-hero">
-        <div class="wrap grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[11fr_14fr] lg:gap-12 lg:pt-16 lg:pb-16">
-            <div>
-                <h1 id="hero-baslik" class="home-hero__title">{{ $t("Trendyol'da satıldı, her kanalda stok düştü.", 'Sold on Trendyol, stock dropped on every channel.') }}</h1>
-                <p class="home-hero__lead mt-5">
-                    {{ $t("34Pazar pazaryerlerini ve e-ticaret siteni tek stoğa bağlar: siparişi alır, stoğu bir kez düşer, yeni sayıyı bağlı bütün kanallara gönderir.", '34Pazar ties your marketplaces and online store to one stock count: it takes the order, deducts stock once and sends the new number to every connected channel.') }}
-                </p>
-                <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-                    <a href="{{ $signupUrl }}" class="btn btn-primary btn-lg">{{ $signupLabel }}</a>
-                    @if ($demoAvailable ?? false)
-                        <a href="{{ route('demo') }}" class="btn btn-secondary btn-lg" rel="nofollow">{{ $t('Demo paneli gör', 'See the demo panel') }}</a>
-                    @else
-                        <a href="#kanallar" class="home-hero__link">{{ $t('Bağlanan kanallar', 'Supported channels') }} <span aria-hidden="true">→</span></a>
-                    @endif
+    {{-- ═══════════════════════ GİRİŞ --}}
+    <section aria-labelledby="hero-baslik" class="ana-giris">
+        <div class="wrap">
+            <div class="ana-giris__kutu">
+                <div class="ana-giris__ust">
+                    <h1 id="hero-baslik">{{ $t('Bütün mağazaların, tek panel.', 'All your stores, one panel.') }}</h1>
+                    <div>
+                        <p>{{ $t('Pazaryerlerini ve e-ticaret siteni 34Pazar\'a bağla. Stok, sipariş, fiyat, kargo ve fatura tek yerden yürüsün.', 'Connect your marketplaces and online store to 34Pazar. Run stock, orders, prices, shipping and invoices from one place.') }}</p>
+                        <div class="ana-giris__dugme">
+                            <a href="{{ $signupUrl }}" class="btn btn-primary btn-lg">{{ $signupLabel }}</a>
+                            @if ($demoAvailable ?? false)
+                                <a href="{{ route('demo') }}" class="btn btn-ghost-light btn-lg" rel="nofollow">{{ $t('Demo paneli gör', 'See the demo panel') }}</a>
+                            @else
+                                <a href="#kanallar" class="btn btn-ghost-light btn-lg">{{ $t('Kanalları gör', 'See the channels') }}</a>
+                            @endif
+                        </div>
+                        @if ($freePlan)
+                            <p class="ana-giris__not">{{ $t("Kart gerekmez. Taahhüt yok. Ücretli pakette {$refundDays} gün içinde tam iade.", "No card. No contract. {$refundDays}-day full refund on paid plans.") }}</p>
+                        @endif
+                    </div>
                 </div>
+                <picture class="ana-giris__ekran">
+                    <source media="(max-width: 47.99rem)" srcset="{{ $img('heromob') }}" width="780" height="1560">
+                    <img src="{{ $img('hero') }}" width="{{ $en ? 2840 : 2560 }}" height="{{ $en ? 1540 : 1490 }}" fetchpriority="high" alt="{{ $t('34Pazar panelinden gerçek ekran: günün satışı, kesintiler, katkı ve Hepsiburada, Shopify, Trendyol siparişleri tek tabloda', 'Real 34Pazar panel screen: the day\'s sales, fees, contribution and orders from Hepsiburada, Shopify and Trendyol in one table') }}">
+                </picture>
             </div>
-            <div id="panel">
-                @include('site.partials.shot', [
-                    'src' => 'images/site/panel-ana-sayfa.png',
-                    'mobileSrc' => 'images/site/panel-mobil.png',
-                    'alt' => $t('34Pazar paneli: bugünkü siparişler ve satış, Yapman gerekenler listesi ve bağlı kanallar', '34Pazar panel: today\'s orders and sales, the to-do list and connected channels'),
-                    'mobileAlt' => $t('34Pazar paneli telefonda: bugünkü siparişler ve yapman gerekenler', '34Pazar panel on a phone: today\'s orders and to-dos'),
-                    'eager' => true,
-                ])
-                <p class="mt-2 text-xs muted">{{ $t('Panelden gerçek ekran görüntüsü (demo hesabı).', 'Real screenshot from the panel (demo account).') }}</p>
-            </div>
-        </div>
-        <div class="home-strip">
-            <ul class="wrap">
-                @foreach ($strip as $item)
-                    <li>{{ $item }}</li>
-                @endforeach
-            </ul>
         </div>
     </section>
 
-    {{-- ═══════════════════════════════════════ ÇÖZÜMLER (iş sorununa göre) --}}
-    @unless ($en)
-        <section id="cozumler" aria-labelledby="cozum-baslik" class="section">
-            <div class="wrap grid gap-10 lg:grid-cols-12">
-                <div class="lg:col-span-4">
-                    <h2 id="cozum-baslik" class="heading-2">Hangi derde çözüm?</h2>
-                    <p class="mt-4 muted">Bütün paketlerde aynı özellikler; paketler ürün, kanal, kullanıcı ve fatura sayısıyla ayrılır.</p>
-                    <p class="mt-4"><a href="{{ route('site.features') }}" class="plain-link">Bütün özellikler</a></p>
-                </div>
-                <ul class="plain-list lg:col-span-8">
-                    @foreach ($problemMenu as $item)
-                        <li>
-                            <a href="{{ $item['url'] }}" class="plain-link text-lg">{{ $item['label'] }}</a>
-                            <p class="mt-1 muted">{{ $item['hint'] }}.</p>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        </section>
-    @endunless
-
-    {{-- ═══════════════════════════════════════ KANAL LOGOLARI --}}
-    @if (count($available))
-        <section id="kanallar" aria-labelledby="kanal-baslik" class="section bg-soft home-band">
+    {{-- ═══════════════════════ KANAL LOGOLARI --}}
+    @if (count($logos))
+        <section id="kanallar" aria-labelledby="kanal-baslik" class="ana-kanallar">
             <div class="wrap">
-                <div class="flex flex-wrap items-end justify-between gap-6">
-                    <div class="section-head">
-                        <h2 id="kanal-baslik" class="heading-2">{{ $t('Bağlayabileceğin kanallar', 'Channels you can connect') }}</h2>
-                    </div>
-                    <a href="{{ route('site.channels') }}" class="plain-link">{{ $t('Tüm entegrasyonlar', 'All integrations') }}</a>
+                <div class="ana-kanallar__ust">
+                    <h2 id="kanal-baslik" class="ana-h2">{{ $t('Sattığın her yer burada.', 'Everywhere you sell is here.') }}</h2>
+                    <p>{{ $t('34Pazar her kanala kendi resmî API\'siyle bağlanır.', '34Pazar connects to each channel through its own official API.') }}</p>
                 </div>
-
-                <ul class="home-logos mt-10">
-                    @foreach ($available as $ch)
+                <ul class="home-logos ana-logolar" style="--adet: {{ count($logos) }}">
+                    @foreach ($logos as $ch)
                         <li>
-                            <a href="{{ route('site.channel', $ch['code']) }}" class="home-logos__item">
-                                @include('site.partials.channel-icon', ['ch' => $ch, 'size' => 'md'])
+                            <a href="{{ route('site.channel', $ch['code']) }}">
+                                <img src="{{ $ch['icon'] }}" alt="" width="56" height="56" decoding="async">
                                 <span>{{ $ch['name'] }}</span>
                             </a>
                         </li>
                     @endforeach
+                    <li class="ana-logolar__hepsi">
+                        <a href="{{ route('site.channels') }}"><span>{{ $t('Bütün entegrasyonlar', 'All integrations') }}</span> <span aria-hidden="true">→</span></a>
+                    </li>
                 </ul>
             </div>
         </section>
     @endif
 
-    {{-- ═══════════════════════════════════════ NEDEN (düz liste) --}}
-    <section aria-labelledby="neden-baslik" class="section">
-        <div class="wrap grid gap-10 lg:grid-cols-12">
-            <div class="lg:col-span-4">
-                <h2 id="neden-baslik" class="heading-2">{{ $t('Satıcıyı bağlamayan bir entegrasyon.', 'An integration that doesn\'t lock you in.') }}</h2>
-            </div>
-            <ul class="plain-list lg:col-span-8">
-                @foreach ($why as [$title, $body])
+    {{-- ═══════════════════════ KOŞULLAR (güven) --}}
+    <section aria-labelledby="kosul-baslik" class="ana-bolum">
+        <div class="wrap">
+            <h2 id="kosul-baslik" class="ana-h2 ana-h2--dar">{{ $t('Denemek kolay, ayrılmak da.', 'Easy to try, easy to leave.') }}</h2>
+            <ul class="ana-kosul">
+                @foreach ($terms as [$big, $title, $text])
                     <li>
-                        <h3 class="heading-3">{{ $title }}</h3>
-                        <p class="mt-1 muted">{{ $body }}</p>
+                        <p class="ana-kosul__buyuk">{{ $big }}</p>
+                        <h3>{{ $title }}</h3>
+                        <p>{{ $text }}</p>
                     </li>
                 @endforeach
             </ul>
         </div>
     </section>
 
-    {{-- ═══════════════════════════════════════ ADIMLAR --}}
-    <section id="nasil-calisir" aria-labelledby="nasil-baslik" class="section bg-soft home-band">
+    {{-- ═══════════════════════ STOK --}}
+    <section aria-labelledby="stok-baslik" class="ana-bolum ana-bolum--bitisik">
         <div class="wrap">
-            <div class="section-head">
-                <h2 id="nasil-baslik" class="heading-2">{{ $t('Üç adımda kurulur.', 'Set up in three steps.') }}</h2>
-                <p class="lead">{{ $t('Kod yazmazsın; kanalın satıcı panelinden birkaç bilgiyi bağlantı formuna yapıştırırsın.', 'No code: you paste a few details from the channel\'s seller panel into the connection form.') }}</p>
+            <div class="ana-kutu ana-kutu--yesil ana-stok">
+                <div class="ana-stok__ekran">
+                    <img src="{{ $img('stok') }}" width="{{ $en ? 1850 : 1870 }}" height="558" loading="lazy" decoding="async" alt="{{ $t('Panelde ürün listesi: her ürünün rafta ve satılabilir adedi, yanında bağlı olduğu kanallar', 'Product list in the panel: stock on the shelf and available, with the channels each product is on') }}">
+                </div>
+                <div class="ana-stok__yazi">
+                    <h2 id="stok-baslik" class="ana-h2">{{ $t('Bir yerde satılır, her yerde düşer.', 'Sold in one place, updated everywhere.') }}</h2>
+                    <p>{{ $t('Stoğunu bir kez girersin. Her satış bir kez düşülür, kalan adet bağlı kanallarına gönderilir.', 'Enter your stock once. Each sale is deducted once and the remaining count goes to your connected channels.') }}</p>
+                </div>
             </div>
-            <ol class="mt-10 grid gap-6 md:grid-cols-3">
+        </div>
+    </section>
+
+    {{-- ═══════════════════════ SİPARİŞ --}}
+    <section aria-labelledby="siparis-baslik" class="ana-bolum">
+        <div class="wrap">
+            <div class="ana-ikili">
+                <h2 id="siparis-baslik" class="ana-h2">{{ $t('Bütün siparişler tek listede.', 'Every order in one list.') }}</h2>
+                <p>{{ $t('Hangi kanaldan gelirse gelsin; ürünü, tutarı, kargosu ve faturasıyla aynı satırda. Sabah tek ekran açarsın.', 'Whichever channel it comes from, each order sits on one line with its items, total, shipping and invoice. One screen to open in the morning.') }}</p>
+            </div>
+            <div class="ana-serit">
+                <img src="{{ $img('siparis') }}" width="{{ $en ? 2396 : 2508 }}" height="462" loading="lazy" decoding="async" alt="{{ $t('Panelde sipariş listesi: Trendyol, Hepsiburada ve Shopify siparişleri, ürün, tutar ve durumlarıyla', 'Order list in the panel: Trendyol, Hepsiburada and Shopify orders with items, totals and status') }}">
+            </div>
+        </div>
+    </section>
+
+    {{-- ═══════════════════════ FİYAT --}}
+    <section aria-labelledby="fiyat-kural-baslik" class="ana-bolum ana-bolum--bitisik">
+        <div class="wrap ana-fiyat">
+            <div class="ana-kutu ana-kutu--sari ana-fiyat__kural">
+                <h2 id="fiyat-kural-baslik" class="ana-h2">{{ $t('Her kanala kendi fiyatı.', 'The right price for each channel.') }}</h2>
+                <p>{{ $t('Komisyonu yüzde olarak ekle, kuruşu yuvarla. Kanala gidecek fiyatı kaydetmeden önce görürsün.', 'Add the commission as a percentage and round the cents. You see the final price before you save.') }}</p>
+                <div class="ana-fiyat__ekran">
+                    <img src="{{ $img('kural') }}" width="1900" height="800" loading="lazy" decoding="async" alt="{{ $t('Panelde fiyat kuralı: yüzde 15 kanal farkı ve ,90 yuvarlama ile 100 liralık ürün kanala 115,90 olarak gider', 'Price rule in the panel: a 15 percent markup and .90 rounding turn 100 into 115.90 on the channel') }}">
+                </div>
+            </div>
+            <div class="ana-kutu ana-kutu--kirmizi ana-fiyat__yan">
+                <h3>{{ $t('Zararına satma.', 'Don\'t sell at a loss.') }}</h3>
+                <p>{{ $t('Alış fiyatını gir, korumayı aç. Maliyetin altında kalan fiyat kanala gönderilmez.', 'Enter your purchase cost and switch on loss protection. A price below cost is not sent to the channel.') }}</p>
+                <h3>{{ $t('Kampanyanı önceden kur.', 'Schedule your campaign.') }}</h3>
+                <p>{{ $t('Başlangıç ve bitiş saatini seç. Süre dolunca eski fiyat kendiliğinden döner.', 'Pick a start and an end. When time is up, the old price comes back by itself.') }}</p>
+            </div>
+        </div>
+    </section>
+
+    {{-- ═══════════════════════ KARGO VE FATURA --}}
+    <section aria-labelledby="kargo-baslik" class="ana-bolum">
+        <div class="wrap ana-kargo">
+            <div class="ana-kargo__yazi">
+                <h2 id="kargo-baslik" class="ana-h2">{{ $t('Kargo ve fatura, siparişin içinde.', 'Shipping and invoice, inside the order.') }}</h2>
+                <p>{{ $t('Siparişi açtığında kalemler, kargo gönderisi ve fatura aynı ekranda. Takip numarası, bildirimi destekleyen kanallara kendiliğinden iletilir.', 'Open an order and its items, shipment and invoice are on the same screen. Tracking numbers go to the channels that accept them.') }}</p>
+                <p><a class="ana-bag" href="{{ $en ? route('site.features') : route('site.solution', 'kargo-bildirimi') }}">{{ $t('Kargo bildirimi nasıl çalışır', 'How it works') }} <span aria-hidden="true">→</span></a></p>
+            </div>
+            <div class="ana-kargo__ekran">
+                <img class="ana-kargo__a" src="{{ $img('kalemler') }}" width="1248" height="{{ $en ? 798 : 722 }}" loading="lazy" decoding="async" alt="{{ $t('Siparişin kalemleri ve toplamı', 'Order items and total') }}">
+                <img class="ana-kargo__b" src="{{ $img('kargo') }}" width="608" height="412" loading="lazy" decoding="async" alt="{{ $t('Aynı siparişin kargo gönderisi: takip numarası ve hazır etiket', 'Shipment of the same order: tracking number and label ready') }}">
+                <img class="ana-kargo__c" src="{{ $img('fatura') }}" width="608" height="308" loading="lazy" decoding="async" alt="{{ $t('Aynı siparişin fatura kutusu ve Fatura kes düğmesi', 'Invoice box of the same order') }}">
+            </div>
+        </div>
+    </section>
+
+    {{-- ═══════════════════════ GÜVENLİK --}}
+    <section aria-labelledby="guven-baslik" class="ana-bolum ana-bolum--bitisik">
+        <div class="wrap">
+            <div class="ana-kutu ana-kutu--mavi ana-guven">
+                <div class="ana-guven__yazi">
+                    <h2 id="guven-baslik" class="ana-h2">{{ $t('Mağazanda son söz senin.', 'You have the last word in your store.') }}</h2>
+                    <p>{{ $t('Yeni bağladığın kanala hiçbir şey yazılmaz. Ürün, fiyat ve stok gönderimini kanal kanal sen açarsın.', 'Nothing is written to a newly connected channel. You switch on products, prices and stock, channel by channel.') }}</p>
+                </div>
+                <div class="ana-guven__ekran"><img src="{{ $img('izin') }}" width="1528" height="722" loading="lazy" decoding="async" alt="{{ $t('Panelde kanal kartı: ürün, fiyat ve stok gönderimi izinleri tek tek açılıp kapanıyor', 'Channel card in the panel: write permissions for products, prices and stock with individual switches') }}"></div>
+                <ul>
+                    @foreach ($security as [$title, $text])
+                        <li>
+                            <h3>{{ $title }}</h3>
+                            <p>{{ $text }}</p>
+                        </li>
+                    @endforeach
+                </ul>
+                @unless ($en)
+                    <p class="ana-guven__son"><a class="ana-bag" href="{{ route('site.security') }}">Güvenlik ve KVKK ayrıntıları <span aria-hidden="true">→</span></a></p>
+                @endunless
+            </div>
+        </div>
+    </section>
+
+    {{-- ═══════════════════════ BÜTÜN ÖZELLİKLER --}}
+    @if (count($solutionMenu ?? []))
+        <section aria-labelledby="ozellik-baslik" class="ana-bolum">
+            <div class="wrap">
+                <h2 id="ozellik-baslik" class="ana-ozellik__baslik">{{ $t('Hepsi her pakette', 'All of it, in every plan') }}</h2>
+                <ul class="ana-ozellik">
+                    @foreach ($solutionMenu as $item)
+                        <li><a href="{{ $item['url'] }}">{{ $item['label'] }}</a></li>
+                    @endforeach
+                </ul>
+                <p class="mt-8"><a class="ana-bag" href="{{ route('site.features') }}">{{ $t('Bütün özellikler', 'All features') }} <span aria-hidden="true">→</span></a></p>
+            </div>
+        </section>
+    @endif
+
+    {{-- ═══════════════════════ ADIMLAR --}}
+    <section id="nasil-calisir" aria-labelledby="nasil-baslik" class="ana-bolum ana-bolum--bitisik">
+        <div class="wrap">
+            <div class="ana-ikili">
+                <h2 id="nasil-baslik" class="ana-h2">{{ $t('Üç adımda kurulur.', 'Set up in three steps.') }}</h2>
+                <p>{{ $t('Kod yazmazsın. Ücretli pakette kurulumu ve ilk ürün aktarımını birlikte yaparız.', 'No code. On paid plans we do the setup and first import with you.') }}
+                    @unless ($en)
+                        <a class="ana-bag" href="{{ route('site.services') }}">Kurulum ve hizmetler <span aria-hidden="true">→</span></a>
+                    @endunless
+                </p>
+            </div>
+            <ol class="ana-adim">
                 @foreach ($steps as [$title, $body])
-                    <li class="step-card">
+                    <li>
                         @if ($stepShots)
                             @include('site.partials.step-shot', ['shot' => $stepShots[$loop->index], 'n' => $loop->iteration, 'alt' => $stepAlts[$loop->index]])
                         @endif
-                        <h3 class="heading-3 mt-5"><span class="muted">{{ $loop->iteration }}.</span> {{ $title }}</h3>
-                        <p class="mt-2 muted">{{ $body }}</p>
+                        <h3 class="heading-3">{{ $title }}</h3>
+                        <p class="muted">{{ $body }}</p>
                     </li>
                 @endforeach
             </ol>
         </div>
     </section>
 
-    {{-- ═══════════════════════════════════════ HİZMETLER (kısa liste) --}}
-    @unless ($en)
-        <section id="hizmetler" aria-labelledby="hizmet-baslik" class="section">
-            <div class="wrap grid gap-10 lg:grid-cols-12">
-                <div class="lg:col-span-4">
-                    <h2 id="hizmet-baslik" class="heading-2">Kurulumu birlikte yapalım.</h2>
-                    <p class="mt-4 muted">34Pazar'ı geliştiren 34Devs bir Shopify Partner ajansıdır. Paneli tek başına kurmak istemezsen bu işleri biz yaparız; fiyatı işin kapsamına göre teklifle belirlenir.</p>
-                    <p class="mt-4"><a href="{{ route('site.services') }}" class="plain-link">Bütün hizmetler</a></p>
-                </div>
-                <ul class="plain-list lg:col-span-8">
-                    @foreach ($serviceMenu as $item)
-                        <li class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                            <div>
-                                <a href="{{ $item['url'] }}" class="plain-link text-lg">{{ $item['label'] }}</a>
-                                <p class="mt-1 muted">{{ $item['hint'] }}</p>
-                            </div>
-                            <a href="{{ \App\Support\Site\Services::offerUrl($item['slug']) }}" class="text-sm font-semibold text-ink underline underline-offset-4">Teklif al<span class="sr-only">: {{ $item['label'] }}</span></a>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        </section>
-    @endunless
-
-    {{-- ═══════════════════════════════════════ PAKETLER --}}
+    {{-- ═══════════════════════ PAKETLER (sayfanın tek gri bölümü) --}}
     @if (count($plans))
-        <section id="fiyatlar" aria-labelledby="fiyat-baslik" class="section bg-soft home-band">
+        <section id="fiyatlar" aria-labelledby="fiyat-baslik" class="ana-bolum bg-soft">
             <div class="wrap">
-                <div class="section-head">
-                    <h2 id="fiyat-baslik" class="heading-2">{{ $t('Paketler', 'Plans') }}</h2>
-                    <p class="lead">{{ $t('Fiyatlar aylıktır, Türk lirası. Paketini istediğin zaman değiştirirsin.', 'Prices are monthly, in Turkish lira. Change your plan at any time.') }}</p>
+                <div class="ana-ikili">
+                    <h2 id="fiyat-baslik" class="ana-h2">{{ $t('İşinin büyüklüğüne göre paket.', 'A plan for the size of your business.') }}</h2>
+                    <p>{{ $t('Fiyatlar aylık ve Türk lirası. Özellikler her pakette aynı; ürün, kanal, kullanıcı ve fatura sayısı değişir.', 'Prices are monthly, in Turkish lira. Features are the same in every plan; products, channels, users and invoices differ.') }}
+                        <a class="ana-bag" href="{{ $en ? route('site.en.pricing') : route('site.pricing') }}">{{ $t('Paketleri karşılaştır', 'Compare plans') }} <span aria-hidden="true">→</span></a>
+                    </p>
                 </div>
                 <div class="mt-10">
                     @include('site.partials.plans', ['plans' => $plans, 'isLoggedIn' => $isLoggedIn, 'lang' => $lang ?? 'tr'])
                 </div>
-                <p class="mt-8 text-center">
-                    <a href="{{ $en ? route('site.en.pricing') : route('site.pricing') }}" class="plain-link">{{ $t('Paketleri ayrıntılı karşılaştır', 'Compare plans in detail') }}</a>
-                </p>
             </div>
         </section>
     @endif
 
-    {{-- ═══════════════════════════════════════ SSS (kısa; tamamı /sss) --}}
-    <section id="sss" aria-labelledby="sss-baslik" class="section">
-        <div class="wrap-narrow">
-            <div class="section-head section-head--center">
-                <h2 id="sss-baslik" class="heading-2">{{ $t('Sık sorulanlar', 'Frequently asked questions') }}</h2>
-                <p class="muted">
-                    @unless ($en)
-                        <a href="{{ route('site.faq') }}" class="plain-link">Bütün sorular</a> ·
-                    @endunless
-                    {{ $t('Cevabını bulamadın mı?', 'Didn\'t find your answer?') }} <a href="{{ route('site.contact') }}" class="plain-link">{{ $t('Bize yaz.', 'Write to us.') }}</a>
+    {{-- ═══════════════════════ SSS (kısa; tamamı /sss) --}}
+    <section id="sss" aria-labelledby="sss-baslik" class="ana-bolum">
+        <div class="wrap ana-sss">
+            <div>
+                <h2 id="sss-baslik" class="ana-h2">{{ $t('Sık sorulanlar', 'Frequently asked questions') }}</h2>
+                <p>{{ $t('Aradığın cevap burada yoksa bize yaz.', 'Can\'t find your answer? Write to us.') }}</p>
+                <p class="ana-sss__bag">
+                    <a class="ana-bag" href="{{ $en ? route('site.en', 'faq') : route('site.faq') }}">{{ $t('Bütün sorular', 'All questions') }} <span aria-hidden="true">→</span></a>
+                    <a class="ana-bag" href="{{ route('site.contact') }}">{{ $t('Bize yaz', 'Write to us') }} <span aria-hidden="true">→</span></a>
                 </p>
             </div>
-            <div class="mt-10">
-                @include('site.partials.faq', ['faqs' => $faqs, 'openFirst' => true])
-            </div>
+            @include('site.partials.faq', ['faqs' => $faqs, 'openFirst' => true])
         </div>
     </section>
 
-    @include('site.partials.cta', [
-        'lang' => $lang ?? 'tr',
-        'ctaTitle' => $freePlan ? $t('Ücretsiz paketle bugün başla.', 'Start today on the free plan.') : null,
-    ])
+    @include('site.partials.cta', ['lang' => $lang ?? 'tr'])
 @endsection

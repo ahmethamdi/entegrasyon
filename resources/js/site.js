@@ -18,7 +18,7 @@ function setupMenu() {
     function setOpen(open) {
         menu.hidden = !open;
         button.setAttribute('aria-expanded', open ? 'true' : 'false');
-        button.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
+        button.setAttribute('aria-label', (open ? button.dataset.labelClose : button.dataset.labelOpen) ?? '');
         iconOpen?.toggleAttribute('hidden', open);
         iconClose?.toggleAttribute('hidden', !open);
         // Menü açıkken arkadaki sayfa kaymasın.
@@ -44,7 +44,7 @@ function setupMenu() {
 
     // Ekran genişleyip masaüstü gezinmesi görününce menü kendiliğinden kapanır;
     // yoksa kilitli kaydırma geniş ekranda takılı kalırdı.
-    window.matchMedia('(min-width: 80rem)').addEventListener('change', (query) => {
+    window.matchMedia('(min-width: 72rem)').addEventListener('change', (query) => {
         if (query.matches && !menu.hidden) {
             setOpen(false);
         }
@@ -78,13 +78,30 @@ function setupMega() {
         item.addEventListener('mouseleave', () => {
             item.dataset.closed = 'false';
         });
+
+        // Klavye: odak öğeden çıkınca panel yeniden açılabilir olur.
+        item.addEventListener('focusout', (event) => {
+            if (!item.contains(event.relatedTarget)) {
+                item.dataset.closed = 'false';
+                item.dataset.open = 'false';
+                button?.setAttribute('aria-expanded', 'false');
+            }
+        });
     });
 
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
-            const open = items.find((item) => item.dataset.open === 'true');
+            // Tıklamayla, odakla ya da hover'la açılmış olabilir; üçünde de kapanır.
+            const open = items.find((item) => item.dataset.open === 'true' || item.matches(':focus-within, :hover'));
             closeAll(null);
-            open?.querySelector('[data-mega-button]')?.focus();
+            if (open) {
+                const focused = open.contains(document.activeElement);
+                // Odak düğmeye dönünce `:focus-within` paneli geri açmasın.
+                open.dataset.closed = 'true';
+                if (focused) {
+                    open.querySelector('[data-mega-button]')?.focus();
+                }
+            }
         }
     });
 
