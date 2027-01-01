@@ -1,0 +1,119 @@
+/* Hesaplama araçları ve sözlük. Renkler site.css'teki değişkenlerden. */
+.arac {
+    border-radius: 1.5rem;
+    background: #fff;
+    padding: clamp(1.25rem, 1rem + 1.6vw, 2.5rem);
+}
+.arac__ic {
+    display: grid;
+    gap: 2rem;
+}
+.arac__alanlar {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+}
+.arac__sonuc {
+    border-radius: 1rem;
+    background: var(--color-soft);
+    padding: 1.5rem;
+    align-self: start;
+}
+.arac__etiket {
+    font-weight: 600;
+}
+.arac__buyuk {
+    margin-top: 0.25rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+.arac__sonuc[data-durum='zarar'] .arac__buyuk {
+    color: var(--color-brand-700);
+}
+.arac__sonuc[data-durum='kar'] .arac__buyuk {
+    color: var(--color-ok);
+}
+.arac__not {
+    margin-top: 0.5rem;
+    min-height: 3rem;
+    color: var(--color-muted);
+}
+.arac__dokum {
+    margin-top: 1rem;
+}
+.arac__dokum > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 1px solid var(--color-line-strong);
+    padding: 0.75rem 0;
+}
+.arac__dokum dd {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.arac__liste {
+    max-height: 28rem;
+    overflow: auto;
+}
+.arac__liste table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+.arac__liste :is(th, td) {
+    padding: 0.625rem 0.75rem 0.625rem 0;
+    border-bottom: 1px solid var(--color-line);
+    vertical-align: top;
+}
+.arac__liste td:first-child {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.arac__liste tr[data-durum='ok'] td:nth-child(2) {
+    color: var(--color-ok);
+    font-weight: 600;
+}
+.arac__liste tr:not([data-durum='ok']) td:nth-child(2) {
+    color: var(--color-brand-700);
+    font-weight: 600;
+}
+/* Telefonda açıklama kodun altına iner; yan yana sığmıyor. */
+@media (max-width: 39.99rem) {
+    .arac__liste thead {
+        position: absolute;
+        clip-path: inset(50%);
+    }
+    .arac__liste tbody tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        border-bottom: 1px solid var(--color-line);
+        padding: 0.625rem 0;
+    }
+    .arac__liste tbody td {
+        border: 0;
+        padding: 0.125rem 0;
+    }
+    .arac__liste tbody td:nth-child(3) {
+        grid-column: 1 / -1;
+        color: var(--color-muted);
+    }
+}
+@media (min-width: 40rem) {
+    .arac__alanlar {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+@media (min-width: 64rem) {
+    .arac__ic {
+        grid-template-columns: 7fr 5fr;
+        gap: 3rem;
+    }
+    .arac__liste {
+        grid-column: 1 / -1;
+    }
+}

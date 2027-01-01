@@ -20,11 +20,7 @@
     $fields = array_merge($form['secretFields'] ?? [], $form['identityFields'] ?? []);
 @endphp
 
-@section('title', "{$name} nasıl bağlanır")
-@section('description', \Illuminate\Support\Str::limit("{$name} mağazanı 34Pazar'a bağlamak için gereken bilgiler ve onları {$name} panelinde nerede bulacağın.", 157))
-
 @push('jsonld')
-    @include('site.partials.seo.faq', ['faqs' => $faqs])
     @include('site.partials.seo.breadcrumb', ['items' => [
         ['name' => 'Ana sayfa', 'url' => route('home')],
         ['name' => 'Yardım', 'url' => route('site.help')],
@@ -148,6 +144,7 @@
                 <p class="mt-2">Stok, fiyat, sipariş ve ürün tarafında hangi işin desteklendiği kanalın sayfasında yazıyor.</p>
                 <a href="{{ route('site.channel', $channel['code']) }}" class="mt-4 inline-block font-semibold underline underline-offset-4">{{ $name }} entegrasyonu</a>
             </div>
+            @include('site.partials.ilgili', ['links' => $relatedArticles, 'class' => 'mt-6 grid gap-3', 'bag' => 'fk-link'])
         </aside>
     </div>
 

@@ -15,10 +15,12 @@
     $zeminler = ['mavi', 'yesil', 'kirmizi', 'mavi'];
 @endphp
 
-@section('title', $t('Hizmetler: kurulum, veri taşıma, Shopify ve özel entegrasyon', 'Services: setup, data migration, Shopify and custom integration', 'Leistungen: Einrichtung, Datenübernahme, Shopify und Anbindungen'))
-@section('description', $t('34Devs ekibinden 34Pazar kurulumu ve veri taşıma, Shopify mağaza kurulumu, WooCommerce, ERP/depo/tedarikçi entegrasyonu ve eğitim. Fiyat kapsamına göre teklifle.', 'From the 34Devs team: 34Pazar setup and data migration, Shopify and WooCommerce stores, ERP, warehouse and supplier integrations, and training. Priced by quote.', 'Vom Team von 34Devs: Einrichtung von 34Pazar, Datenübernahme, Shops mit Shopify und WooCommerce, Anbindung von ERP, Lager und Lieferanten, Schulung. Preis nach Angebot.'))
-
 @push('jsonld')
+    @include('site.partials.seo.service', ['items' => collect($services)->map(fn (array $s, string $slug): array => [
+        'name' => $s['title'],
+        'description' => $s['summary'],
+        'url' => $s['detail'] ? $u('service', $slug) : $u('services').'#'.\App\Support\Site\Services::slug($slug, $lang),
+    ])->values()->all()])
     @include('site.partials.seo.breadcrumb', ['items' => [
         ['name' => $t('Ana sayfa', 'Home', 'Startseite'), 'url' => $u('home')],
         ['name' => $t('Hizmetler', 'Services', 'Leistungen'), 'url' => $u('services')],

@@ -6,6 +6,8 @@ namespace Tests\Feature\Site;
 
 use App\Support\Security\FormShield;
 use App\Support\Site\ContactForm;
+use App\Support\Site\Landing;
+use App\Support\Site\Pairs;
 use App\Support\Site\Services;
 use App\Support\Site\SiteText;
 use App\Support\Site\SiteUrl;
@@ -67,6 +69,9 @@ final class ThreeLanguageSiteTest extends TestCase
                 'solution' => [...array_keys(Solutions::all()), ...array_keys(Solutions::problems())],
                 // Ayrı sayfası olmayan hizmet, hizmetler sayfasının bölümüdür.
                 'service' => array_keys(array_filter(Services::all(), fn (array $s): bool => $s['detail'])),
+                // İkili sayfası: burada açık olan iki kanalınki, yazıldığı dillerde.
+                'pair' => array_values(array_filter(['shopify-trendyol', 'shopify-kaufland'], fn (string $slug): bool => Pairs::has($slug, $lang))),
+                'tool' => array_column(Landing::tools(), 'slug'),
                 default => [null],
             };
             foreach ($params as $param) {
@@ -98,7 +103,13 @@ final class ThreeLanguageSiteTest extends TestCase
             $this->assertSame(1, preg_match('#<title>(.+?)</title>#s', $html, $title), $url);
             $this->assertSame(1, preg_match('#<meta name="description" content="[^"]{30,}"#', $html), $url);
             $this->assertStringContainsString("<loc>{$url}</loc>", $sitemap, $url);
-            foreach (SiteUrl::alternates($key, $param) as $other => $address) {
+            $alternates = SiteUrl::alternates($key, $param);
+            if (count($alternates) === 1) {
+                // Tek dilde yazılmış sayfa (araçlar, sözlük, bazı ikililer) karşılık İLAN ETMEZ.
+                $this->assertStringNotContainsString('rel="alternate" hreflang=', $html, $url);
+                $alternates = [];
+            }
+            foreach ($alternates as $other => $address) {
                 $this->assertStringContainsString("hreflang=\"{$other}\" href=\"{$address}\"", $html, $url);
             }
             $titles[] = $title[1];

@@ -20,9 +20,6 @@
     $err = fn (string $f) => $errors->has($f);
 @endphp
 
-@section('title', $t('İletişim ve görüşme', 'Contact us', 'Kontakt und Gespräch'))
-@section('description', $t('34Pazar ile ilgili görüşme, hizmet teklifi ya da destek için formu doldur ya da e-posta at. Mesajın doğrudan 34Devs ekibine gelir.', 'Book a call, ask for a service quote or get support for 34Pazar: fill in the form or send an email. Your message goes straight to the 34Devs team.', 'Gespräch vereinbaren, Angebot anfragen oder Support zu 34Pazar: per Formular oder E-Mail. Ihre Nachricht geht direkt an das Team von 34Devs.'))
-
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
         ['name' => $t('Ana sayfa', 'Home', 'Startseite'), 'url' => $u('home')],
@@ -55,6 +52,7 @@
                         <li><a href="{{ $u('faq') }}" class="mavi-bag">{{ $t('Sık sorulanlar', 'Frequently asked questions', 'Häufige Fragen') }}</a></li>
                         <li><a href="{{ $lang === 'tr' ? route('site.help') : $u('docs') }}" class="mavi-bag">{{ $t('Kanal bağlama rehberleri', 'Documentation', 'Dokumentation') }}</a></li>
                         <li><a href="{{ $u('security') }}" class="mavi-bag">{{ $t('Güvenlik ve KVKK', 'Security and privacy', 'Sicherheit und Datenschutz') }}</a></li>
+                        <li><a href="{{ $u('about') }}" class="mavi-bag">{{ $t('34Pazar\'ı kim geliştiriyor?', 'Who builds 34Pazar?', 'Wer entwickelt 34Pazar?') }}</a></li>
                     </ul>
                 </div>
             </div>

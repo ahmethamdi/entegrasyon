@@ -1,5 +1,6 @@
 ---
 title: "Pazaryeri entegrasyonu seçerken sorman gereken 8 soru"
+seo_title: "Pazaryeri entegrasyonu seçerken sorulacak 8 soru"
 description: "Pazaryeri entegrasyonu seçmeden önce stok, sipariş, fiyat, veri güvenliği ve maliyet hakkında sorman gereken 8 soru ve cevapları nasıl değerlendireceğin."
 published_at: 2026-09-29
 tags: [pazaryeri entegrasyonu, çok kanallı satış, stok yönetimi]

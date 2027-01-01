@@ -12,7 +12,6 @@
 
 @section('lang', 'en')
 @section('og_locale', 'en_GB')
-@section('description', '34Pazar privacy policy: which personal data we process, why, on what legal basis, who we share it with, and your rights.')
 
 @section('legal_body')
     <p>This policy explains how your personal data is processed when you use the {{ config('site.brand') }} service and the 34pazar.com website. It provides the information required by Article 10 of the Turkish Personal Data Protection Law No. 6698 (KVKK) and Article 13 of the EU General Data Protection Regulation (GDPR). This is an English translation of the <a href="{{ route('site.legal', 'gizlilik') }}">Turkish original</a>; if the two differ, the Turkish version prevails.</p>

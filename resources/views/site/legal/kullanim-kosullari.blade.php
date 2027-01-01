@@ -13,8 +13,6 @@
 
 @section('updated', '2027-01-01')
 
-@section('description', '34Pazar kullanım koşulları: hizmetin kapsamı, hesap, satıcının sorumlulukları, planlar ve ücretler, iptal, sorumluluğun sınırları ve uygulanacak hukuk.')
-
 @section('legal_body')
     <p>Bu koşullar, {{ config('site.operator') }} (“34Devs”, “biz”) tarafından sunulan {{ config('site.brand') }} hizmetinin (“Hizmet”) kullanımını düzenler. Hesap oluşturarak bu koşulları kabul etmiş olursunuz.</p>
 

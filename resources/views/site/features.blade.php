@@ -38,9 +38,6 @@
     ];
 @endphp
 
-@section('title', $t('Özellikler: merkezi stok, sipariş, kargo ve fiyat', 'Features: central stock, orders, shipping and pricing', 'Funktionen: Bestand, Bestellungen, Versand und Preise zentral'))
-@section('description', $t('Stok tek yerde, siparişler tek listede, kargo numarası bir kez girilir. 34Pazar panelinin ekranları ve hangi işi kolaylaştırdıkları.', 'Stock in one place, orders in one list, tracking numbers entered once. The 34Pazar panel screens and what each one does for you.', 'Bestand an einer Stelle, Bestellungen in einer Liste, Sendungsnummern nur einmal eintragen. Die Ansichten des 34Pazar-Panels und was sie Ihnen abnehmen.'))
-
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
         ['name' => $t('Ana sayfa', 'Home', 'Startseite'), 'url' => $u('home')],

@@ -1,7 +1,5 @@
 @extends('site.guide.layout')
 
-@section('description', $lang === 'de' ? 'Was sich in 34Pazar geändert hat: neue Funktionen und Verbesserungen.' : 'What changed in 34Pazar: new features and improvements.')
-
 @section('help_body')
 @if ($lang === 'de')
     <h2><time datetime="2026-12-30">30. Dezember 2026</time></h2>

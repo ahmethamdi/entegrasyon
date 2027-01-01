@@ -20,8 +20,6 @@
         : $sessionMinutes.' dakika';
 @endphp
 
-@section('description', '34Pazar yalnızca oturum ve güvenlik için zorunlu çerezler kullanır; analitik veya reklam çerezi yoktur. Kullanılan çerezler, amaçları ve süreleri.')
-
 @section('legal_body')
     <p>Çerezler, bir sitenin tarayıcınıza kaydettiği küçük metin dosyalarıdır. Bu sayfa, {{ config('site.brand') }} sitesinde ve panelinde hangi çerezlerin neden kullanıldığını açıklar.</p>
 

@@ -9,8 +9,6 @@
 
 @php $t = \App\Support\Site\SiteText::picker($lang); @endphp
 
-@section('title', $pageTitle)
-
 @section('content')
     <header class="zemin zemin-mavi">
         <div class="wrap pt-12 pb-12 lg:pt-16 lg:pb-16">

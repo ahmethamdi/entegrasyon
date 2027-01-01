@@ -1,7 +1,7 @@
 {{--
     Yasal sayfaların ortak iskeleti — site.layout'u genişletir.
 
-    Her yasal sayfa yalnız `description` ve `legal_body` doldurur; başlık
+    Her yasal sayfa yalnız `legal_body` doldurur; başlık
     SiteController::LEGAL_PAGES'ten (`$legalTitle`) gelir. Tek yerde durur:
     "Son güncelleme" satırı ve yasal sayfalar arası gezinme beş sayfada
     ayrı ayrı yazılsaydı biri eskide kalırdı.
@@ -11,11 +11,9 @@
 --}}
 @extends('site.layout')
 
-@section('title', $legalTitle)
-
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
-        ['name' => 'Ana sayfa', 'url' => route('home')],
+        ['name' => ['en' => 'Home', 'de' => 'Startseite'][$lang] ?? 'Ana sayfa', 'url' => $u('home')],
         ['name' => $legalTitle, 'url' => url()->current()],
     ]])
 @endpush

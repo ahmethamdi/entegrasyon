@@ -55,8 +55,6 @@
 @endphp
 
 {{-- Başlıktaki adlar da veritabanından: kapanan kanal başlıkta kalmasın. --}}
-@section('title', $names ? $t('Entegrasyonlar', 'Integrations', 'Integrationen').': '.implode(', ', array_slice($names, 0, 3)).(count($names) > 3 ? ' '.$t('ve diğerleri', 'and more', 'und weitere') : '') : $t('Entegrasyonlar', 'Integrations', 'Integrationen'))
-@section('description', \Illuminate\Support\Str::limit($description, 157))
 
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
@@ -149,6 +147,19 @@
                 </div>
                 <p class="mt-6 text-lg">{{ $t('Sattığın kanal listede yok mu?', 'Is your channel missing?', 'Ihr Kanal fehlt?') }}
                     <a href="{{ $u('contact') }}" class="fk-link">{{ $t('Hangisi olduğunu bize yaz', 'Tell us which one', 'Sagen Sie uns, welcher') }}</a></p>
+            </div>
+        </section>
+    @endif
+
+    {{-- ═══════════════════════════════════ İKİLİLER (content/pairs.php, iki kanalı da açık olanlar) --}}
+    @if (count($pairLinks))
+        <section class="section" aria-labelledby="ikili-h2">
+            <div class="wrap grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14">
+                <div class="lg:col-span-4">
+                    <h2 id="ikili-h2" class="heading-2">{{ $t('Hangi iki kanalı birlikte kullanıyorsun?', 'Which two channels do you run together?', 'Welche zwei Kanäle nutzen Sie zusammen?') }}</h2>
+                    <p class="mt-4 muted">{{ $t('Her ikilinin kendi kurulum sırası ve dikkat edilecek yerleri var.', 'Each pair has its own setup order and its own things to watch.', 'Jede Kombination hat ihre eigene Reihenfolge und ihre eigenen Besonderheiten.') }}</p>
+                </div>
+                @include('site.partials.ilgili', ['links' => $pairLinks, 'class' => 'grid content-start gap-x-10 gap-y-4 sm:grid-cols-2 lg:col-span-8', 'bag' => 'fk-link'])
             </div>
         </section>
     @endif

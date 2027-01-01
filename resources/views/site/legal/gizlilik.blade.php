@@ -21,8 +21,6 @@
 
 @section('updated', '2027-01-01')
 
-@section('description', '34Pazar gizlilik politikası ve KVKK aydınlatma metni: hangi kişisel verileri, hangi amaçla ve hukuki sebeple işliyoruz, kimlere aktarıyoruz ve haklarınız.')
-
 @section('legal_body')
     <p>Bu metin, {{ config('site.brand') }} hizmetini ve 34pazar.com sitesini kullanırken kişisel verilerinizin nasıl işlendiğini açıklar. Hem 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun (KVKK) 10. maddesi kapsamındaki aydınlatma yükümlülüğünü hem de Avrupa Birliği Genel Veri Koruma Tüzüğü'nün (GDPR) 13. maddesi kapsamındaki bilgilendirmeyi karşılamak amacıyla hazırlanmıştır.</p>
 

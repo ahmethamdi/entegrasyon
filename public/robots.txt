@@ -1,14 +1,11 @@
 # 34pazar.com — tanıtım sitesi dizine açık; panel ve hesap sayfaları kapalı.
 # Not: Disallow taramayı engeller, dizinden çıkarmaz. Panel sayfaları
-# ayrıca <meta name="robots" content="noindex"> taşır.
+# ayrıca <meta name="robots" content="noindex"> taşır. Giriş, kayıt ve
+# şifre sayfaları BİLEREK listede yok: siteden bağlantı alıyorlar, arama
+# motoru noindex etiketini ancak sayfayı okuyabilirse görür.
 User-agent: *
 Allow: /
 Disallow: /panel
-Disallow: /login
-Disallow: /register
-Disallow: /password
-Disallow: /forgot-password
-Disallow: /reset-password
 Disallow: /email
 Disallow: /billing
 Disallow: /orders

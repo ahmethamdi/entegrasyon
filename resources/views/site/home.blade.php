@@ -88,9 +88,6 @@
     $signupLabel = $isLoggedIn ? $t('Panele git', 'Open panel', 'Panel öffnen') : $t('Ücretsiz dene', 'Try free', 'Kostenlos testen');
 @endphp
 
-@section('title', $t('Pazaryeri entegrasyonu: stok, sipariş ve kargo tek panelde', 'Marketplace integration: stock, orders and shipping in one panel', 'Marktplatz-Anbindung: Bestand, Bestellungen und Versand in einem Panel'))
-@section('description', \Illuminate\Support\Str::limit($description, 157))
-
 @push('jsonld')
     @include('site.partials.seo.software', ['plans' => $plans])
 @endpush

@@ -26,6 +26,8 @@ final readonly class BlogPost
         public int $readingMinutes = 1,
         public ?string $image = null,
         public int $wordCount = 0,
+        /** Arama sonucundaki kısa başlık; yoksa `title`. */
+        public ?string $seoTitle = null,
     ) {}
 
     /** Son değişiklik tarihi — site haritası ve JSON-LD `dateModified` için. */

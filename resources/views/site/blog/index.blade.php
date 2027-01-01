@@ -10,9 +10,6 @@
     $zeminler = ['mavi', 'yesil', 'kirmizi', 'mavi'];
 @endphp
 
-@section('title', 'Blog: çok kanallı satış ve stok yönetimi')
-@section('description', 'Pazaryeri entegrasyonu, stok senkronizasyonu, fazla satış ve stok kodu düzeni üzerine pratik yazılar. Birden çok kanalda satan satıcılar için.')
-
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
         ['name' => 'Ana sayfa', 'url' => route('home')],
@@ -58,6 +55,7 @@
                     @endforeach
                 </ol>
             @endif
+            @include('site.partials.ilgili', ['links' => array_map(fn ($m) => ['label' => $m[0], 'url' => $m[1]], \App\Support\Site\Landing::menu('tr')), 'class' => 'mt-16 flex flex-wrap gap-x-8 gap-y-3', 'bag' => 'fk-link'])
         </div>
     </section>
 

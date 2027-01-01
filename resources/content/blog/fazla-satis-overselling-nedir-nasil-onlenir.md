@@ -1,5 +1,6 @@
 ---
 title: "Fazla satış (overselling) nedir ve çok kanallı satışta nasıl önlenir?"
+seo_title: "Fazla satış (overselling) nedir, nasıl önlenir?"
 description: "Elinde olmayan ürünü satmak neden olur, maliyeti nedir ve birden çok kanalda satarken fazla satış riskini hangi adımlarla düşürürsün? Pratik rehber."
 published_at: 2026-09-21
 tags: [fazla satış, stok yönetimi, çok kanallı satış]

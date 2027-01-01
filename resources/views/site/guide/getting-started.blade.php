@@ -1,7 +1,5 @@
 @extends('site.guide.layout')
 
-@section('description', $lang === 'de' ? '34Pazar Schritt für Schritt einrichten: Konto erstellen, Shop verbinden, Produkte importieren und den Bestand auf allen Kanälen abgleichen.' : 'Set up 34Pazar step by step: create an account, connect your store, import products and keep stock in sync across your channels.')
-
 @section('help_body')
 @if ($lang === 'de')
     <p>Diese Anleitung führt Sie vom neuen Konto bis zum ersten abgeglichenen Produkt.</p>

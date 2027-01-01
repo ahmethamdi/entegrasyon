@@ -13,6 +13,7 @@ use App\Domain\Channels\Support\ChannelLogo;
 use App\Domain\Identity\Actions\CreateTenant;
 use App\Domain\Identity\Models\User;
 use App\Domain\Identity\Support\DemoAccount;
+use App\Support\Site\Seo;
 use App\Support\Site\Solutions;
 use Database\Seeders\ChannelTypeSeeder;
 use Database\Seeders\PlanSeeder;
@@ -352,7 +353,7 @@ final class HomePageTest extends TestCase
             $this->get("/en/solutions/{$solution['en_slug']}")
                 ->assertOk()
                 ->assertSee('<html lang="en">', false)
-                ->assertSee($solution['en']['title']);
+                ->assertSee(Seo::fullTitle(Seo::text("solution:{$slug}", 'en')['title']));
         }
 
         $this->get('/cozumler/muhasebe')->assertNotFound();

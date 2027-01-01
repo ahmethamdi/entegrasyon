@@ -58,9 +58,6 @@
     ];
 @endphp
 
-@section('title', $t('Güvenlik ve KVKK', 'Security and privacy', 'Sicherheit und Datenschutz'))
-@section('description', $t('34Pazar verini nasıl korur: sunucu Almanya\'da, her gece şifreli yedek, kanal anahtarları şifreli, her firma ayrı, alıcı kişisel verisi saklanmaz.', 'How 34Pazar protects your data: servers in Germany, encrypted nightly backups, encrypted channel keys, companies kept apart, no buyer details stored.', 'So schützt 34Pazar Ihre Daten: Server in Deutschland, jede Nacht ein verschlüsseltes Backup, verschlüsselte Schlüssel, getrennte Firmen, keine Käuferdaten.'))
-
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
         ['name' => $t('Ana sayfa', 'Home', 'Startseite'), 'url' => $u('home')],

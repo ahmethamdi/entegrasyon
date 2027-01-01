@@ -7,9 +7,6 @@
 
 @php $t = \App\Support\Site\SiteText::picker($lang); @endphp
 
-@section('title', $t('Sık sorulanlar', 'Frequently asked questions', 'Häufige Fragen'))
-@section('description', $t('34Pazar hakkında sık sorulanlar: hangi kanallar bağlanıyor, fazla satış, fiyat kuralları, ödeme, iptal ve kanal bağlama.', 'Common questions about 34Pazar: supported channels, overselling, price rules, billing, cancellation and connecting a channel.', 'Häufige Fragen zu 34Pazar: unterstützte Kanäle, Überverkäufe, Preisregeln, Zahlung, Kündigung und das Verbinden eines Kanals.'))
-
 @push('jsonld')
     @include('site.partials.seo.faq', ['faqs' => array_merge($faqs, $channelFaqs)])
     @include('site.partials.seo.breadcrumb', ['items' => [

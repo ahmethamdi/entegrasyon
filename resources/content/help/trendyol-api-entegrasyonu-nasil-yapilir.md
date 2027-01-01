@@ -1,5 +1,6 @@
 ---
 title: "Trendyol entegrasyonu nasıl yapılır? Trendyol API bilgileriyle adım adım bağlantı"
+seo_title: "Trendyol entegrasyonu nasıl yapılır? Adım adım"
 description: "Trendyol API key, API secret ve Satıcı ID ile mağazanı 34Pazar'a bağla. Hangi alan ne işe yarar, ürün nasıl gönderilir, sipariş nasıl gelir."
 published_at: 2026-12-16
 tags: [trendyol, trendyol api, entegrasyon, pazaryeri]

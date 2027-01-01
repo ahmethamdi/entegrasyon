@@ -29,6 +29,8 @@ final class SiteUrl
         'pricing' => ['action' => 'pricing', 'tr' => '/fiyatlar', 'en' => '/en/pricing', 'de' => '/de/preise'],
         'channels' => ['action' => 'channels', 'tr' => '/entegrasyonlar', 'en' => '/en/integrations', 'de' => '/de/integrationen'],
         'channel' => ['action' => 'channel', 'tr' => '/entegrasyonlar/{channel}', 'en' => '/en/integrations/{channel}', 'de' => '/de/integrationen/{channel}'],
+        // İkili sayfaları (Shopify + Trendyol …): dil başına VAR OLMAYABİLİR, bkz. Pairs.
+        'pair' => ['action' => 'pair', 'tr' => '/entegrasyon/{slug}', 'en' => '/en/connect/{slug}', 'de' => '/de/verbinden/{slug}'],
         'solution' => ['action' => 'solution', 'tr' => '/cozumler/{slug}', 'en' => '/en/solutions/{slug}', 'de' => '/de/loesungen/{slug}'],
         'services' => ['action' => 'services', 'tr' => '/hizmetler', 'en' => '/en/services', 'de' => '/de/leistungen'],
         'service' => ['action' => 'service', 'tr' => '/hizmetler/{slug}', 'en' => '/en/services/{slug}', 'de' => '/de/leistungen/{slug}'],
@@ -36,6 +38,10 @@ final class SiteUrl
         'contact' => ['action' => 'contact', 'tr' => '/iletisim', 'en' => '/en/contact', 'de' => '/de/kontakt'],
         'faq' => ['action' => 'faq', 'tr' => '/sss', 'en' => '/en/faq', 'de' => '/de/faq'],
         'security' => ['action' => 'security', 'tr' => '/guvenlik', 'en' => '/en/security', 'de' => '/de/sicherheit'],
+        // Hesaplama araçları ve sözlük: yalnız Türkçe (Landing).
+        'tools' => ['action' => 'tools', 'tr' => '/araclar'],
+        'tool' => ['action' => 'tool', 'tr' => '/araclar/{slug}'],
+        'glossary' => ['action' => 'glossary', 'tr' => '/sozluk'],
         // Kullanım sayfaları: Türkçe karşılığı ayrı bir içerik olan /yardim'dir.
         'getting-started' => ['action' => 'guide', 'en' => '/en/getting-started', 'de' => '/de/erste-schritte'],
         'docs' => ['action' => 'guide', 'en' => '/en/docs', 'de' => '/de/dokumentation'],
@@ -56,6 +62,10 @@ final class SiteUrl
     public static function find(string $page, string $lang, ?string $param = null): ?string
     {
         if (! isset(self::PAGES[$page][$lang])) {
+            return null;
+        }
+        // İkili sayfasının yazılmadığı dilde adresi de yok: hreflang boş sayfayı göstermesin.
+        if ($page === 'pair' && $param !== null && ! Pairs::has($param, $lang)) {
             return null;
         }
 

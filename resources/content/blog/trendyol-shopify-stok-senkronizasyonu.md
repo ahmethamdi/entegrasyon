@@ -1,5 +1,6 @@
 ---
 title: "Trendyol ve Shopify'da aynı ürünü satarken stok nasıl senkron tutulur?"
+seo_title: "Trendyol ve Shopify stok senkronizasyonu"
 description: "Aynı ürünü hem Trendyol'da hem kendi Shopify mağazanda satıyorsan stok sayılarını nasıl eşit tutarsın? Yöntemler, sık hatalar ve kurulum adımları."
 published_at: 2026-09-25
 tags: [trendyol, shopify, stok yönetimi, çok kanallı satış]

@@ -66,6 +66,7 @@ use App\Http\Controllers\VariantCostController;
 use App\Http\Controllers\WooAuthController;
 use App\Http\Middleware\EnsureCarrierShippingEnabled;
 use App\Http\Middleware\EnsureSmsEnabled;
+use App\Http\Middleware\RedirectIndexPhp;
 use App\Http\Middleware\SetLocale;
 use App\Support\Site\SiteText;
 use App\Support\Site\SiteUrl;
@@ -143,7 +144,7 @@ Route::post('/locale', LocaleController::class)->name('locale.update');
 // Üç dil (1 Oca 2027): sayfaların adresi ve adı `SiteUrl::PAGES`'ten; dil
 // rotanın varsayılan parametresidir. Tarayıcı diline ya da IP'ye göre
 // yönlendirme YOK, ziyaretçi dili seçiciden değiştirir.
-Route::controller(SiteController::class)->withoutMiddleware(SetLocale::class)->group(function (): void {
+Route::controller(SiteController::class)->middleware(RedirectIndexPhp::class)->withoutMiddleware(SetLocale::class)->group(function (): void {
     foreach (SiteUrl::PAGES as $key => $page) {
         foreach (array_intersect_key($page, array_flip(SiteText::LANGS)) as $lang => $path) {
             $route = Route::get($path, $page['action'])->name(SiteUrl::routeName($key, $lang))

@@ -22,7 +22,6 @@ return [
     'cok-kanalli-stok-yonetimi' => [
         'title' => 'Çok kanallı stok yönetimi',
         'hint' => 'Aynı ürünü iki kanalda birden satma derdi',
-        'description' => 'Birden fazla pazaryerinde ve sitende satıyorsan stoğu tek yerde tut: bir kanalda satış olunca diğerlerinde de düşer, fazla satış panelde en üstte görünür.',
         'h1' => 'Tek ürünün var, üç kanalda satılıyor.',
         'lead' => 'Stoğu her kanalın panelinde ayrı ayrı tutunca bir yerde mutlaka eski sayı kalıyor ve aynı ürün iki kez satılıyor. 34Pazar her ürün için tek bir stok tutar ve bağlı kanallara aynı sayıyı gönderir.',
         'problems' => [
@@ -42,7 +41,6 @@ return [
             ['Her kanal aynı sayıyı görür', 'Ürünün hangi kanallarda olduğunu ve her kanaldaki durumunu tek ekranda görürsün.'],
         ],
         'how_shots' => ['ice-aktar', 'siparis-stok', 'urun-kanallar'],
-        'shot' => 'images/site/panel-stok.png',
         'shot_alt' => '34Pazar stok ekranı: ürünlerin tek stok sayısı ve kanallardaki durumu',
         'proof' => [
             'capabilities' => ['inventory', 'order_import'],
@@ -54,7 +52,6 @@ return [
             'slug' => 'multichannel-inventory',
             'title' => 'Multichannel inventory',
             'hint' => 'The same item sold twice on two channels',
-            'description' => 'Selling on several marketplaces and your own store? Keep stock in one place: a sale on one channel reduces it on the others, and oversold items show first in your panel.',
             'h1' => 'One product, sold on three channels.',
             'lead' => 'When every channel keeps its own stock count, one of them is always out of date and the same item gets sold twice. 34Pazar keeps a single count per product and sends the same number to every connected channel.',
             'problems' => [
@@ -79,7 +76,6 @@ return [
             'slug' => 'bestand-fuer-mehrere-kanaele',
             'title' => 'Bestand für mehrere Kanäle',
             'hint' => 'Derselbe Artikel wird auf zwei Kanälen verkauft',
-            'description' => 'Sie verkaufen auf mehreren Marktplätzen und im eigenen Shop? Führen Sie den Bestand an einer Stelle: Ein Verkauf senkt ihn überall, Überverkäufe stehen im Panel ganz oben.',
             'h1' => 'Ein Produkt, verkauft auf drei Kanälen.',
             'lead' => 'Führt jeder Kanal seinen eigenen Bestand, ist eine Zahl immer veraltet, und derselbe Artikel wird zweimal verkauft. 34Pazar führt pro Produkt einen Bestand und sendet dieselbe Zahl an alle verbundenen Kanäle.',
             'problems' => [
@@ -105,7 +101,6 @@ return [
     'siparis-ve-kargo-operasyonu' => [
         'title' => 'Sipariş ve kargo operasyonu',
         'hint' => 'Her kanalın siparişine ayrı panelden bakma derdi',
-        'description' => 'Bütün kanallarının siparişleri tek listede: kargo bekleyeni süz, takip numarasını bir kez gir, destekleyen kanala kendiliğinden iletilsin.',
         'h1' => 'Siparişler beş ayrı panelde, kargo gecikiyor.',
         'lead' => 'Her pazaryerinin siparişine kendi panelinden bakınca biri gözden kaçıyor ve kargo süresi doluyor. 34Pazar bütün kanallarının siparişini tek listeye toplar.',
         'problems' => [
@@ -124,7 +119,6 @@ return [
             ['Takip numarasını gir', 'Kargo firması ve takip numarası bir kez girilir.'],
         ],
         'how_shots' => ['siparis-liste', 'siparis-kalemler', 'kargo-gir'],
-        'shot' => 'images/site/panel-siparisler.png',
         'shot_alt' => '34Pazar sipariş listesi: farklı kanallardan gelen siparişler tek listede',
         'proof' => [
             'capabilities' => ['order_import', 'shipment'],
@@ -136,7 +130,6 @@ return [
             'slug' => 'order-and-shipping-operations',
             'title' => 'Orders and shipping',
             'hint' => 'Checking every channel\'s orders in its own panel',
-            'description' => 'Orders from all your channels in one list: filter what is waiting to ship, enter the tracking number once, and it reaches the channels that accept it.',
             'h1' => 'Orders in five panels, shipments running late.',
             'lead' => 'When you check each marketplace in its own panel, an order slips through and the shipping deadline passes. 34Pazar collects the orders of all your channels in one list.',
             'problems' => [
@@ -160,7 +153,6 @@ return [
             'slug' => 'bestellungen-und-versand',
             'title' => 'Bestellungen und Versand',
             'hint' => 'Bestellungen in jedem Kanal einzeln prüfen',
-            'description' => 'Bestellungen aller Kanäle in einer Liste: offene Sendungen filtern, Sendungsnummer einmal eintragen. Sie geht an die Kanäle, die das unterstützen.',
             'h1' => 'Bestellungen in fünf Panels, der Versand verspätet sich.',
             'lead' => 'Wer jeden Marktplatz einzeln prüft, übersieht irgendwann eine Bestellung, und die Versandfrist läuft ab. 34Pazar sammelt die Bestellungen aller Kanäle in einer Liste.',
             'problems' => [
@@ -185,7 +177,6 @@ return [
     'pazaryerine-acilma' => [
         'title' => 'Pazaryerine açılma',
         'hint' => 'Sitende satıyorsun, Trendyol ve Hepsiburada\'ya açılmak istiyorsun',
-        'description' => 'Shopify, WooCommerce ya da başka bir altyapıda satıyorsan ürünlerini 34Pazar\'a al, Trendyol ve Hepsiburada\'ya gönder; stok site ile pazaryeri arasında ortak kalır.',
         'h1' => 'Siten hazır, pazaryerine açılmak istiyorsun.',
         'lead' => 'Ürünlerin zaten sitende. Her birini pazaryerinin paneline yeniden girmek ve iki ayrı stok tutmak yerine ürünü sitenden 34Pazar\'a alır, pazaryerine oradan gönderirsin.',
         'problems' => [
@@ -205,7 +196,6 @@ return [
             ['Pazaryerine gönder', 'Ürünün hangi kanalda yayında olduğunu ve kanalın cevabını ürün ekranında görürsün.'],
         ],
         'how_shots' => ['kanal-bagla', 'ice-aktar', 'urun-kanallar'],
-        'shot' => 'images/site/cozum/kanallar.jpg',
         'shot_alt' => '34Pazar kanallar ekranı: bağlı site ve pazaryerleri',
         'proof' => [
             'capabilities' => ['product_import', 'publishing'],
@@ -217,7 +207,6 @@ return [
             'slug' => 'start-selling-on-marketplaces',
             'title' => 'Start selling on marketplaces',
             'hint' => 'You have a store and want to sell on Trendyol and Hepsiburada',
-            'description' => 'Selling on Shopify, WooCommerce or another platform? Bring your products into 34Pazar, send them to Trendyol and Hepsiburada, and share one stock between store and marketplace.',
             'h1' => 'Your store is ready. Now the marketplaces.',
             'lead' => 'Your products are already in your store. Instead of typing each one into the marketplace again and keeping two stock counts, import them into 34Pazar and send them to the marketplace from there.',
             'problems' => [
@@ -242,7 +231,6 @@ return [
             'slug' => 'auf-marktplaetzen-verkaufen',
             'title' => 'Auf Marktplätzen verkaufen',
             'hint' => 'Sie haben einen Shop und möchten auf Trendyol und Hepsiburada verkaufen',
-            'description' => 'Sie verkaufen über Shopify, WooCommerce oder ein anderes System? Übernehmen Sie Ihre Produkte in 34Pazar und senden Sie sie an Trendyol und Hepsiburada, mit einem gemeinsamen Bestand.',
             'h1' => 'Ihr Shop steht. Jetzt kommen die Marktplätze.',
             'lead' => 'Ihre Produkte sind bereits im Shop. Statt jedes noch einmal beim Marktplatz einzugeben und zwei Bestände zu führen, importieren Sie sie in 34Pazar und senden sie von dort an den Marktplatz.',
             'problems' => [

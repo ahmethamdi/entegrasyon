@@ -46,7 +46,7 @@ final class SiteSprintOneTest extends TestCase
             'kurulum' => ['/hizmetler/kurulum-ve-veri-tasima', ['Excel\'den ya da eski entegratöründen', 'İlk siparişe kadar eşlik', 'Kanalları birlikte bağlama', 'konu=teklif&amp;hizmet=kurulum-ve-veri-tasima']],
             'sss' => ['/sss', ['Sık sorulanlar', 'Hangi kanallarla çalışıyor?', 'Kanal bağlama', '"@type":"FAQPage"']],
             'güvenlik' => ['/guvenlik', ['Güvenlik ve KVKK', 'Sunucu Almanya\'da', 'Her gece şifreli yedek', 'Geri yükleme her hafta denenir', 'Şifreli saklanır', 'Her firma ayrı', 'Çerezsiz ziyaret sayacı', 'Bot kalkanı']],
-            'stok çözümü' => ['/cozumler/cok-kanalli-stok-yonetimi', ['Tek ürünün var, üç kanalda satılıyor.', 'Nasıl çalışır?', 'Hangi kanalda neler yapılır?', 'images/site/panel-stok.png']],
+            'stok çözümü' => ['/cozumler/cok-kanalli-stok-yonetimi', ['Tek ürünün var, üç kanalda satılıyor.', 'Nasıl çalışır?', 'Hangi kanalda neler yapılır?', 'images/site/ozellik/urunler.webp']],
             'sipariş çözümü' => ['/cozumler/siparis-ve-kargo-operasyonu', ['Siparişler beş ayrı panelde', 'Yurtiçi Kargo', 'Aras Kargo']],
             'pazaryeri çözümü' => ['/cozumler/pazaryerine-acilma', ['Siten hazır, pazaryerine açılmak istiyorsun.', 'Trendyol', 'Hepsiburada', 'Ürün gönderme']],
             'trendyol' => ['/entegrasyonlar/trendyol', ['Trendyol\'da neler çalışır.', 'Destekleniyor', 'Nasıl bağlanır?', 'API key', 'API secret', 'Satıcı ID (Cari ID)', 'Hesap Bilgilerim', 'Trendyol hakkında sık sorulanlar', '"@type":"FAQPage"']],

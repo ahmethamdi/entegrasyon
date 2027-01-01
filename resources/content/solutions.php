@@ -9,7 +9,7 @@ declare(strict_types=1);
 |
 | `channels`: kanal listesi adaptör yeteneğinden hesaplanır (arayüz adı) ya da
 | sabit kod listesidir — elle tutulan kanal listesi eskir.
-| `shot`: panelden gerçek ekran görüntüsü (yerel demo hesabı, 21 Eki 2026).
+| Arama başlığı ve açıklaması burada değil: resources/content/seo.php.
 | `how_shots`: "Nasıl çalışır" adımlarının görselleri (step-shots.php); null =
 | o adımın gösterilecek gerçek ekranı yok → satırda görsel gösterilmez.
 */
@@ -20,13 +20,10 @@ return [
         'de_slug' => 'bestandssynchronisation',
         'icon' => 'stock',
         'channels' => 'SupportsInventory',
-        'shot' => 'images/site/cozum/stok.jpg',
         'how_shots' => ['ice-aktar', 'siparis-stok', 'urun-kanallar'],
         'tr' => [
             'menu' => 'Stok senkronu',
             'menu_hint' => 'Tek stok, fazla satışa karşı koruma',
-            'title' => 'Stok senkronu ve fazla satış koruması',
-            'description' => 'Bütün kanallarında tek stok: bir kanalda satış olunca diğerlerinde de düşer. Kanaldaki farkı düzenli kontrolle yakalar, fazla satışı işaretler.',
             'h1' => 'Bir kanalda satılan ürün, diğerlerinde de düşsün.',
             'lead' => '34Pazar her ürün için tek bir stok tutar. Trendyol\'da, Shopify\'da ya da başka bir kanalda sipariş gelince stok düşer ve yeni sayı bağlı bütün kanallara gider.',
             'problems' => [
@@ -48,8 +45,6 @@ return [
         'en' => [
             'menu' => 'Inventory sync',
             'menu_hint' => 'One stock count, overselling protection',
-            'title' => 'Inventory sync and overselling protection',
-            'description' => 'One stock count across all your channels: a sale on one channel reduces stock on the others. Regular checks catch channel drift and flag overselling.',
             'h1' => 'Sold on one channel, reduced on all of them.',
             'lead' => '34Pazar keeps a single stock count per product. When an order arrives on Trendyol, Shopify or any other connected channel, stock goes down and the new number is sent to every connected channel.',
             'problems' => [
@@ -71,8 +66,6 @@ return [
         'de' => [
             'menu' => 'Bestandssynchronisation',
             'menu_hint' => 'Ein Bestand, Schutz vor Überverkäufen',
-            'title' => 'Bestandssynchronisation und Schutz vor Überverkäufen',
-            'description' => 'Ein Bestand für alle Kanäle: Ein Verkauf auf einem Kanal senkt den Bestand auf den anderen. Regelmäßige Prüfungen finden Abweichungen und markieren Überverkäufe.',
             'h1' => 'Auf einem Kanal verkauft, überall abgezogen.',
             'lead' => '34Pazar führt für jedes Produkt genau einen Bestand. Kommt eine Bestellung über Trendyol, Shopify oder einen anderen Kanal, sinkt der Bestand und die neue Zahl geht an alle verbundenen Kanäle.',
             'problems' => [
@@ -98,13 +91,10 @@ return [
         'de_slug' => 'auftragsverwaltung',
         'icon' => 'orders',
         'channels' => 'SupportsOrders',
-        'shot' => 'images/site/cozum/siparis.jpg',
         'how_shots' => ['kanal-bagla', 'siparis-liste', 'siparis-kalemler'],
         'tr' => [
             'menu' => 'Sipariş yönetimi',
             'menu_hint' => 'Bütün kanalların siparişi tek listede',
-            'title' => 'Sipariş yönetimi',
-            'description' => 'Pazaryeri ve e-ticaret sitesi siparişlerin tek listede. İptal ve iadeler stoğa doğru yansır; eşleşmeyen ürünlü sipariş kaybolmaz.',
             'h1' => 'Bütün siparişlerin tek listede.',
             'lead' => 'Her kanalın siparişi aynı ekrana düşer: durumu, tutarı, kalemleri ve kargosu. İptal edilen siparişin stoğu geri eklenir; aynı iptal iki kez sayılmaz.',
             'problems' => [
@@ -126,8 +116,6 @@ return [
         'en' => [
             'menu' => 'Order management',
             'menu_hint' => 'Every channel\'s orders in one list',
-            'title' => 'Order management',
-            'description' => 'Marketplace and online store orders in one list. Cancellations and returns update stock correctly; orders with unmatched products are never lost.',
             'h1' => 'All your orders in one list.',
             'lead' => 'Every channel\'s orders land on one screen with status, totals, items and shipping. Stock from a cancelled order is added back, and the same cancellation is never counted twice.',
             'problems' => [
@@ -149,8 +137,6 @@ return [
         'de' => [
             'menu' => 'Auftragsverwaltung',
             'menu_hint' => 'Bestellungen aller Kanäle in einer Liste',
-            'title' => 'Auftragsverwaltung',
-            'description' => 'Bestellungen von Marktplätzen und Onlineshops in einer Liste. Stornos und Retouren werden korrekt im Bestand verbucht, Bestellungen mit unbekannten Produkten gehen nicht verloren.',
             'h1' => 'Alle Bestellungen in einer Liste.',
             'lead' => 'Die Bestellungen jedes Kanals landen auf einem Bildschirm, mit Status, Betrag, Positionen und Versand. Der Bestand stornierter Bestellungen wird zurückgebucht, und zwar nur einmal.',
             'problems' => [
@@ -176,13 +162,10 @@ return [
         'de_slug' => 'e-rechnung',
         'icon' => 'scale',
         'channels' => 'SupportsInvoiceData',
-        'shot' => 'images/site/cozum/e-fatura.jpg',
         'how_shots' => ['nilvera-bagla', 'fatura-kes', null],
         'tr' => [
             'menu' => 'E-fatura (Nilvera)',
             'menu_hint' => 'Siparişin faturası Nilvera\'dan',
-            'title' => 'Nilvera ile e-fatura ve e-arşiv',
-            'description' => 'Siparişin faturasını kendi Nilvera hesabından kes: alıcı mükellefse e-fatura, değilse e-arşiv. e-Arşiv iptali, pazaryerine fatura dosyası ve bağlantısı.',
             'h1' => 'Siparişin faturası, kendi Nilvera hesabından.',
             'lead' => 'Nilvera API anahtarını bağla; sipariş ekranından faturayı kes. Alıcı e-fatura mükellefiyse e-fatura, değilse e-arşiv kesilir. Alıcının adı, adresi ve kimlik numarası fatura anında kanaldan okunur, 34Pazar\'da saklanmaz.',
             'problems' => [
@@ -205,8 +188,6 @@ return [
         'en' => [
             'menu' => 'E-invoicing (Nilvera)',
             'menu_hint' => 'Invoices from your Nilvera account',
-            'title' => 'E-invoicing for Turkey with Nilvera',
-            'description' => 'Issue Turkish e-invoices (e-Fatura / e-Arşiv) from your own Nilvera account, cancel e-Arşiv invoices, and send invoice files and links to marketplaces.',
             'h1' => 'Invoices from your own Nilvera account.',
             'lead' => 'Connect your Nilvera API key and issue the invoice from the order screen: e-Fatura for registered buyers, e-Arşiv for everyone else. Buyer details are read from the channel at invoicing time and not stored by 34Pazar.',
             'problems' => [
@@ -229,8 +210,6 @@ return [
         'de' => [
             'menu' => 'E-Rechnung (Nilvera)',
             'menu_hint' => 'Rechnungen aus Ihrem Nilvera-Konto',
-            'title' => 'Türkische E-Rechnung mit Nilvera',
-            'description' => 'Stellen Sie türkische E-Rechnungen (e-Fatura, e-Arşiv) aus Ihrem eigenen Nilvera-Konto aus, stornieren Sie e-Arşiv-Belege und übermitteln Sie Rechnungen an die Marktplätze.',
             'h1' => 'Die Rechnung zur Bestellung, aus Ihrem eigenen Nilvera-Konto.',
             'lead' => 'Hinterlegen Sie Ihren Nilvera-API-Schlüssel und stellen Sie die Rechnung direkt aus der Bestellung aus: e-Fatura für registrierte Käufer, e-Arşiv für alle anderen. Die Käuferdaten werden erst beim Ausstellen vom Kanal gelesen und nicht bei 34Pazar gespeichert.',
             'problems' => [
@@ -257,13 +236,10 @@ return [
         'de_slug' => 'preisregeln',
         'icon' => 'price',
         'channels' => 'SupportsPricing',
-        'shot' => 'images/site/cozum/fiyat-kurali.jpg',
         'how_shots' => ['fiyat-kurali', 'kampanya', 'zarar-korumasi'],
         'tr' => [
             'menu' => 'Fiyat kuralları ve kampanya',
             'menu_hint' => 'Kanal farkı, süreli indirim, zarar koruması',
-            'title' => 'Fiyat kuralları, süreli kampanya ve zarar koruması',
-            'description' => 'Kanala göre yüzde veya tutar farkı, ,90 / ,99 yuvarlama, tarihli kampanya ve maliyetin altına düşen fiyatı durduran zarar koruması.',
             'h1' => 'Her kanala kendi fiyatı, zarar etmeden.',
             'lead' => 'Bir kez kural yaz: "Trendyol\'da +%15, ,90\'a yuvarla". Süreli kampanya başlangıçta indirimi uygular, bitince fiyatı geri getirir. Fiyat alış maliyeti ve kâr tabanının altına düşerse kanala gitmez.',
             'problems' => [
@@ -285,8 +261,6 @@ return [
         'en' => [
             'menu' => 'Pricing rules and campaigns',
             'menu_hint' => 'Channel markup, timed discounts, loss guard',
-            'title' => 'Pricing rules, timed campaigns and loss protection',
-            'description' => 'Per-channel percentage or fixed markup, .90 / .99 rounding, dated campaigns, and a loss guard that stops prices below cost plus margin.',
             'h1' => 'Each channel its own price, without selling at a loss.',
             'lead' => 'Write a rule once: "Trendyol +15%, round to .90". A timed campaign applies the discount at start and restores the price at the end. A price below cost plus your minimum margin is not sent.',
             'problems' => [
@@ -308,8 +282,6 @@ return [
         'de' => [
             'menu' => 'Preisregeln und Aktionen',
             'menu_hint' => 'Kanalaufschlag, befristete Rabatte, Verlustschutz',
-            'title' => 'Preisregeln, befristete Aktionen und Verlustschutz',
-            'description' => 'Prozentualer oder fester Aufschlag je Kanal, Rundung auf ,90 oder ,99, Aktionen mit Laufzeit und ein Verlustschutz, der zu niedrige Preise stoppt.',
             'h1' => 'Für jeden Kanal der passende Preis, ohne Verlust.',
             'lead' => 'Sie legen die Regel einmal fest, zum Beispiel „Trendyol +15 %, auf ,90 runden“. Eine befristete Aktion senkt den Preis zum Start und stellt ihn am Ende wieder her. Liegt ein Preis unter Einkaufspreis plus Mindestmarge, wird er nicht gesendet.',
             'problems' => [
@@ -335,13 +307,10 @@ return [
         'de_slug' => 'lieferanten-xml',
         'icon' => 'link',
         'channels' => null,
-        'shot' => 'images/site/cozum/tedarikci.jpg',
         'how_shots' => ['tedarikci-ekle', null, null],
         'tr' => [
             'menu' => 'Tedarikçi XML',
             'menu_hint' => 'Toptancı listesinden ürün, stok, fiyat',
-            'title' => 'Tedarikçi XML entegrasyonu',
-            'description' => 'Toptancının XML ürün listesini bağla: yeni ürünleri aç, stok ve fiyatı düzenli güncelle. Her değişikliği önce önizle, sonra uygula.',
             'h1' => 'Toptancının listesi, mağazanın stoğu olsun.',
             'lead' => 'Tedarikçinin XML adresini gir; 34Pazar listeyi düzenli olarak okur. Yeni ürünler, stok ve fiyat değişiklikleri önce önizlemede görünür, onaylayınca uygulanır.',
             'problems' => [
@@ -363,8 +332,6 @@ return [
         'en' => [
             'menu' => 'Supplier XML',
             'menu_hint' => 'Products, stock and prices from a feed',
-            'title' => 'Supplier XML feed integration',
-            'description' => 'Connect your wholesaler\'s XML product feed: create new products and update stock and prices regularly. Preview every change before applying it.',
             'h1' => 'Turn your supplier\'s feed into your store\'s stock.',
             'lead' => 'Enter the supplier\'s XML address and 34Pazar reads it regularly. New products, stock and price changes appear in a preview first and are applied when you confirm.',
             'problems' => [
@@ -386,8 +353,6 @@ return [
         'de' => [
             'menu' => 'Lieferanten-XML',
             'menu_hint' => 'Produkte, Bestand und Preise vom Großhändler',
-            'title' => 'Lieferantendaten per XML einbinden',
-            'description' => 'Binden Sie die XML-Produktliste Ihres Großhändlers ein: neue Produkte anlegen, Bestand und Preise regelmäßig aktualisieren. Jede Änderung sehen Sie vorab.',
             'h1' => 'Die Liste Ihres Großhändlers wird zu Ihrem Bestand.',
             'lead' => 'Sie geben die XML-Adresse des Lieferanten ein, 34Pazar liest die Liste regelmäßig. Neue Produkte und Änderungen bei Bestand und Preis erscheinen zuerst in der Vorschau und werden nach Ihrer Bestätigung übernommen.',
             'problems' => [
@@ -413,13 +378,10 @@ return [
         'de_slug' => 'excel-massenbearbeitung',
         'icon' => 'upload',
         'channels' => null,
-        'shot' => 'images/site/cozum/excel.jpg',
         'how_shots' => ['excel-indir', 'excel-yukle'],
         'tr' => [
             'menu' => 'Excel ile toplu düzenleme',
             'menu_hint' => 'Stok ve fiyatı tabloda güncelle',
-            'title' => 'Excel ile toplu stok ve fiyat düzenleme',
-            'description' => 'Ürünlerini Excel\'e indir, stok ve fiyatı tabloda değiştir, yükle. Değişiklikler önce önizlenir; arada değişen satır üzerine yazılmaz.',
             'h1' => 'Yüzlerce ürünü tek tabloda güncelle.',
             'lead' => 'Ürün listeni Excel olarak indir, değiştir, geri yükle. 34Pazar neyin değişeceğini önce gösterir; onaylayınca uygular ve kanallara gönderir.',
             'problems' => [
@@ -441,8 +403,6 @@ return [
         'en' => [
             'menu' => 'Bulk edit with Excel',
             'menu_hint' => 'Update stock and prices in a sheet',
-            'title' => 'Bulk stock and price editing with Excel',
-            'description' => 'Download your products to Excel, change stock and prices in the sheet and upload it. Changes are previewed first; rows changed in the meantime are not overwritten.',
             'h1' => 'Update hundreds of products in one sheet.',
             'lead' => 'Download your product list as Excel, edit it and upload it back. 34Pazar shows what will change first, then applies it and sends it to your channels.',
             'problems' => [
@@ -464,8 +424,6 @@ return [
         'de' => [
             'menu' => 'Massenbearbeitung mit Excel',
             'menu_hint' => 'Bestand und Preise in der Tabelle ändern',
-            'title' => 'Bestand und Preise gesammelt in Excel bearbeiten',
-            'description' => 'Laden Sie Ihre Produkte als Excel-Datei herunter, ändern Sie Bestand und Preise und laden Sie sie wieder hoch. Erst kommt die Vorschau, zwischenzeitlich geänderte Zeilen bleiben unberührt.',
             'h1' => 'Hunderte Produkte in einer Tabelle aktualisieren.',
             'lead' => 'Produktliste als Excel-Datei herunterladen, bearbeiten, wieder hochladen. 34Pazar zeigt zuerst, was sich ändert, übernimmt es nach Ihrer Bestätigung und sendet es an die Kanäle.',
             'problems' => [
@@ -491,13 +449,10 @@ return [
         'de_slug' => 'versandmeldung',
         'icon' => 'truck',
         'channels' => 'SupportsFulfillment',
-        'shot' => 'images/site/cozum/siparis-detay.jpg',
         'how_shots' => ['siparis-ac', 'kargo-gir', 'siparis-gecmis'],
         'tr' => [
             'menu' => 'Kargo bildirimi',
             'menu_hint' => 'Takip numarası kanala gider',
-            'title' => 'Kargo takip numarası bildirimi',
-            'description' => 'Takip numarasını siparişte bir kez yaz; numara kanala iletilir ve sipariş orada da kargolandı olarak işaretlenir. Gönderilemezse nedeni siparişte görünür.',
             'h1' => 'Takip numarasını bir kez yaz.',
             'lead' => 'Sipariş ekranında kargo firmasını ve takip numarasını gir. 34Pazar numarayı kanala gönderir; kanal destekliyorsa sipariş orada da kargolandı olur. Gönderilemezse sebebi ve "tekrar gönder" düğmesi siparişte görünür.',
             'problems' => [
@@ -519,8 +474,6 @@ return [
         'en' => [
             'menu' => 'Shipment tracking',
             'menu_hint' => 'Tracking numbers reach the channel',
-            'title' => 'Shipment tracking number sync',
-            'description' => 'Enter the tracking number once on the order; it is sent to the channel and the order is marked shipped there too. If it fails, the reason shows on the order.',
             'h1' => 'Enter the tracking number once.',
             'lead' => 'Pick the carrier and enter the tracking number on the order screen. 34Pazar sends it to the channel; where supported the order is marked shipped there too. If it fails, the reason and a "send again" button appear on the order.',
             'problems' => [
@@ -542,8 +495,6 @@ return [
         'de' => [
             'menu' => 'Versandmeldung',
             'menu_hint' => 'Die Sendungsnummer geht an den Kanal',
-            'title' => 'Sendungsnummern an die Kanäle melden',
-            'description' => 'Sie tragen die Sendungsnummer einmal in der Bestellung ein. Sie geht an den Kanal, und die Bestellung gilt dort als versendet. Klappt es nicht, steht der Grund in der Bestellung.',
             'h1' => 'Die Sendungsnummer nur einmal eintragen.',
             'lead' => 'Wählen Sie in der Bestellung den Versanddienst und tragen Sie die Sendungsnummer ein. 34Pazar sendet sie an den Kanal. Unterstützt der Kanal das, gilt die Bestellung auch dort als versendet. Falls nicht, sehen Sie den Grund und können erneut senden.',
             'problems' => [
@@ -569,13 +520,10 @@ return [
         'de_slug' => 'internationale-marktplaetze',
         'icon' => 'map',
         'channels' => ['amazon', 'ebay', 'etsy', 'kaufland', 'otto'],
-        'shot' => 'images/site/cozum/kanallar.jpg',
         'how_shots' => ['kanal-bagla-yurtdisi', 'fiyat-kurali', 'siparis-liste'],
         'tr' => [
             'menu' => 'Yurtdışı pazaryerleri',
             'menu_hint' => 'Avrupa ve dünya pazarı, kur çevirisiyle',
-            'title' => 'Yurtdışı pazaryerlerinde satış',
-            'description' => 'Avrupa ve dünya pazaryerlerinde stok, fiyat ve sipariş tek panelden. Kanalın para birimi farklıysa fiyatın çevrilir, yanlış tutar gitmez.',
             'h1' => 'Türkiye\'den dünyaya, aynı stokla.',
             'lead' => 'Yurtdışı pazaryerlerini Türkiye\'deki kanallarınla aynı stoğa bağla. Fiyatın, pazaryerinin para birimine çevrilerek gider.',
             'problems' => [
@@ -596,8 +544,6 @@ return [
         'en' => [
             'menu' => 'International marketplaces',
             'menu_hint' => 'Europe and worldwide, with currency conversion',
-            'title' => 'Sell on international marketplaces',
-            'description' => 'Stock, prices and orders on European and global marketplaces from one panel. Prices are converted to the channel\'s currency, so a wrong amount is not sent.',
             'h1' => 'Sell abroad from the same stock.',
             'lead' => 'Connect international marketplaces to the same stock as your Turkish channels. Your prices are converted to the marketplace\'s currency.',
             'problems' => [
@@ -618,8 +564,6 @@ return [
         'de' => [
             'menu' => 'Internationale Marktplätze',
             'menu_hint' => 'Europa und weltweit, mit Währungsumrechnung',
-            'title' => 'Internationale Marktplätze anbinden',
-            'description' => 'Bestand, Preise und Bestellungen auf europäischen und weltweiten Marktplätzen in einem Panel. Bei anderer Währung wird Ihr Preis umgerechnet, ein falscher Betrag geht nicht raus.',
             'h1' => 'Ins Ausland verkaufen, aus demselben Bestand.',
             'lead' => 'Verbinden Sie internationale Marktplätze mit demselben Bestand wie Ihre türkischen Kanäle. Ihre Preise werden in die Währung des Marktplatzes umgerechnet.',
             'problems' => [

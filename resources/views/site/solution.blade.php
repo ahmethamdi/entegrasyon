@@ -40,10 +40,6 @@
     $digerleri = $sira->slice($yer + 1)->concat($sira->slice(0, $yer))->values();
 @endphp
 
-@section('title', $copy['title'])
-@section('description', \Illuminate\Support\Str::limit($copy['description'], 157))
-@section('og_image', asset($solution['shot']))
-
 @push('jsonld')
     @include('site.partials.seo.breadcrumb', ['items' => [
         ['name' => $t('Ana sayfa', 'Home', 'Startseite'), 'url' => $u('home')],
@@ -218,10 +214,15 @@
                 @endforeach
             </ul>
             <ul class="mt-6 flex flex-wrap gap-x-8 gap-y-3">
-                @foreach ($digerleri->slice(3) as $item)
+                @foreach ($digerleri->slice(3)->concat($problemMenu) as $item)
                     <li><a href="{{ $item['url'] }}" class="mavi-bag">{{ $item['label'] }}</a></li>
                 @endforeach
             </ul>
+            @include('site.partials.ilgili', ['links' => $relatedArticles])
+            @if ($lang === 'tr' && $solution['slug'] === 'fiyat-kurallari')
+                {{-- Fiyatı belirlemenin aracı: kural yazmadan önce hedef fiyat hesaplanır. --}}
+                @include('site.partials.ilgili', ['links' => array_map(fn ($m) => ['label' => $m[0], 'url' => $m[1]], array_slice(\App\Support\Site\Landing::menu('tr'), 0, 2)), 'class' => 'mt-3 flex flex-wrap gap-x-8 gap-y-3'])
+            @endif
         </div>
     </section>
 

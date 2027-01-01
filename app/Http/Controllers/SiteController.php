@@ -19,6 +19,10 @@ use App\Support\Security\FormShield;
 use App\Support\Site\Blog;
 use App\Support\Site\ContactForm;
 use App\Support\Site\Faq;
+use App\Support\Site\Landing;
+use App\Support\Site\Pairs;
+use App\Support\Site\Related;
+use App\Support\Site\Seo;
 use App\Support\Site\Services;
 use App\Support\Site\SiteProof;
 use App\Support\Site\SiteText;
@@ -39,8 +43,8 @@ use Illuminate\Support\Facades\Cache;
  *   "yakında" diye gösterilir, "destekleniyor" diye değil.
  *
  * Görünüm sözleşmesi: her sayfa `site.layout`'u genişletir ve şu
- * bölümleri doldurur — `title`, `description`, (isteğe bağlı)
- * `canonical`, `og_image`, `jsonld`, `content`. Ortak veriler
+ * bölümleri doldurur: (isteğe bağlı) `canonical`, `og_image`, `jsonld`
+ * ve `content`. Başlık ile açıklama `Seo`'dan gelir. Ortak veriler
  * (`$plans`, `$channels`, `$isLoggedIn`) her görünüme bu sınıftan gider.
  */
 final class SiteController extends Controller
@@ -101,7 +105,49 @@ final class SiteController extends Controller
 
     public function channels(Request $request, string $lang = 'tr'): View
     {
-        return $this->page('site.channels', $request, $lang, 'channels');
+        return $this->page('site.channels', $request, $lang, 'channels', ['pairLinks' => Pairs::links($this->channelList(), $lang)]);
+    }
+
+    /**
+     * Kanal ikilisi sayfası ("Shopify + Trendyol"). İki kanaldan biri kapalıysa
+     * ya da metin bu dilde yazılmadıysa 404: bağlanamayan ikili vaat edilmez.
+     */
+    public function pair(Request $request, string $slug, string $lang = 'tr'): View
+    {
+        $channels = $this->channelList();
+        $pair = Pairs::find($slug, $lang, $channels);
+
+        abort_if($pair === null, 404);
+
+        return $this->page('site.pair', $request, $lang, ['pair', $slug], [
+            'seo' => ['title' => $pair['seo'][0], 'description' => $pair['seo'][1]],
+            'pair' => $pair,
+            'otherPairs' => Pairs::related($slug, $channels, $lang),
+            'guideLink' => $lang === 'tr' && $pair['guide'] !== null ? $this->helpArticles()->find($pair['guide']) : null,
+        ]);
+    }
+
+    /** Hesaplama araçları: tarayıcıda çalışır, sunucuya veri gelmez. */
+    public function tools(Request $request, string $lang = 'tr'): View
+    {
+        return $this->page('site.tools.index', $request, $lang, 'tools', ['tools' => Landing::tools()]);
+    }
+
+    public function tool(Request $request, string $slug, string $lang = 'tr'): View
+    {
+        $tool = Landing::tool($slug);
+
+        abort_if($tool === null, 404);
+
+        return $this->page("site.tools.{$slug}", $request, $lang, ['tool', $slug], [
+            'tool' => $tool,
+            'otherTools' => array_values(array_filter(Landing::tools(), fn (array $t): bool => $t['slug'] !== $slug)),
+        ]);
+    }
+
+    public function glossary(Request $request, string $lang = 'tr'): View
+    {
+        return $this->page('site.glossary', $request, $lang, 'glossary', ['terms' => Landing::glossary()]);
     }
 
     /**
@@ -126,11 +172,17 @@ final class SiteController extends Controller
         // Form ve yardım metni `__()` ile çevrilir; dil metinden ÖNCE kurulmalı.
         app()->setLocale($lang);
 
+        $presented = $this->presentChannel($type);
+
         return $this->page('site.channel', $request, $lang, ['channel', $type->code], [
-            'channel' => $this->presentChannel($type),
+            'seo' => Seo::channel($presented, $lang),
+            'channel' => $presented,
             'form' => $defined ? ChannelConnectForm::present($type->code) : null,
             'installOnly' => $defined && ChannelConnectForm::installOnly($type->code),
             'hasGuide' => $this->hasGuide($type->code),
+            'relatedSolutions' => Related::channelSolutions($presented, $lang),
+            'relatedArticles' => $this->related()->channelArticles($type->code, $lang),
+            'pairLinks' => Pairs::links($this->channelList(), $lang, $type->code),
             'channelFaqs' => SiteText::panelNames(HelpController::channelQuestions(), $lang),
         ]);
     }
@@ -194,7 +246,7 @@ final class SiteController extends Controller
 
     public function blogIndex(Request $request, Blog $blog): View
     {
-        return $this->page('site.blog.index', $request, 'tr', null, ['posts' => $blog->all()]);
+        return $this->page('site.blog.index', $request, 'tr', null, ['seo' => Seo::text('blog', 'tr'), 'posts' => $blog->all()]);
     }
 
     public function blogShow(Request $request, Blog $blog, string $slug): View
@@ -203,7 +255,7 @@ final class SiteController extends Controller
 
         abort_if($post === null, 404);
 
-        return $this->page('site.blog.show', $request, 'tr', null, ['post' => $post, 'related' => $blog->related($post, 3)]);
+        return $this->page('site.blog.show', $request, 'tr', null, ['seo' => Seo::post($post), 'post' => $post, 'related' => $blog->related($post, 3), 'relatedPages' => Related::postPages($post, $this->channelList())]);
     }
 
     /**
@@ -223,6 +275,7 @@ final class SiteController extends Controller
         if ($problem !== null) {
             return $this->page('site.problem', $request, $lang, ['solution', $problem['slug']], [
                 'problem' => $problem,
+                'relatedArticles' => $this->related()->solutionArticles($problem['slug'], $lang),
                 'proofRows' => $this->proofRows($problem['proof']),
                 'proofServices' => array_values(array_filter(
                     app(SiteProof::class)->services(),
@@ -237,6 +290,7 @@ final class SiteController extends Controller
 
         return $this->page('site.solution', $request, $lang, ['solution', $solution['slug']], [
             'solution' => $solution,
+            'relatedArticles' => $this->related()->solutionArticles($solution['slug'], $lang),
             'copy' => $solution[$lang],
             'solutionChannels' => Solutions::channels($solution),
         ]);
@@ -255,13 +309,30 @@ final class SiteController extends Controller
     {
         abort_unless(array_key_exists($page, self::LEGAL_PAGES), 404);
 
-        return $this->page("site.legal.{$page}", $request, self::LEGAL_PAGE_LANG[$page] ?? 'tr', null, ['legalTitle' => self::LEGAL_PAGES[$page]]);
+        $lang = self::LEGAL_PAGE_LANG[$page] ?? 'tr';
+
+        return $this->page("site.legal.{$page}", $request, $lang, null, [
+            'seo' => Seo::text("legal:{$page}", $lang),
+            'legalTitle' => self::LEGAL_PAGES[$page],
+            'alternates' => self::legalAlternates($page),
+        ]);
     }
 
     /**
-     * Site haritası — yalnız herkese açık, dizine girmesi istenen adresler.
-     * Panel ve giriş sayfaları BİLEREK yoktur.
+     * Yasal metinlerin dil karşılığı: gizlilik metninin İngilizcesi,
+     * künyenin Almancası (Impressum) var.
+     *
+     * @return array<string, string>
      */
+    private static function legalAlternates(string $page): array
+    {
+        return match ($page) {
+            'gizlilik', 'privacy' => ['tr' => route('site.legal', 'gizlilik'), 'en' => route('site.legal', 'privacy')],
+            'kunye', 'impressum' => ['tr' => route('site.legal', 'kunye'), 'de' => route('site.legal', 'impressum')],
+            default => [],
+        };
+    }
+
     /**
      * S12 · /yardim — kanal bağlama rehberleri.
      *
@@ -274,6 +345,7 @@ final class SiteController extends Controller
     public function helpIndex(Request $request): View
     {
         return $this->page('site.help.index', $request, 'tr', null, [
+            'seo' => Seo::text('help', 'tr'),
             'articles' => $this->helpArticles()->all(),
             'guides' => array_values(array_filter($this->channelList(), fn (array $c): bool => $this->hasGuide($c['code']))),
         ]);
@@ -293,18 +365,31 @@ final class SiteController extends Controller
             abort_if($article === null, 404);
 
             return $this->page('site.help.article', $request, 'tr', null, [
+                'seo' => Seo::post($article),
                 'post' => $article,
                 'related' => $articles->related($article, 3),
+                'relatedPages' => Related::postPages($article, $this->channelList()),
             ]);
         }
 
+        $presented = $this->presentChannel($type);
+        $form = ChannelConnectForm::present($type->code);
+        $installOnly = ChannelConnectForm::installOnly($type->code);
+
         return $this->page('site.help.channel', $request, 'tr', null, [
-            'channel' => $this->presentChannel($type),
-            'form' => ChannelConnectForm::present($type->code),
-            'installOnly' => ChannelConnectForm::installOnly($type->code),
+            'seo' => Seo::channelGuide($presented, $form, $installOnly),
+            'channel' => $presented,
+            'form' => $form,
+            'installOnly' => $installOnly,
+            'relatedArticles' => $this->related()->channelArticles($type->code, 'tr'),
             'installPublic' => (bool) config("services.{$type->code}.listing_public", false),
             'faqs' => HelpController::channelQuestions(),
         ]);
+    }
+
+    private function related(): Related
+    {
+        return new Related(app(Blog::class), $this->helpArticles());
     }
 
     private function helpArticles(): Blog
@@ -320,6 +405,12 @@ final class SiteController extends Controller
             && ! ChannelType::isWithheld($code);
     }
 
+    /**
+     * Site haritası: yalnız herkese açık, dizine girmesi istenen adresler.
+     * Panel ve giriş sayfaları BİLEREK yoktur. Dil karşılıkları sayfadaki
+     * hreflang ile aynı kaynaktan (`SiteUrl::alternates`) yazılır; `lastmod`
+     * yalnız gerçek bir tarih varsa (yazıların tarihi) yazılır.
+     */
     public function sitemap(Blog $blog): Response
     {
         // Üç dilde var olan her sayfa `SiteUrl`'den; yeni sayfa kendiliğinden girer.
@@ -329,14 +420,17 @@ final class SiteController extends Controller
                 'channel' => array_map(fn (array $c): array => [$page, $c['code']], $this->channelList()),
                 'solution' => array_map(fn (string $slug): array => [$page, $slug], [...array_keys(Solutions::all()), ...array_keys(Solutions::problems())]),
                 'service' => array_map(fn (string $slug): array => [$page, $slug], array_keys(array_filter(Services::all(), fn (array $s): bool => $s['detail']))),
+                'pair' => array_map(fn (string $slug): array => [$page, $slug], Pairs::open($this->channelList())),
+                'tool' => array_map(fn (array $t): array => [$page, $t['slug']], Landing::tools()),
                 default => [[$page, null]],
             }];
         }
 
         $urls = [];
         foreach ($pages as [$page, $param]) {
-            foreach (SiteUrl::alternates($page, $param) as $url) {
-                $urls[] = ['loc' => $url, 'lastmod' => null];
+            $alternates = SiteUrl::alternates($page, $param);
+            foreach ($alternates as $url) {
+                $urls[] = ['loc' => $url, 'lastmod' => null, 'alternates' => $alternates];
             }
         }
 
@@ -356,7 +450,7 @@ final class SiteController extends Controller
         }
 
         foreach (array_keys(self::LEGAL_PAGES) as $legal) {
-            $urls[] = ['loc' => route('site.legal', $legal), 'lastmod' => null];
+            $urls[] = ['loc' => route('site.legal', $legal), 'lastmod' => null, 'alternates' => self::legalAlternates($legal)];
         }
 
         return response()
@@ -411,9 +505,10 @@ final class SiteController extends Controller
         app()->setLocale($lang);
 
         [$key, $param] = [...(array) ($sayfa ?? [null]), null];
-        $alternates = SiteUrl::alternates($key, $param);
+        $alternates = $data['alternates'] ?? SiteUrl::alternates($key, $param);
 
         return view($view, [
+            'seo' => $data['seo'] ?? Seo::text($param === null ? (string) $key : "{$key}:{$param}", $lang),
             'plans' => $this->planList($lang),
             'channels' => $this->channelList(),
             'isLoggedIn' => $request->user() !== null,
