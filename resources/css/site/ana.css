@@ -1,3 +1,1091 @@
-/* Ana sayfa, üst menü ve alt bilgi. Gölge, cam, koyu bant yok (SiteSprintOneTest). */
+/*
+ * Ana sayfa, üst menü ve alt bilgi (1 Oca 2027).
+ * Dolu renk YALNIZ .wrap genişliğinde yuvarlak kutuda; kenardan kenara koyu
+ * bant, gölge ve cam yok (SiteSprintOneTest). Kırmızı eylem, mavi güven.
+ */
 @layer components {
+    :root {
+        --ana-mavi: var(--color-trust, #17457a);
+        --ana-kose: clamp(1.25rem, 1rem + 1vw, 2rem);
+    }
+
+    .ana-mavi {
+        color: var(--ana-mavi);
+    }
+
+    /* ── ortak */
+    .ana-bolum {
+        padding-block: clamp(3.25rem, 2rem + 4vw, 5.5rem);
+    }
+
+    /* Kutuyla başlayan bölüm: üst bölümün boşluğu yeter. */
+    .ana-bolum--bitisik {
+        padding-top: 0;
+    }
+
+    .ana-h2 {
+        font-size: clamp(1.875rem, 1.3rem + 2.3vw, 3.125rem);
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+    }
+
+    .ana-h2--dar {
+        max-width: 18ch;
+    }
+
+    .ana-bag {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.375rem;
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--ana-mavi);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.28em;
+    }
+
+    .ana-bag:hover {
+        text-decoration-thickness: 2px;
+    }
+
+    .ana-kutu {
+        overflow: hidden;
+        border-radius: var(--ana-kose);
+    }
+
+    .ana-kutu--yesil {
+        background: var(--color-tint-green);
+    }
+
+    .ana-kutu--sari {
+        background: var(--color-tint-yellow);
+    }
+
+    .ana-kutu--kirmizi {
+        background: var(--color-brand);
+        color: #fff;
+    }
+
+    .ana-kutu--mavi {
+        background: var(--ana-mavi);
+        color: #fff;
+    }
+
+    .ana-kutu--mavi :is(h2, h3),
+    .ana-kutu--kirmizi h3 {
+        color: #fff;
+    }
+
+    .ana-kutu--mavi .ana-bag {
+        color: #fff;
+    }
+
+    .ana-kutu--mavi :focus-visible,
+    .ana-giris__kutu :focus-visible,
+    .alt__kutu :focus-visible {
+        outline-color: #fff;
+    }
+
+    /* Başlık solda, açıklama sağda ve alta hizalı. */
+    .ana-ikili {
+        display: grid;
+        gap: 1rem 4rem;
+    }
+
+    .ana-ikili > p {
+        max-width: 48ch;
+        color: var(--color-muted);
+    }
+
+    @media (min-width: 64rem) {
+        .ana-ikili {
+            grid-template-columns: 7fr 5fr;
+            align-items: end;
+        }
+    }
+
+    /* ── giriş */
+    .ana-giris {
+        padding-block: 1rem clamp(2.5rem, 4vw, 4rem);
+    }
+
+    .ana-giris__kutu {
+        overflow: hidden;
+        border-radius: var(--ana-kose);
+        background: var(--ana-mavi);
+        color: #fff;
+        padding: clamp(2.25rem, 1.25rem + 3.6vw, 4rem) clamp(1.5rem, 0.5rem + 4vw, 4rem) 0;
+    }
+
+    .ana-giris__ust {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .ana-giris h1 {
+        font-size: clamp(2.625rem, 1.6rem + 3.6vw, 4.375rem);
+        line-height: 1.04;
+        letter-spacing: -0.01em;
+        color: #fff;
+    }
+
+    .ana-giris p {
+        max-width: 42ch;
+        font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+        line-height: 1.6;
+    }
+
+    .ana-giris .ana-giris__not {
+        margin-top: 1rem;
+        font-size: 1rem;
+        color: #dbe7f6;
+    }
+
+    .ana-giris__dugme {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+
+    /* Panel kutunun altından taşar: köşeler yalnız üstte. */
+    .ana-giris__ekran {
+        display: block;
+        aspect-ratio: 1.9;
+        margin-top: clamp(2rem, 1.5rem + 1.5vw, 3rem);
+        overflow: hidden;
+        border-radius: 1rem 1rem 0 0;
+        background: #fafaf9;
+    }
+
+    .ana-giris__ekran img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    @media (max-width: 47.99rem) {
+        .ana-giris__ekran {
+            width: min(100%, 20rem);
+            height: 26rem;
+            aspect-ratio: auto;
+            margin-inline: auto;
+            border-radius: 1.5rem 1.5rem 0 0;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .ana-giris__ust {
+            grid-template-columns: 7.5fr 5fr;
+            align-items: start;
+            gap: 2.5rem;
+        }
+
+        .ana-giris__ust > div {
+            padding-top: 0.5rem;
+        }
+    }
+
+    /* ── kanal logoları */
+    .ana-kanallar {
+        background: var(--color-tint-blue);
+        padding-block: clamp(3rem, 2rem + 3vw, 5rem);
+    }
+
+    .ana-kanallar__ust {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        gap: 0.75rem 3rem;
+    }
+
+    .home-logos.ana-logolar {
+        --sutun: 3;
+        grid-template-columns: repeat(var(--sutun), minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-top: clamp(1.75rem, 3vw, 2.75rem);
+    }
+
+    .ana-logolar a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.875rem;
+        height: 100%;
+        min-height: 7rem;
+        padding: 1rem 0.375rem;
+        border: 2px solid transparent;
+        border-radius: 1rem;
+        background: #fff;
+        font-size: clamp(0.75rem, 3.4vw, 0.875rem);
+        font-weight: 600;
+        line-height: 1.25;
+        text-align: center;
+        transition: border-color 0.15s ease;
+    }
+
+    .ana-logolar a:hover {
+        border-color: var(--ana-mavi);
+    }
+
+    .ana-logolar img {
+        width: auto;
+        max-width: min(5.75rem, 100%);
+        height: 2.75rem;
+        object-fit: contain;
+    }
+
+    /* Son satırın boşluğunu doldurur: kalan hücre sayısı = sütun - adet mod sütun. */
+    .ana-logolar__hepsi {
+        grid-column: auto / -1;
+        grid-column-start: calc(mod(var(--adet), var(--sutun)) + 1);
+    }
+
+    .ana-logolar__hepsi a {
+        flex-direction: row;
+        gap: 0.5rem;
+        background: var(--ana-mavi);
+        color: #fff;
+        font-size: 1rem;
+    }
+
+    .ana-logolar__hepsi a:hover {
+        background: #0f3561;
+    }
+
+    @media (min-width: 40rem) {
+        .home-logos.ana-logolar {
+            --sutun: 4;
+        }
+
+        .ana-logolar a {
+            min-height: 9rem;
+            font-size: 1.0625rem;
+        }
+
+        .ana-logolar img {
+            height: 3.5rem;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .home-logos.ana-logolar {
+            --sutun: 5;
+        }
+    }
+
+    /* ── koşullar */
+    .ana-kosul {
+        display: grid;
+        gap: 2.25rem clamp(2rem, 4vw, 4rem);
+        margin-top: clamp(2rem, 4vw, 3.5rem);
+    }
+
+    .ana-kosul__buyuk {
+        font-family: var(--font-display);
+        font-size: clamp(3rem, 2rem + 3.4vw, 5rem);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        color: var(--ana-mavi);
+    }
+
+    .ana-kosul h3 {
+        margin-top: 1rem;
+        font-size: 1.25rem;
+    }
+
+    .ana-kosul h3 + p {
+        margin-top: 0.375rem;
+        max-width: 34ch;
+        color: var(--color-muted);
+    }
+
+    @media (min-width: 48rem) {
+        .ana-kosul {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    /* ── stok: ekran kutunun sol kenarından taşar */
+    .ana-stok {
+        display: grid;
+        gap: 2rem;
+        padding-block: clamp(2rem, 1rem + 3.5vw, 4rem);
+    }
+
+    .ana-stok__yazi {
+        order: -1;
+        padding-inline: clamp(1.5rem, 4vw, 3rem);
+    }
+
+    .ana-stok__yazi p {
+        margin-top: 1rem;
+        max-width: 40ch;
+    }
+
+    .ana-stok__ekran {
+        overflow: hidden;
+        margin-left: clamp(1.5rem, 4vw, 3rem);
+        border-radius: 0.875rem 0 0 0.875rem;
+        background: #fff;
+    }
+
+    /* Telefonda tablo okunacak boyda kalır; kanalların olduğu sağ uç görünür. */
+    .ana-stok__ekran img {
+        width: 44rem;
+        max-width: none;
+        margin-left: -18.5rem;
+    }
+
+    @media (min-width: 48rem) {
+        .ana-stok__ekran img {
+            width: 100%;
+            margin-left: 0;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .ana-stok {
+            grid-template-columns: 62fr 38fr;
+            align-items: center;
+            gap: 0;
+        }
+
+        .ana-stok__yazi {
+            order: 0;
+        }
+
+        .ana-stok__ekran {
+            margin-left: 0;
+            border-radius: 0 0.875rem 0.875rem 0;
+        }
+    }
+
+    /* ── sipariş: tam genişlik tablo */
+    .ana-serit {
+        overflow: hidden;
+        margin-top: clamp(1.75rem, 3vw, 2.75rem);
+        border: clamp(0.5rem, 1vw, 0.875rem) solid var(--color-tint-blue);
+        border-radius: var(--ana-kose);
+        background: #fff;
+    }
+
+    .ana-serit img {
+        display: block;
+        width: 62rem;
+        max-width: none;
+    }
+
+    @media (min-width: 70rem) {
+        .ana-serit img {
+            width: 100%;
+        }
+    }
+
+    /* ── fiyat */
+    .ana-fiyat {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .ana-fiyat__kural {
+        display: flex;
+        flex-direction: column;
+        padding: clamp(1.75rem, 1rem + 2.6vw, 3rem) 0 0 clamp(1.5rem, 1rem + 2.2vw, 3rem);
+    }
+
+    .ana-fiyat__kural > :is(h2, p) {
+        padding-right: 1.5rem;
+    }
+
+    .ana-fiyat__kural p {
+        margin-top: 1rem;
+        max-width: 52ch;
+    }
+
+    .ana-fiyat__ekran {
+        overflow: hidden;
+        margin-top: auto;
+        border-radius: 0.875rem 0 0 0;
+        background: #fafafa;
+        translate: 0 1px;
+    }
+
+    .ana-fiyat__kural > p {
+        margin-bottom: 2rem;
+    }
+
+    .ana-fiyat__ekran img {
+        display: block;
+        width: 38rem;
+        max-width: none;
+    }
+
+    .ana-fiyat__yan {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: clamp(1.75rem, 1rem + 2.2vw, 2.5rem);
+    }
+
+    .ana-fiyat__yan h3 {
+        font-size: clamp(1.5rem, 1.2rem + 0.9vw, 1.875rem);
+        line-height: 1.15;
+    }
+
+    .ana-fiyat__yan p {
+        margin-top: 0.625rem;
+    }
+
+    .ana-fiyat__yan p + h3 {
+        margin-top: 2.25rem;
+    }
+
+    @media (min-width: 48rem) {
+        .ana-fiyat__ekran img {
+            width: 100%;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .ana-fiyat {
+            grid-template-columns: 7fr 3fr;
+        }
+    }
+
+    /* ── kargo ve fatura: aynı siparişin üç kartı */
+    .ana-kargo {
+        display: grid;
+        gap: 2.5rem clamp(2rem, 5vw, 5rem);
+    }
+
+    .ana-kargo__yazi > p {
+        margin-top: 1.125rem;
+        max-width: 44ch;
+        color: var(--color-muted);
+    }
+
+    .ana-kargo__ekran {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(0.625rem, 1.2vw, 1rem);
+        align-items: start;
+        padding: clamp(1rem, 2.4vw, 2rem);
+        border-radius: var(--ana-kose);
+        background: var(--color-tint-blue);
+    }
+
+    .ana-kargo__ekran img {
+        display: block;
+        width: 100%;
+    }
+
+    /* Görüntünün kendi köşe yuvarlaklığıyla aynı oran: dışta beyaz uç kalmaz. */
+    .ana-kargo__a {
+        grid-column: 1 / -1;
+        border-radius: 2.6% / 4.5%;
+    }
+
+    .ana-kargo__b {
+        border-radius: 5.3% / 7.8%;
+    }
+
+    .ana-kargo__c {
+        border-radius: 5.3% / 10.4%;
+    }
+
+    @media (max-width: 39.99rem) {
+        .ana-kargo__ekran {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .ana-kargo {
+            grid-template-columns: 5fr 7fr;
+            align-items: center;
+        }
+    }
+
+    /* ── güvenlik */
+    .ana-guven {
+        display: grid;
+        gap: clamp(1.75rem, 3vw, 3rem) clamp(2rem, 4vw, 4rem);
+        padding: clamp(2rem, 1rem + 3.5vw, 4rem) clamp(1.5rem, 0.5rem + 4vw, 4rem);
+    }
+
+    .ana-guven__yazi > p {
+        margin-top: 1.125rem;
+        max-width: 42ch;
+    }
+
+    .ana-guven__ekran {
+        overflow: hidden;
+        border-radius: 0.875rem;
+        background: #fff;
+    }
+
+    /* Telefonda izin düğmeleri okunacak boyda. */
+    .ana-guven__ekran img {
+        display: block;
+        width: 40rem;
+        max-width: none;
+    }
+
+    .ana-guven ul {
+        display: grid;
+        gap: 1.5rem clamp(1.5rem, 3vw, 3rem);
+    }
+
+    .ana-guven li h3 {
+        font-size: 1.1875rem;
+    }
+
+    .ana-guven li p {
+        margin-top: 0.375rem;
+        font-size: 1rem;
+        line-height: 1.55;
+        color: #dbe7f6;
+    }
+
+    @media (min-width: 48rem) {
+        .ana-guven__ekran img {
+            width: 100%;
+        }
+
+        .ana-guven ul {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .ana-guven {
+            grid-template-columns: 5fr 7fr;
+            align-items: center;
+        }
+
+        .ana-guven ul,
+        .ana-guven__son {
+            grid-column: 1 / -1;
+        }
+    }
+
+    /* ── bütün özellikler: büyük yazıyla akan bağlantılar */
+    .ana-ozellik__baslik {
+        font-size: 1.25rem;
+        color: var(--color-muted);
+    }
+
+    .ana-ozellik {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem clamp(1.25rem, 3vw, 2.75rem);
+        margin-top: 1.25rem;
+        font-family: var(--font-display);
+        font-size: clamp(1.625rem, 1rem + 2.8vw, 3.25rem);
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+    }
+
+    .ana-ozellik a {
+        color: var(--ana-mavi);
+        background: linear-gradient(currentColor, currentColor) 0 94% / 0 3px no-repeat;
+        transition: background-size 0.25s ease;
+    }
+
+    .ana-ozellik a:hover,
+    .ana-ozellik a:focus-visible {
+        background-size: 100% 3px;
+    }
+
+    /* ── adımlar */
+    .ana-adim {
+        display: grid;
+        gap: 2.25rem 1.5rem;
+        margin-top: clamp(1.75rem, 3vw, 2.75rem);
+    }
+
+    .ana-adim h3 {
+        margin-top: 1.25rem;
+    }
+
+    .ana-adim h3 + p {
+        margin-top: 0.375rem;
+    }
+
+    .ana-adim .step-shot {
+        border: 0;
+        border-radius: 1rem;
+        padding: 0.625rem;
+        background: var(--color-tint-yellow);
+    }
+
+    .ana-adim .step-shot img {
+        border-radius: 0.5rem;
+    }
+
+    @media (min-width: 48rem) {
+        .ana-adim {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    /* ── SSS */
+    .ana-sss {
+        display: grid;
+        gap: 2rem clamp(2rem, 5vw, 5rem);
+    }
+
+    .ana-sss > div > p {
+        margin-top: 1rem;
+        color: var(--color-muted);
+    }
+
+    .ana-sss .ana-sss__bag {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+    }
+
+    .faq.faq--kutu {
+        display: grid;
+        gap: 0.625rem;
+        border-top: 0;
+    }
+
+    .faq--kutu details {
+        border: 0;
+        border-radius: 0.875rem;
+        background: var(--color-tint-blue);
+    }
+
+    .faq.faq--kutu summary {
+        padding: 1.125rem 3.25rem 1.125rem 1.25rem;
+    }
+
+    .faq.faq--kutu summary::after {
+        right: 1.25rem;
+        color: var(--ana-mavi);
+    }
+
+    .faq.faq--kutu details > div {
+        padding: 0 1.25rem 1.25rem;
+        color: var(--color-ink-2);
+    }
+
+    @media (min-width: 64rem) {
+        .ana-sss {
+            grid-template-columns: 4fr 8fr;
+            align-items: start;
+        }
+    }
+
+    /* ── üst menü */
+    .ust__sira {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        height: 4.5rem;
+    }
+
+    .ust__gezinme {
+        display: none;
+        align-self: stretch;
+    }
+
+    .ust__gezinme > ul {
+        display: flex;
+        align-items: stretch;
+        height: 100%;
+        gap: clamp(1.125rem, 2.2vw, 2.125rem);
+    }
+
+    .nav-link.ust__oge {
+        gap: 0.3125rem;
+        font-size: 1rem;
+    }
+
+    .site-header.ust .nav-link:hover,
+    .site-header.ust .nav-link[aria-current='page'] {
+        color: var(--ana-mavi);
+    }
+
+    .ust__sag {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .nav-link.ust__giris {
+        display: none;
+        padding-inline: 0.75rem;
+        font-size: 1rem;
+    }
+
+    .ust__dugme {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        margin-right: -0.625rem;
+        border-radius: 0.5rem;
+    }
+
+    .ust__dugme:hover {
+        background: var(--color-tint-blue);
+    }
+
+    .ust__baslik {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--ana-mavi);
+    }
+
+    .ust__sutunlar {
+        display: flex;
+        gap: 2.5rem;
+    }
+
+    .ust__sutunlar > div {
+        flex: 1;
+    }
+
+    .ust__sutunlar > .ust__genis {
+        flex: 2;
+    }
+
+    .ust__sutunlar > div > ul {
+        display: grid;
+        gap: 0.125rem 0.5rem;
+        margin: 0.5rem 0 0 -0.75rem;
+    }
+
+    .ust__sutunlar > .ust__genis > ul {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .ust__sutunlar > .ust__tam > ul {
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 0;
+    }
+
+    .site-header.ust .mega-link:hover,
+    .site-header.ust .mega-link:focus-visible {
+        background: var(--color-tint-blue);
+        border-color: transparent;
+    }
+
+    .ust__hepsi {
+        margin-top: 1.25rem;
+    }
+
+    .ust__hepsi a {
+        font-weight: 600;
+        color: var(--ana-mavi);
+        text-decoration: underline;
+        text-underline-offset: 0.28em;
+    }
+
+    @media (max-width: 22.49rem) {
+        .ust__sag .btn {
+            display: none;
+        }
+    }
+
+    @media (min-width: 40rem) {
+        .nav-link.ust__giris {
+            display: inline-flex;
+        }
+    }
+
+    /* Eşik site.js'teki matchMedia ile AYNI. Altında beş öğe + iki düğme sığmaz. */
+    @media (min-width: 72rem) {
+        .ust__gezinme {
+            display: block;
+        }
+
+        .ust__dugme,
+        .ust__mobil {
+            display: none;
+        }
+    }
+
+    /* ── alt bilgi: tek mavi kutu, altından taşan logo */
+    .alt {
+        width: 100%;
+        max-width: 76rem;
+        margin: clamp(2.5rem, 5vw, 5rem) auto 0;
+        padding: 0 clamp(1.25rem, 4vw, 2.5rem) clamp(1.25rem, 2vw, 2rem);
+    }
+
+    .alt__kutu {
+        overflow: hidden;
+        border-radius: var(--ana-kose);
+        background: var(--ana-mavi);
+        color: #fff;
+        padding: clamp(2.25rem, 1rem + 4vw, 4rem) clamp(1.5rem, 0.5rem + 4vw, 4rem) 0;
+    }
+
+    .alt a {
+        color: inherit;
+    }
+
+    .alt__kapanis {
+        display: grid;
+        gap: 1.5rem 3rem;
+    }
+
+    .alt__kapanis h2 {
+        max-width: 14ch;
+        font-size: clamp(2.5rem, 1.4rem + 4.6vw, 4.75rem);
+        line-height: 1.04;
+        letter-spacing: -0.01em;
+        color: #fff;
+    }
+
+    .alt__kapanis p {
+        max-width: 38ch;
+        font-size: 1.125rem;
+    }
+
+    .alt__dugmeler {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.25rem;
+    }
+
+    .alt__orta {
+        display: grid;
+        gap: 2.5rem clamp(2rem, 6vw, 6rem);
+        margin-top: clamp(3rem, 6vw, 5.5rem);
+    }
+
+    .alt__ana a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-block: 0.625rem;
+        font-family: var(--font-display);
+        font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem);
+        font-weight: 700;
+        line-height: 1.25;
+        background: linear-gradient(#fff, #fff) 0 100% / 0 2px no-repeat;
+        transition: background-size 0.3s ease;
+    }
+
+    .alt__ana svg {
+        width: 1.5rem;
+        height: 1.5rem;
+        flex-shrink: 0;
+        opacity: 0.6;
+        translate: -0.5rem 0;
+        transition:
+            translate 0.3s ease,
+            opacity 0.3s ease;
+    }
+
+    .alt__ana a:hover,
+    .alt__ana a:focus-visible {
+        background-size: 100% 2px;
+    }
+
+    .alt__ana a:is(:hover, :focus-visible) svg {
+        opacity: 1;
+        translate: 0 0;
+    }
+
+    .alt__iletisim > p {
+        max-width: 40ch;
+        color: #dbe7f6;
+    }
+
+    .alt__eposta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-height: 2.75rem;
+        margin-top: 1.25rem;
+        font-size: clamp(1.25rem, 1rem + 1.1vw, 1.75rem);
+        font-weight: 600;
+    }
+
+    .alt__eposta svg {
+        width: 1.3em;
+        height: 1.3em;
+        flex-shrink: 0;
+    }
+
+    .alt__eposta:hover span {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.25em;
+    }
+
+    .alt__logolar {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 0.5rem;
+        margin-top: clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .alt__logolar a {
+        display: flex;
+        justify-content: center;
+        padding: 0.5rem;
+        border-radius: 0.75rem;
+        background: #fff;
+        transition: translate 0.2s ease;
+    }
+
+    .alt__logolar a:hover {
+        translate: 0 -0.25rem;
+    }
+
+    .alt__logolar img {
+        width: 2.5rem;
+        height: 2.5rem;
+        object-fit: contain;
+    }
+
+    .alt__ikincil {
+        display: grid;
+        gap: 1rem;
+        margin-top: clamp(2.5rem, 5vw, 4rem);
+        font-size: 1rem;
+    }
+
+    .alt__ikincil nav {
+        display: grid;
+        gap: 0.25rem 2rem;
+    }
+
+    .alt__ikincil h3 {
+        font-family: var(--font-sans);
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.75rem;
+        letter-spacing: 0;
+        color: #fff;
+    }
+
+    .alt__ikincil ul,
+    .alt__yasal ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.5rem;
+    }
+
+    .alt__ikincil li a,
+    .alt__yasal li a {
+        display: inline-block;
+        line-height: 1.75rem;
+        color: #dbe7f6;
+    }
+
+    .alt__ikincil li a:hover,
+    .alt__yasal li a:hover {
+        color: #fff;
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+    }
+
+    .alt__yasal {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.5rem;
+        margin-top: clamp(2rem, 4vw, 3.5rem);
+        font-size: 0.9375rem;
+    }
+
+    .alt__dil {
+        margin-left: auto;
+    }
+
+    .alt__dil:empty {
+        display: none;
+    }
+
+    /* Logo kutunun alt kenarında kesilir. */
+    .alt__isaret {
+        margin-top: clamp(2rem, 4vw, 3.5rem);
+        aspect-ratio: 7832 / 1440;
+        overflow: hidden;
+    }
+
+    .alt__isaret img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    @media (min-width: 48rem) {
+        .alt__logolar {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .alt__ikincil nav {
+            grid-template-columns: 7rem 1fr;
+        }
+    }
+
+    /* Yasal bağlantılar ve © tek satırda. */
+    @media (min-width: 76rem) {
+        .alt__yasal,
+        .alt__yasal ul {
+            column-gap: 1rem;
+            white-space: nowrap;
+        }
+
+        .alt__yasal ul {
+            flex-wrap: nowrap;
+        }
+
+        /* Dil seçici sığmazsa alt satıra iner; bağlantılar bölünmez. */
+        .alt__yasal {
+            font-size: 0.8125rem;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .alt__kapanis {
+            grid-template-columns: 7fr 5fr;
+            align-items: end;
+        }
+
+        .alt__orta {
+            grid-template-columns: 7fr 5fr;
+            align-items: end;
+        }
+
+        .alt__ana {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 2.5rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ana-ozellik a,
+        .alt__ana a,
+        .alt__ana svg,
+        .alt__logolar a {
+            transition: none;
+        }
+
+        .alt__ana a svg,
+        .alt__logolar a:hover {
+            translate: none;
+        }
+    }
 }
