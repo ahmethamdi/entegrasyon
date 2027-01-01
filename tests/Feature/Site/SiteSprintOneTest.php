@@ -199,15 +199,19 @@ final class SiteSprintOneTest extends TestCase
     }
 
     #[Test]
-    public function the_footer_shows_the_imprint_facts_and_nothing_invented(): void
+    public function the_footer_carries_no_address_and_links_to_the_imprint_that_does(): void
     {
         $html = $this->get('/')->getContent();
         $footer = explode('<footer', $html, 2)[1] ?? '';
 
         $this->assertStringNotContainsString(config('site.owner'), $footer);
         $this->assertStringNotContainsString('wa.me', $footer);
-        $this->assertStringContainsString(config('site.street'), $footer);
-        $this->assertStringContainsString('Künye', $footer);
+        // 1 Oca 2027 (kullanıcı kararı): adres ve şehir alt bilgide YOK, künyede VAR.
+        $this->assertStringNotContainsString(config('site.street'), $footer);
+        $this->assertStringNotContainsString(config('site.city'), $footer);
+        $this->assertStringContainsString('mailto:'.config('site.contact_email'), $footer);
+        $this->assertStringContainsString(route('site.legal', 'kunye'), $footer);
+        $this->get(route('site.legal', 'kunye'))->assertOk()->assertSee(config('site.street'))->assertSee(config('site.city'));
         $this->assertStringNotContainsString('Vergi', $footer);
         $this->assertStringNotContainsString('MERSİS', $footer);
     }

@@ -53,6 +53,8 @@
      * tonlar. Panel ekranı bu zeminlerin üstünde durur. Hepsinde ink metin
      * ve muted metin AA (4.5:1) geçer. Aynı sayfada en çok üçü kullanılır.
      */
+    /* Güven mavisi: kutu içi dolgu, bağlantı ve ürün vurgusu. Beyaz yazı 9:1. */
+    --color-trust: #17457a;
     --color-tint-red: #ffe6de;
     --color-tint-blue: #dfeafb;
     --color-tint-green: #dcf1e4;
@@ -96,7 +98,7 @@
     h4 {
         font-family: var(--font-display);
         font-weight: 700;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.01em;
         text-wrap: balance;
         color: var(--color-ink);
     }
@@ -151,13 +153,13 @@
     .h-hero {
         font-size: clamp(2.125rem, 1.4rem + 2.4vw, 3.25rem);
         line-height: 1.1;
-        letter-spacing: -0.025em;
+        letter-spacing: -0.012em;
     }
 
     .h-page {
         font-size: clamp(2rem, 1.4rem + 2.1vw, 3rem);
         line-height: 1.12;
-        letter-spacing: -0.025em;
+        letter-spacing: -0.012em;
     }
 
     .heading-2 {
@@ -817,7 +819,7 @@
     .price {
         font-family: var(--font-display);
         font-weight: 700;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.01em;
         line-height: 1;
         font-variant-numeric: tabular-nums;
     }
@@ -1175,7 +1177,7 @@
         font-weight: 700;
         font-size: clamp(2rem, 1.3rem + 2vw, 2.875rem);
         line-height: 1.1;
-        letter-spacing: -0.025em;
+        letter-spacing: -0.012em;
         color: var(--color-ink);
     }
 

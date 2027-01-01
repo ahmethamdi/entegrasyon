@@ -86,7 +86,7 @@
         </a>
 
         <nav aria-label="{{ $t('Ana gezinme', 'Main navigation') }}" class="hidden self-stretch xl:flex">
-            <ul class="flex items-stretch gap-4 2xl:gap-6">
+            <ul class="flex items-stretch gap-4">
                 @foreach ($groups as $key => $group)
                     <li class="mega-item flex items-center" data-mega>
                         <button type="button" class="nav-link gap-1" aria-expanded="false" aria-controls="mega-{{ $key }}" data-mega-button @if ($group['match'] && request()->routeIs(...$group['match'])) aria-current="page" @endif>

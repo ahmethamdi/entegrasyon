@@ -3,9 +3,9 @@
     sütunları sağda, en altta telif ve yasal bağlantılar.
 
     6 Kas 2026 · site sprint 1: AÇIK ZEMİN (koyu tam genişlik alt bilgi
-    kaldırıldı). Kurumsal bilgi künyedekiyle AYNI kaynaktan
-    (`config/site.php`): adres ve e-posta. 11 Ara 2026: işletmeci adı ve
-    WhatsApp alt bilgiden kaldırıldı (kullanıcı kararı; künyede duruyor). Vergi numarası / MERSİS YOK — bize bildirilmedi, uydurulmaz.
+    kaldırıldı). İşletmeci adı, WhatsApp (11 Ara 2026), adres ve
+    şehir (1 Oca 2027) alt bilgide YOK (kullanıcı kararı; künyede duruyor).
+    İletişim tek satır: ikonlu e-posta. Vergi numarası / MERSİS YOK — bize bildirilmedi, uydurulmaz.
 
     Değerlendirme rozeti (ProvenExpert vb.) YOK: elimizde gerçek bir
     değerlendirme hesabı yok, olmayanı göstermeyiz.
@@ -13,7 +13,6 @@
 @php
     $channelList = $channels ?? [];
     $legal = $legalPages ?? [];
-    $email = config('site.contact_email');
 @endphp
 <footer class="site-footer">
     <div class="wrap grid gap-12 pt-14 pb-12 lg:grid-cols-12 lg:pt-16">
@@ -22,11 +21,10 @@
             <p class="mt-5 max-w-[34ch] text-[0.9875rem] muted">
                 Pazaryeri ve e-ticaret mağazalarının stoğunu, siparişini ve fiyatını tek panelden yönetmek için.
             </p>
-            <address class="mt-6 space-y-1 text-[0.9375rem] muted not-italic">
-                <span class="block">{{ config('site.street') }}, {{ config('site.postal_code') }} {{ config('site.city') }}, {{ config('site.country') }}</span>
-                <a class="footer-link block" href="mailto:{{ $email }}">{{ $email }}</a>
-                <a class="footer-link block" href="{{ route('site.legal', 'kunye') }}">Künye</a>
-            </address>
+            <a class="footer-link mt-6 inline-flex min-h-11 items-center gap-2.5 font-semibold" href="mailto:{{ config('site.contact_email') }}">
+                @include('site.partials.icon', ['name' => 'mail', 'class' => 'size-5 shrink-0 text-trust'])
+                {{ config('site.contact_email') }}
+            </a>
         </div>
 
         <div class="grid grid-cols-2 gap-x-6 gap-y-10 text-[0.9375rem] sm:grid-cols-3 lg:col-span-9 lg:grid-cols-6">
@@ -96,7 +94,6 @@
     <div class="border-t border-line">
         <div class="wrap flex flex-col gap-2 py-6 text-sm muted sm:flex-row sm:items-center sm:justify-between">
             <p>© {{ date('Y') }} 34Pazar · Bir 34Devs ürünüdür.</p>
-            <p>{{ config('site.city') }}, {{ config('site.country') }}</p>
         </div>
     </div>
 </footer>
