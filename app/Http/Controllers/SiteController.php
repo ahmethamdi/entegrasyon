@@ -478,6 +478,8 @@ final class SiteController extends Controller
             // Açık ama sunulamayan kanal listede "Yakında" da görünmez:
             // tamamen çıkar (24 Eki kararı: "yakında" denmez).
             ->reject(fn (ChannelType $type): bool => ! $type->is_active || ! $type->isOffered())
+            // Alfabetik sıra Trendyol'u sona atıyordu; öne çıkanlar başta, kalanı ada göre.
+            ->sortBy(fn (ChannelType $type): int => array_flip(self::FEATURED_CHANNELS)[$type->code] ?? 99)
             ->map(fn (ChannelType $type): array => $this->presentChannel($type))
             ->values()
             ->all();
@@ -491,6 +493,9 @@ final class SiteController extends Controller
         ChannelCapability::PRICE,
         ChannelCapability::SHIPMENT,
     ];
+
+    /** Logo sıralarında önce gösterilen kanallar. */
+    private const FEATURED_CHANNELS = ['trendyol', 'hepsiburada', 'n11', 'shopify', 'woocommerce', 'ikas', 'ticimax'];
 
     /**
      * Kanalın sitede gösterilen hâli.

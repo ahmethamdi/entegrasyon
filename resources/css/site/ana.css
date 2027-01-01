@@ -629,6 +629,12 @@
         border-radius: 0.5rem;
     }
 
+    /* Numara çerçevenin köşesinde durur; ekrandaki yazının üstüne binmez. */
+    .ana-adim .step-shot__mark {
+        left: 2rem !important;
+        top: 0 !important;
+    }
+
     @media (min-width: 48rem) {
         .ana-adim {
             grid-template-columns: repeat(3, 1fr);
