@@ -32,6 +32,10 @@ final class Related
         'stok yönetimi' => 'cok-kanalli-stok-yonetimi',
         'e-fatura' => 'e-fatura',
         'sku' => 'excel-toplu-duzenleme',
+        'toplu fiyat' => 'excel-toplu-duzenleme',
+        'fiyat' => 'fiyat-kurallari',
+        'iade' => 'siparis-yonetimi',
+        'pazaryerine ürün yükleme' => 'pazaryerine-acilma',
     ];
 
     public function __construct(private readonly Blog $blog, private readonly Blog $help) {}
