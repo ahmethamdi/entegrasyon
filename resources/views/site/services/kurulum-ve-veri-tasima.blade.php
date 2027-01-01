@@ -18,6 +18,8 @@
         ['Gönderimi kontrollü açma', 'Yeni bağlantıda stok, fiyat ve ürün gönderimi kapalı başlar. Stok sayılarını birlikte kontrol ettikten sonra izinleri kanal kanal açarız; böylece yanlış bir sayı kanala gitmez.'],
         ['İlk siparişe kadar eşlik', 'İlk sipariş panele düşene, stok diğer kanallarda düşene ve takip numarası girilene kadar seninle birlikte izleriz. Takıldığın yerde WhatsApp ve e-postayla yanındayız.'],
     ];
+    // Adımın kadrajı; ön görüşmenin ekranı yok.
+    $ekranlar = [null, 'ice-aktar', 'trendyol-bagla', 'kanal', 'siparisler-tablo'];
     $needs = [
         'Satış yaptığın kanalların satıcı paneline erişim',
         'Varsa eski sisteminden ya da Excel\'den ürün listesi (stok kodu, barkod, fiyat, stok)',
@@ -44,64 +46,69 @@
 @endpush
 
 @section('content')
-    <section class="border-b border-line bg-soft" aria-labelledby="kurulum-h1">
-        <div class="wrap grid items-center gap-10 pt-10 pb-12 lg:grid-cols-12 lg:pt-14 lg:pb-14">
-            <div class="lg:col-span-6">
-                <nav aria-label="Konum" class="text-sm muted">
-                    <ol class="flex flex-wrap items-center gap-2">
-                        <li><a href="{{ route('home') }}" class="link-u hover:text-ink">Ana sayfa</a></li>
-                        <li aria-hidden="true">/</li>
-                        <li><a href="{{ route('site.services') }}" class="link-u hover:text-ink">Hizmetler</a></li>
-                    </ol>
-                </nav>
-                <h1 id="kurulum-h1" class="h-page mt-6">Excel'den ya da eski entegratöründen, birlikte geçelim.</h1>
-                <p class="lead mt-5 max-w-[56ch]">{{ $service['summary'] }}</p>
-                <div class="mt-7 flex flex-wrap gap-3">
-                    <a href="{{ \App\Support\Site\Services::offerUrl($service['slug']) }}" class="btn btn-primary">Teklif al</a>
-                    <a href="{{ route('site.contact', ['konu' => 'gorusme']) }}#form" class="btn btn-secondary">Görüşme planla</a>
+    <section class="oz-giris zemin-mavi" aria-labelledby="kurulum-h1">
+        <div class="wrap pt-8 lg:pt-10">
+            @include('site.partials.yol', ['yol' => [['Ana sayfa', route('home')], ['Hizmetler', route('site.services')], [$service['title'], null]]])
+            <div class="grid gap-10 pt-8 lg:grid-cols-12 lg:gap-12 lg:pt-12">
+                <div class="lg:col-span-6 lg:pb-20">
+                    <h1 id="kurulum-h1" class="oz-baslik oz-baslik--orta">Excel'den ya da eski entegratöründen, birlikte geçelim.</h1>
+                    <p class="lead mt-5 max-w-[52ch]">{{ $service['summary'] }}</p>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        <a href="{{ \App\Support\Site\Services::offerUrl($service['slug']) }}" class="btn btn-primary btn-lg">Teklif al</a>
+                        <a href="{{ route('site.contact', ['konu' => 'gorusme']) }}#form" class="btn btn-secondary btn-lg">Görüşme planla</a>
+                    </div>
                 </div>
-            </div>
-            <div class="lg:col-span-6">
-                @include('site.partials.step-shot', ['shot' => \App\Support\Site\StepShots::get('ice-aktar'), 'n' => 2, 'alt' => 'Panelde toplu içe aktarma ekranı: CSV yükleme ve geçmiş içe aktarmalar'])
-                <p class="mt-2 text-xs muted">Panelin içe aktarma ekranı (gerçek ekran görüntüsü, demo mağaza).</p>
+                <div class="oz-giris__ekran lg:col-span-6">
+                    @include('site.partials.kadraj', ['ad' => 'urunler-tablo', 'eager' => true, 'alt' => 'Ürün listesi: taşınan ürünlerin stok kodu, fiyatı, adedi ve kanalları'])
+                </div>
             </div>
         </div>
     </section>
 
+    @include('site.partials.guven-satiri')
+
     <section class="section" aria-labelledby="adim-h2">
-        <div class="wrap grid gap-10 lg:grid-cols-12">
-            <div class="lg:col-span-4">
-                <h2 id="adim-h2" class="heading-2">Nasıl ilerliyoruz?</h2>
-                <p class="mt-4 muted">Beş adım. Sıra senin düzenine göre değişebilir; ilk siparişe kadar yanındayız.</p>
-            </div>
-            <ol class="plain-list lg:col-span-8">
+        <div class="wrap">
+            <h2 id="adim-h2" class="heading-2">Nasıl ilerliyoruz?</h2>
+            <ol class="mt-8 grid">
                 @foreach ($steps as [$title, $body])
-                    <li>
-                        <h3 class="heading-3"><span class="muted">{{ $loop->iteration }}.</span> {{ $title }}</h3>
-                        <p class="mt-1 muted">{{ $body }}</p>
+                    @php $ekran = $ekranlar[$loop->index] ?? null; @endphp
+                    <li class="grid gap-6 border-t border-line py-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+                        <div class="flex gap-5 {{ $ekran ? 'lg:col-span-6' : 'lg:col-span-9' }}">
+                            <span class="adim-no w-8 shrink-0" aria-hidden="true">{{ $loop->iteration }}</span>
+                            <div>
+                                <h3 class="heading-3">{{ $title }}</h3>
+                                <p class="mt-2 muted">{{ $body }}</p>
+                            </div>
+                        </div>
+                        @if ($ekran)
+                            <div class="sahne sahne--alt {{ $ekran === 'ice-aktar' ? 'sahne--dar' : 'sahne--sag' }} zemin-{{ $loop->even ? 'yesil' : 'mavi' }} lg:col-span-6">
+                                @include('site.partials.kadraj', ['ad' => $ekran, 'class' => 'max-h-[16rem]', 'alt' => 'Panelden ekran: '.$title])
+                            </div>
+                        @endif
                     </li>
                 @endforeach
             </ol>
         </div>
     </section>
 
-    <section class="section bg-soft home-band" aria-labelledby="gerek-h2">
-        <div class="wrap grid gap-10 lg:grid-cols-12">
-            <div class="lg:col-span-4">
-                <h2 id="gerek-h2" class="heading-2">Senden ne gerekir?</h2>
+    <section class="pb-16 lg:pb-24" aria-labelledby="gerek-h2">
+        <div class="wrap">
+            <div class="kutu-mavi kutu-ic grid gap-8 lg:grid-cols-12 lg:gap-12">
+                <h2 id="gerek-h2" class="heading-2 lg:col-span-4">Senden ne gerekir?</h2>
+                <ul class="onay-liste gap-5 text-lg leading-snug lg:col-span-8">
+                    @foreach ($needs as $need)
+                        <li>{{ $need }}</li>
+                    @endforeach
+                </ul>
             </div>
-            <ul class="plain-list lg:col-span-8">
-                @foreach ($needs as $need)
-                    <li>{{ $need }}</li>
-                @endforeach
-            </ul>
         </div>
     </section>
 
-    <section class="section" aria-labelledby="sss-h2">
-        <div class="wrap-narrow">
-            <h2 id="sss-h2" class="heading-2">Sık sorulanlar</h2>
-            <div class="mt-8">
+    <section class="section zemin zemin-yesil" aria-labelledby="sss-h2">
+        <div class="wrap grid gap-8 lg:grid-cols-12 lg:gap-12">
+            <h2 id="sss-h2" class="heading-2 lg:col-span-4">Sık sorulanlar</h2>
+            <div class="sss-kutu lg:col-span-8">
                 @include('site.partials.faq', ['faqs' => $faqs, 'openFirst' => true])
             </div>
         </div>

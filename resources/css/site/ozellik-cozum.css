@@ -1,3 +1,498 @@
-/* Özellikler, çözümler, hizmetler ve kurumsal sayfalar. Gölge, cam, koyu bant yok (SiteSprintOneTest). */
+/* Özellikler, çözümler, hizmetler ve kurumsal sayfalar. Gölge, cam, koyu bant yok (SiteSprintOneTest).
+ *
+ * Renk görevi: mavi = ürün ve güven, yeşil = olumlu durum, kırmızı = eylem.
+ * Dolu mavi yalnız `.kutu-mavi` kutusunda durur; kenardan kenara dolu bant yok.
+ */
 @layer components {
+    /* ── sayfa girişi: renkli zemin, panel ekranı alttan ve sağdan taşar. */
+    .oz-giris {
+        overflow: hidden;
+        background: var(--zemin, var(--color-tint-blue));
+    }
+
+    .oz-baslik {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: clamp(2.25rem, 1.35rem + 3.3vw, 3.75rem);
+        line-height: 1.06;
+        letter-spacing: -0.03em;
+        overflow-wrap: break-word;
+    }
+
+    /* Almanca uzun sözcükler ve uzun ürün cümleleri için bir kademe küçük. */
+    .oz-baslik--orta {
+        font-size: clamp(2.125rem, 1.45rem + 2.4vw, 3.125rem);
+        line-height: 1.1;
+    }
+
+    .oz-giris__ekran {
+        align-self: end;
+    }
+
+    .oz-giris__ekran .kadraj {
+        border-bottom: 0;
+        border-radius: 0.875rem 0.875rem 0 0;
+    }
+
+    @media (max-width: 47.99rem) {
+        .oz-giris__ekran .kadraj {
+            max-height: 23rem;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        /* Sütundan ekranın sağ kenarına kadar (wrap 76rem, kenar boşluğu dahil). */
+        .oz-giris__ekran {
+            width: calc(100% + (100vw - min(76rem, 100vw)) / 2 + clamp(1.25rem, 4vw, 2.5rem));
+        }
+
+        .oz-giris__ekran .kadraj {
+            max-height: 34rem;
+        }
+    }
+
+    /* Giriş ekranının üstüne binen ikinci, küçük kadraj. */
+    .oz-giris__ek {
+        position: absolute;
+        left: -2.5rem;
+        bottom: 2rem;
+        width: 17rem;
+    }
+
+    .oz-giris__ekran .oz-giris__ek .kadraj {
+        border-bottom: 2px solid var(--color-trust, #17457a);
+        border-width: 2px;
+        border-color: var(--color-trust, #17457a);
+        border-radius: 0.875rem;
+    }
+
+    @media (max-width: 63.99rem) {
+        .oz-giris__ek {
+            display: none;
+        }
+    }
+
+    /* ── panel kadrajı: gerçek ekran, ince çerçeve. */
+    .kadraj {
+        display: block;
+        overflow: hidden;
+        margin: 0;
+        border: 1px solid rgb(23 69 122 / 0.22);
+        border-radius: 0.875rem;
+        background: #fafaf9;
+    }
+
+    .kadraj img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    /* Alttan kesilen kadraj: alt kenarı sahnenin dışında kalır. */
+    .kadraj--altsiz {
+        border-bottom: 0;
+        border-radius: 0.875rem 0.875rem 0 0;
+    }
+
+    /* ── sahne: kadrajın altındaki renkli, yuvarlak köşeli zemin. */
+    .sahne {
+        overflow: hidden;
+        border-radius: 1.5rem;
+        background: var(--zemin, var(--color-tint-blue));
+        padding: clamp(1.25rem, 0.5rem + 3vw, 3.25rem);
+    }
+
+    /* Kadraj sahnenin altından taşar. */
+    .sahne--alt {
+        padding-bottom: 0;
+    }
+
+    .sahne--alt > .kadraj,
+    .sahne--alt > .sahne__ic > .kadraj {
+        border-bottom: 0;
+        border-radius: 0.875rem 0.875rem 0 0;
+    }
+
+    /* Kadraj sahnenin sağından taşar (geniş ekranda). */
+    @media (min-width: 64rem) {
+        .sahne--sag {
+            padding-right: 0;
+        }
+
+        .sahne--sag > .kadraj,
+        .sahne--sag > .sahne__ic > .kadraj {
+            width: 116%;
+            border-right: 0;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+    }
+
+    .sahne--kisa > .kadraj {
+        max-height: 24rem;
+    }
+
+    /* Dar kadraj (sipariş kartı, örnek hesap) doğal boyunda, ortada durur. */
+    .sahne--dar {
+        display: grid;
+        align-items: center;
+        justify-items: center;
+    }
+
+    .sahne--dar > .kadraj {
+        width: min(100%, 21rem);
+    }
+
+    /* Yan yana iki adım: görsel alanları aynı boyda, kadraj altta kesilir. */
+    .adim-sahne {
+        height: 24rem;
+    }
+
+    .adim-sahne.sahne--alt > .kadraj {
+        min-height: 100%;
+    }
+
+    @media (min-width: 48rem) {
+        .adim-sahne.sahne--genis {
+            padding-right: 0;
+        }
+
+        .adim-sahne.sahne--genis > .kadraj {
+            width: 150%;
+        }
+    }
+
+    .adim-sahne.sahne--dar {
+        height: auto;
+        flex: 1;
+    }
+
+    @media (min-width: 48rem) {
+        .adim-sahne.sahne--dar {
+            min-height: 24rem;
+        }
+    }
+
+    .zemin-mavi {
+        --zemin: var(--color-tint-blue);
+    }
+
+    .zemin-yesil {
+        --zemin: var(--color-tint-green);
+    }
+
+    .zemin-kirmizi {
+        --zemin: var(--color-tint-red);
+    }
+
+    .zemin-sari {
+        --zemin: var(--color-tint-yellow);
+    }
+
+    .zemin {
+        background: var(--zemin);
+    }
+
+    /* ── dolu mavi kutu: güven ve ürün vurgusu. */
+    .kutu-mavi {
+        overflow: hidden;
+        border-radius: 1.5rem;
+        background: var(--color-trust, #17457a);
+        color: #fff;
+    }
+
+    .kutu-mavi :is(h2, h3, .heading-2, .heading-3) {
+        color: #fff;
+    }
+
+    .kutu-mavi .acik {
+        color: #dfeafb;
+    }
+
+    .kutu-mavi :focus-visible {
+        outline-color: #fff;
+    }
+
+    .kutu-mavi .kadraj {
+        border-color: transparent;
+    }
+
+    .kutu-ic {
+        padding: clamp(1.5rem, 1rem + 2.4vw, 3.25rem);
+    }
+
+    .renkli-kutu {
+        border-radius: 1.25rem;
+        background: var(--zemin, var(--color-tint-blue));
+        padding: clamp(1.25rem, 1rem + 1.2vw, 2rem);
+    }
+
+    .renkli-kutu.kutu-ic {
+        border-radius: 1.5rem;
+        padding: clamp(1.5rem, 1rem + 2.4vw, 3.25rem);
+    }
+
+    /* ── onay işaretli liste: mavi dolu işaret. */
+    .onay-liste {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .onay-liste > li {
+        position: relative;
+        padding-left: 2rem;
+    }
+
+    .onay-liste > li::before,
+    .guven-satiri > li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0.15em;
+        width: 1.3125rem;
+        height: 1.3125rem;
+        border-radius: 999px;
+        background: var(--color-trust, #17457a) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.8 10.4l2.8 2.8 5.6-5.8' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+    }
+
+    .kutu-mavi .onay-liste > li::before {
+        background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.8 10.4l2.8 2.8 5.6-5.8' fill='none' stroke='%2317457a' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+    }
+
+    /* ── güven satırı: girişin hemen altında dört doğru olgu. */
+    .guven-satiri {
+        display: grid;
+        gap: 0.875rem 2rem;
+        padding-block: 1.375rem;
+        font-size: 0.9875rem;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--color-trust, #17457a);
+    }
+
+    .guven-satiri > li {
+        position: relative;
+        padding-left: 2rem;
+    }
+
+    @media (min-width: 40rem) {
+        .guven-satiri {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .guven-satiri {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    /* ── sayfa içi gezinme: başlığın altında yapışık, dar ekranda yana kayar. */
+    .oz-gezin {
+        position: sticky;
+        top: 4rem;
+        z-index: 20;
+        border-block: 1px solid var(--color-line);
+        background: #fff;
+    }
+
+    .oz-gezin ul {
+        display: flex;
+        gap: 0.25rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+        margin-inline: -0.75rem;
+    }
+
+    .oz-gezin a {
+        display: flex;
+        align-items: center;
+        min-height: 3rem;
+        padding-inline: 0.75rem;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--color-trust, #17457a);
+    }
+
+    .oz-gezin a:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.3em;
+    }
+
+    .oz-capa {
+        scroll-margin-top: 8.5rem;
+    }
+
+    .mavi-bag {
+        font-weight: 600;
+        color: var(--color-trust, #17457a);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.25em;
+    }
+
+    .mavi-bag:hover {
+        text-decoration-thickness: 2px;
+    }
+
+    .kutu-mavi .mavi-bag {
+        color: #fff;
+    }
+
+    .mavi-yazi {
+        color: var(--color-trust, #17457a);
+    }
+
+    /* Adım numarası: başlığın yanında büyük, mavi rakam. */
+    .adim-no {
+        font-family: var(--font-display);
+        font-size: 2.75rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--color-trust, #17457a);
+    }
+
+    /* Kanal kutucuğu: ikon ve ad yan yana. */
+    .kanal-kutu {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        height: 100%;
+        min-height: 4rem;
+        padding: 0.625rem 0.75rem;
+        font-size: 0.9375rem;
+        border-radius: 0.875rem;
+        background: #fff;
+        font-weight: 600;
+        line-height: 1.25;
+        overflow-wrap: break-word;
+    }
+
+    .kanal-kutu > span:last-child {
+        min-width: 0;
+    }
+
+    a.kanal-kutu:hover {
+        color: var(--color-trust, #17457a);
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+    }
+
+    /* Görselli bağlantı kartı (diğer çözümler, blog): bütün kart tıklanır. */
+    .gorsel-kart {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 1.25rem;
+        background: var(--zemin, var(--color-tint-blue));
+    }
+
+    .gorsel-kart__resim {
+        height: 11rem;
+        overflow: hidden;
+        padding: 1.25rem 0 0 1.25rem;
+    }
+
+    .gorsel-kart__resim .kadraj {
+        width: 42rem;
+        height: 100%;
+        border-right: 0;
+        border-bottom: 0;
+        border-radius: 0.75rem 0 0 0;
+    }
+
+    .gorsel-kart:hover h3,
+    .gorsel-kart:hover h2 {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.18em;
+    }
+
+    /* Kanal tablosu: renkli başlık satırı. */
+    .kanal-tablo {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.9875rem;
+        background: #fff;
+    }
+
+    .kanal-tablo th,
+    .kanal-tablo td {
+        padding: 0.8125rem 1rem;
+        vertical-align: middle;
+    }
+
+    .kanal-tablo thead th {
+        background: var(--color-trust, #17457a);
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .kanal-tablo tbody tr + tr {
+        border-top: 1px solid var(--color-line);
+    }
+
+    @media (max-width: 39.99rem) {
+        .kanal-kutu {
+            gap: 0.5rem;
+            padding-inline: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .kanal-tablo {
+            font-size: 0.8125rem;
+        }
+
+        .kanal-tablo th,
+        .kanal-tablo td {
+            padding: 0.75rem 0.5rem;
+        }
+    }
+
+    /* Yasal tablolardaki uzun çerez adları dar ekranda sayfayı taşırmasın. */
+    .oz-yasal :is(td, th) {
+        overflow-wrap: anywhere;
+    }
+
+    /* Blog kapağı: ekranın sol üst köşesi okunur boyda, gerisi kesilir. */
+    .sahne > .kadraj.blog-kapak {
+        width: 52rem;
+        max-width: none;
+    }
+
+    .blog-yan {
+        width: 40rem;
+        height: 15rem;
+        border-radius: 0.75rem 0 0 0;
+    }
+
+    .oz-form {
+        border-radius: 1.5rem;
+        background: #fff;
+        padding: clamp(1.25rem, 0.75rem + 2.4vw, 3rem);
+    }
+
+    .tablo-var {
+        font-weight: 600;
+        color: var(--color-ok);
+    }
+
+    /* Renkli SSS kutusu: partials/faq beyaz kutuda okunur. */
+    .sss-kutu {
+        border-radius: 1.25rem;
+        background: #fff;
+        padding: 0.5rem clamp(1.25rem, 1rem + 1vw, 2rem);
+    }
+
+    .sss-kutu .faq {
+        border-top: 0;
+    }
+
+    .sss-kutu .faq details:last-child {
+        border-bottom: 0;
+    }
 }
