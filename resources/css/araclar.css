@@ -13,6 +13,10 @@
     gap: 1.25rem;
     align-content: start;
 }
+/* Yanındaki alanın notu satırı uzatınca kutu esnemesin. */
+.arac__alanlar > * {
+    align-content: start;
+}
 .arac__sonuc {
     border-radius: 1rem;
     background: var(--color-soft);
