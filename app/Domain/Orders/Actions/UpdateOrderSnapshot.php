@@ -62,6 +62,9 @@ final class UpdateOrderSnapshot
             $changes = array_filter([
                 'status' => $event->status,
                 'financial_status' => $event->financialStatus,
+                // Ülke ilk olayda boş gelebilir; sonraki olay doldurur.
+                'export_type' => $event->exportType,
+                'destination_country' => $event->destinationCountry,
             ], static fn (?string $value): bool => $value !== null && $value !== '');
 
             if ($changes !== []) {

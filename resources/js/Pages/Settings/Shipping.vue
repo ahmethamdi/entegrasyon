@@ -8,7 +8,7 @@ import PanelLayout from '../../Layouts/PanelLayout.vue';
 import { k, useI18n } from '../../lib/i18n';
 
 const props = defineProps({
-    // [{ code, name, unverified, autoTracking, fields: [{ name, label, type, required, help }],
+    // [{ code, name, unverified, autoTracking, hint, fields: [{ name, label, type, required, help, options }],
     //    account: { status, environment, username, details: [{ label, value }], lastError, verifiedAt } | null }]
     carriers: { type: Array, default: () => [] },
 });
@@ -102,8 +102,10 @@ function remove(carrier) {
 
                     <div v-if="carrier.account && !editing[carrier.code]" class="mt-4 text-sm">
                         <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-t border-stone-100 pt-4">
-                            <dt class="text-stone-500">{{ t('Kullanıcı') }}</dt>
-                            <dd class="font-mono text-stone-900">{{ carrier.account.username }}</dd>
+                            <template v-if="carrier.account.username">
+                                <dt class="text-stone-500">{{ t('Kullanıcı') }}</dt>
+                                <dd class="font-mono text-stone-900">{{ carrier.account.username }}</dd>
+                            </template>
                             <template v-for="detail in carrier.account.details ?? []" :key="detail.label">
                                 <dt class="text-stone-500">{{ detail.label }}</dt>
                                 <dd class="font-mono text-stone-900">{{ detail.value }}</dd>
@@ -125,9 +127,20 @@ function remove(carrier) {
                     <form v-else class="mt-4 space-y-3" @submit.prevent="save(carrier.code)">
                         <label v-for="field in carrier.fields" :key="field.name" class="block text-xs font-medium text-stone-700">
                             {{ field.label }}
-                            <input
+                            <select
+                                v-if="field.type === 'select'"
                                 v-model="forms[carrier.code][field.name]"
-                                :type="field.type === 'password' ? 'password' : 'text'"
+                                :required="field.required"
+                                class="mt-1 w-full rounded-[10px] border border-stone-300 px-3 py-1.5 text-sm"
+                            >
+                                <option value="" disabled>{{ t('Seçin') }}</option>
+                                <option v-for="(label, value) in field.options" :key="value" :value="value">{{ label }}</option>
+                            </select>
+                            <input
+                                v-else
+                                v-model="forms[carrier.code][field.name]"
+                                :type="['password', 'number'].includes(field.type) ? field.type : 'text'"
+                                :step="field.type === 'number' ? 'any' : null"
                                 :autocomplete="field.type === 'password' ? 'new-password' : 'off'"
                                 :required="field.required"
                                 class="mt-1 w-full rounded-[10px] border border-stone-300 px-3 py-1.5 text-sm"
@@ -143,7 +156,7 @@ function remove(carrier) {
                             </select>
                         </label>
                         <p class="text-xs text-stone-500">
-                            {{ t('Web servis bilgilerini kargo şubenizden ya da müşteri temsilcinizden alırsınız. Kaydetmeden önce firmada denenir.') }}
+                            {{ carrier.hint }}
                         </p>
                         <div class="flex gap-2">
                             <button

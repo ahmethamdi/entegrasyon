@@ -38,6 +38,9 @@ final readonly class IncomingOrder
         public ?string $inboxMessageId = null,
         // Kanonik başlangıç durumu (ADR-001) — adapter eşler; null = bilinmiyor.
         public ?OrderState $state = null,
+        // `ExportType` değeri; null = yurt içi ya da bilinmiyor.
+        public ?string $exportType = null,
+        public ?string $destinationCountry = null,
     ) {}
 
     /** Stok düşülecek satırlar — eşleşmemiş SKU'lar hariç. */

@@ -63,6 +63,11 @@ return [
         'token_ttl_minutes' => (int) env('MNG_TOKEN_TTL', 60),
     ],
 
+    // Geliver tek adres kullanır; test gönderisi istekteki `test` alanıyla ayrılır.
+    'geliver' => [
+        'endpoint' => env('GELIVER_ENDPOINT', 'https://api.geliver.io/api/v1'),
+    ],
+
     // Yeni bağlantıya SUNULMAYAN firmalar (virgüllü kod listesi, ör. "aras").
     // Kanallardaki CHANNELS_WITHHELD ile aynı desen; mevcut hesaplar etkilenmez.
     'withheld' => array_values(array_filter(array_map('trim', explode(',', (string) env('CARRIERS_WITHHELD', ''))))),

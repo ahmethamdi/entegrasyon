@@ -37,6 +37,7 @@ use Illuminate\Support\Carbon;
  * @property string $provider
  * @property string $environment
  * @property string $cargo_key
+ * @property string|null $carrier_name paketi taşıyan firma (yalnız toplayıcıda dolu)
  * @property string $status
  * @property string|null $reason_code
  * @property string|null $error_detail
@@ -134,6 +135,6 @@ class CarrierShipment extends Model
 
     public function carrierName(): string
     {
-        return CarrierAccount::displayName($this->provider);
+        return $this->carrier_name ?? CarrierAccount::displayName($this->provider);
     }
 }

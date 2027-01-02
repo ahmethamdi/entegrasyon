@@ -176,7 +176,7 @@ final class ChannelConnectionController extends Controller
 
         $storeUrl = $fields['store_url'] ?? null;
         $accountField = ChannelConnectForm::accountField($code);
-        $accountId = $accountField !== null ? (string) $fields[$accountField] : null;
+        $accountId = ChannelConnectForm::accountIdFrom($code, $fields);
 
         // Hesap kimliği OAuth dönüşünde öğrenilen kanal (Etsy `shop_id`):
         // bağlantı GEÇİCİ kimlikle açılır, callback asıl kimliği yazar.

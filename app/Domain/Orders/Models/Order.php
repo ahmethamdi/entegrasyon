@@ -6,6 +6,7 @@ namespace App\Domain\Orders\Models;
 
 use App\Domain\Channels\Models\ChannelConnection;
 use App\Domain\Invoicing\Models\Invoice;
+use App\Domain\Orders\Enums\ExportType;
 use App\Domain\Orders\Enums\OrderState;
 use App\Support\Tenancy\BelongsToTenant;
 use App\Support\Uuid\HasUuidV7;
@@ -32,6 +33,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $tenant_id
  * @property string $external_id
  * @property string $status ham kanal kelimesi — tanı için
+ * @property string|null $export_type `ExportType`; null = yurt içi ya da bilinmiyor
+ * @property string|null $destination_country ISO ülke kodu
  * @property string|null $state `OrderState` (ADR-001); null = henüz eşlenmedi
  */
 class Order extends Model
@@ -56,7 +59,21 @@ class Order extends Model
         'grand_total',
         'placed_at',
         'customer_ref',
+        'export_type',
+        'destination_country',
     ];
+
+    /** Tür; kolondaki değer tanınmıyorsa null — engel kararı `isExport()`'tadır. */
+    public function exportType(): ?ExportType
+    {
+        return $this->export_type === null ? null : ExportType::tryFrom($this->export_type);
+    }
+
+    /** Yurt içi faturası kesilemeyecek sipariş. */
+    public function isExport(): bool
+    {
+        return $this->export_type !== null;
+    }
 
     protected function casts(): array
     {

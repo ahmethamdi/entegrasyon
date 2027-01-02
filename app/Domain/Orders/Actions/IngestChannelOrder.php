@@ -135,6 +135,8 @@ final class IngestChannelOrder
             'grand_total' => $incoming->grandTotal,
             'placed_at' => $incoming->placedAt ?? $now,
             'customer_ref' => SealedJson::seal($incoming->customerRef),
+            'export_type' => $incoming->exportType,
+            'destination_country' => $incoming->destinationCountry,
             'created_at' => $now,
             'updated_at' => $now,
         ]);

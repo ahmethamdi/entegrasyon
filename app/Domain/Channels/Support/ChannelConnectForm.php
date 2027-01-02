@@ -22,6 +22,7 @@ use App\Domain\Channels\Adapters\Shopify\ShopifyAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAuth;
 use App\Domain\Channels\Adapters\Ticimax\TicimaxAdapter;
 use App\Domain\Channels\Adapters\Trendyol\TrendyolAdapter;
+use App\Domain\Channels\Adapters\Trendyol\TrendyolStorefront;
 use App\Domain\Channels\Adapters\Tsoft\TsoftAdapter;
 use InvalidArgumentException;
 
@@ -185,6 +186,17 @@ final class ChannelConnectForm
                     'rules' => ['regex:/^[0-9]+$/'],
                     'hint' => 'Boş bırakırsan Trendyol\'daki varsayılan iade adresin kullanılır.',
                 ],
+                [
+                    'name' => TrendyolAdapter::STOREFRONT_KEY,
+                    'label' => 'Ülke mağazası kodu (isteğe bağlı)',
+                    'placeholder' => '',
+                    'optional' => true,
+                    'rules' => [TrendyolStorefront::RULE],
+                    'hint' => 'Türkiye mağazası için boş bırak. Yurt dışı mağazası: SA, AE, KW, RO, DE, GR, SK ya da CZ. '
+                        .'Her ülke ayrı bir bağlantıdır; fiyat o ülkenin para biriminde girilir.',
+                    // Gerçek hesapta denenene kadar formda görünmez.
+                    'enabled_by' => 'services.trendyol.storefronts',
+                ],
             ],
             // ⚠️ HESAP KİMLİĞİ SATICI ID'SİDİR — MAĞAZA ADRESİ SORULMAZ.
             //
@@ -196,6 +208,9 @@ final class ChannelConnectForm
             // Woo ayrıştırıcısından geçip sonuna `/wp-json/wc/v3`
             // ekleniyordu — panelden bağlanan Trendyol hiç çalışamazdı.
             'account' => TrendyolAdapter::SELLER_ID_KEY,
+            // Aynı satıcı ID'si birden çok ülkede geçerlidir; kod kimliğe
+            // eklenmeseydi ikinci ülke birincinin anahtarını ve ayarını ezerdi.
+            'account_suffix' => TrendyolAdapter::STOREFRONT_KEY,
             'oauth' => false,
             'help' => 'Trendyol Satıcı Paneli → Hesap Bilgilerim → Entegrasyon '
                 .'Bilgileri altındaki API anahtarı, gizli anahtar ve satıcı ID.',
@@ -871,11 +886,17 @@ final class ChannelConnectForm
     /**
      * `settings` kolonuna yazılacak alanlar — SIR DEĞİL, KİMLİK.
      *
+     * `enabled_by` taşıyan alan, o yapılandırma açılana kadar YOKTUR: formda
+     * görünmez ve doğrudan POST edilse de doğrulamadan geçip yazılmaz.
+     *
      * @return array<int, array<string, mixed>>
      */
     public static function identityFields(string $channelTypeCode): array
     {
-        return self::definition($channelTypeCode)['identity'];
+        return array_values(array_filter(
+            self::definition($channelTypeCode)['identity'],
+            static fn (array $field): bool => ! isset($field['enabled_by']) || (bool) config($field['enabled_by'], false),
+        ));
     }
 
     /** Kaydettikten sonra kanalın yetkilendirme ekranına gidilir mi? */
@@ -932,6 +953,27 @@ final class ChannelConnectForm
     public static function accountField(string $channelTypeCode): ?string
     {
         return self::definition($channelTypeCode)['account'] ?? null;
+    }
+
+    /**
+     * Form alanlarından hesap kimliği; kimlik adresten türüyorsa null.
+     *
+     * `account_suffix` alanı doluysa kimliğe eklenir (`123456:SA`): aynı
+     * satıcı numarası birden çok mağazada geçerli olan kanallar için.
+     *
+     * @param  array<string, mixed>  $fields
+     */
+    public static function accountIdFrom(string $channelTypeCode, array $fields): ?string
+    {
+        $accountField = self::accountField($channelTypeCode);
+
+        if ($accountField === null) {
+            return null;
+        }
+
+        $suffix = trim((string) ($fields[self::definition($channelTypeCode)['account_suffix'] ?? ''] ?? ''));
+
+        return ((string) $fields[$accountField]).($suffix === '' ? '' : ":{$suffix}");
     }
 
     /** Form mağaza adresi soruyor mu? Hesap kimliği bir alandan geliyorsa hayır. */
@@ -1042,7 +1084,7 @@ final class ChannelConnectForm
         // Anahtar Türkçe metnin kendisidir (`lang/en.json`).
         $forScreen = static fn (array $fields): array => array_map(
             static function (array $field): array {
-                $field = array_diff_key($field, ['rules' => true]);
+                $field = array_diff_key($field, ['rules' => true, 'enabled_by' => true]);
 
                 foreach (['label', 'hint', 'placeholder'] as $key) {
                     if (isset($field[$key]) && $field[$key] !== '') {

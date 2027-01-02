@@ -11,7 +11,7 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 /**
- * REST/JSON konuşan kargo firmaları (HepsiJet, MNG) için küçük taşıyıcı —
+ * REST/JSON konuşan kargo firmaları (HepsiJet, MNG, Geliver) için küçük taşıyıcı —
  * `SoapTransport`'un JSON karşılığı.
  *
  * Yalnız TAŞIMA hatalarını sınıflar (bağlantı, zaman aşımı, 429, 5xx'in
@@ -36,6 +36,7 @@ final class JsonTransport
 
             $response = match ($method) {
                 'GET' => $request->get($url),
+                'DELETE' => $request->delete($url),
                 'PUT' => $request->asJson()->put($url, $json ?? []),
                 default => $request->asJson()->post($url, $json ?? []),
             };

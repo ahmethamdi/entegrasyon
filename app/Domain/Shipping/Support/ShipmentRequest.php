@@ -12,5 +12,7 @@ final readonly class ShipmentRequest
         public ShipmentRecipient $recipient,
         public string $orderNumber,
         public int $packageCount = 1,
+        public ?string $orderTotal = null,
+        public ?string $currency = null,
     ) {}
 }

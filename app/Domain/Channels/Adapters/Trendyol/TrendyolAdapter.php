@@ -47,6 +47,7 @@ use App\Domain\Invoicing\Support\InvoiceBuyer;
 use App\Domain\Invoicing\Support\InvoiceDraft;
 use App\Domain\Invoicing\Support\InvoiceLine;
 use App\Domain\Messaging\Models\InboxMessage;
+use App\Domain\Orders\Enums\ExportType;
 use App\Domain\Orders\Enums\OrderState;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Support\LineFinancials;
@@ -126,10 +127,10 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
 {
     use HandlesCustomerService;
 
-    /** Türk pazaryeri — fiyatlar yalnızca TL. */
-    public function channelCurrency(): ?string
+    /** Türkiye mağazası TL; ülke mağazası bağlantısında o ülkenin birimi. */
+    public function channelCurrency(): string
     {
-        return 'TRY';
+        return $this->storefront()?->currency() ?? 'TRY';
     }
 
     use DeclaresRequestQuota;
@@ -160,6 +161,12 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
      * bunu okur (`ChannelConnectForm`). Bağlantının hesap kimliği de odur.
      */
     public const SELLER_ID_KEY = 'supplier_id';
+
+    /**
+     * Ülke mağazası (`storeFrontCode`) — yoksa bağlantı Türkiye mağazasıdır
+     * ve hiçbir istek bu başlığı taşımaz (bugünkü davranış).
+     */
+    public const STOREFRONT_KEY = 'storefront_code';
 
     /**
      * `User-Agent`'taki entegratör adının `settings` içindeki yeri.
@@ -965,7 +972,7 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
                     continue;
                 }
 
-                $products[] = self::toRemoteProduct($content, $variant);
+                $products[] = $this->toRemoteProduct($content, $variant);
             }
         }
 
@@ -994,7 +1001,7 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
      * @param  array<string, mixed>  $content
      * @param  array<string, mixed>  $variant
      */
-    private static function toRemoteProduct(array $content, array $variant): RemoteProduct
+    private function toRemoteProduct(array $content, array $variant): RemoteProduct
     {
         $barcode = trim((string) ($variant['barcode'] ?? ''));
         $stockCode = trim((string) ($variant['stockCode'] ?? ''));
@@ -1025,8 +1032,11 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
                 'external_parent_id' => $contentId,
                 'external_url' => $url,
             ], static fn (?string $value): bool => $value !== null && $value !== ''),
-            currency: 'TRY',
+            currency: $this->channelCurrency(),
             options: self::variantOptions($variant),
+            // Ülke mağazasının fiyatı başka birimde, metni başka dildedir:
+            // aynı SKU'lu mevcut ürünü EZMEZ, yalnız ilan bağı kurulur.
+            overwritesExisting: $this->storefront() === null,
         );
     }
 
@@ -1086,6 +1096,8 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
      */
     public function createListing(ListingPayload $payload): AdapterResult
     {
+        $this->assertContentPublishable();
+
         $mapper = new ListingMapper;
         $item = $mapper->toChannelItem($payload, $this->listingContext($payload, $mapper));
 
@@ -1108,6 +1120,8 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
      */
     public function updateListing(ListingPayload $payload): AdapterResult
     {
+        $this->assertContentPublishable();
+
         $mapper = new ListingMapper;
         $context = $this->listingContext($payload, $mapper);
         $variantItem = $mapper->toVariantUpdate($payload, $context);
@@ -1142,6 +1156,23 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
         $response->throw();
 
         return $this->batchResult($barcode, [$response->json('batchRequestId')]);
+    }
+
+    /**
+     * Ülke mağazasına İÇERİK gönderilmez; stok ve fiyat gider.
+     *
+     * KDV oranları, kategori ağacı ve zorunlu alanlar ülkeye göre değişir;
+     * bizdeki ağaç ve eşleştirmeler Türkiye mağazasınındır. TR oranıyla
+     * (%20) açılan ürün ya reddedilir ya da yanlış vergiyle yayına girerdi.
+     */
+    private function assertContentPublishable(): void
+    {
+        if ($this->storefront() !== null) {
+            throw new ListingNotPublishable(
+                'Trendyol ülke mağazasına ürün açma ve içerik güncelleme desteklenmiyor; '
+                .'ürünü Trendyol satıcı panelinden açıp buraya içe aktarın. Stok ve fiyat gönderilir.'
+            );
+        }
     }
 
     /**
@@ -1336,6 +1367,10 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
             'is_array',
         ));
 
+        if ($this->recognisesExports()) {
+            $orders = array_map(self::withDestinationCountry(...), $orders);
+        }
+
         $totalPages = (int) ($response->json('totalPages') ?? 1);
         $hasMore = $page + 1 < $totalPages;
 
@@ -1450,7 +1485,7 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
             // döndüğünü de kanıtlamaz. Bu yol stoğa dokunsaydı aynı iade
             // claim yolunda İKİNCİ kez stoklanırdı (farklı olay kimliği).
             'returns_restocked_via_claims' => true,
-            'currency' => (string) ($payload['currencyCode'] ?? 'TRY'),
+            'currency' => (string) ($payload['currencyCode'] ?? $this->channelCurrency()),
             'subtotal' => (string) $total,
             'shipping_total' => (string) ($payload['totalShippingPrice'] ?? '0'),
             'tax_total' => '0',
@@ -1462,7 +1497,91 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
                     ? (string) $payload['customerId']
                     : null,
             ]),
+            ...$this->exportFields($payload),
         ];
+    }
+
+    /**
+     * Yurt dışı siparişi tanınıyor mu?
+     *
+     * Ülke mağazası bağlantısı zaten yenidir. Türkiye mağazasında ise
+     * `services.trendyol.export_orders` açılana kadar yük bugünküyle
+     * BİREBİR aynı kalır: açmak bu siparişlerin faturasını durdurur ve o
+     * karar canlı satıcıları etkiler.
+     */
+    private function recognisesExports(): bool
+    {
+        return $this->storefront() !== null || (bool) config('services.trendyol.export_orders', false);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, string>
+     */
+    private function exportFields(array $payload): array
+    {
+        if (! $this->recognisesExports()) {
+            return [];
+        }
+
+        return array_filter([
+            'export_type' => $this->exportType($payload)?->value,
+            'destination_country' => self::destinationCountry($payload),
+        ], static fn (?string $value): bool => $value !== null);
+    }
+
+    /**
+     * ⚠️ TÜR ÜLKEDEN TÜRETİLMEZ: belge "micro alanı countryCode'dan
+     * bağımsızdır, eşlemeyin" der. Yalnız kanalın bayrakları okunur
+     * (`is4P`, `3pByTrendyol`, `micro`). Aracılık önce gelir: orada fatura
+     * ALICISI değişir ve mikro ihracat uyarısı satıcıyı yanlış yönlendirirdi.
+     *
+     * @param  array<string, mixed>  $package
+     */
+    private function exportType(array $package): ?ExportType
+    {
+        return match (true) {
+            $this->storefront() !== null => ExportType::FOREIGN_STOREFRONT,
+            self::flag($package['is4P'] ?? false) => ExportType::CHANNEL_INTERMEDIARY,
+            self::flag($package['3pByTrendyol'] ?? false) => ExportType::EXPORT_PARTNER,
+            self::flag($package['micro'] ?? false) => ExportType::MICRO_EXPORT,
+            default => null,
+        };
+    }
+
+    /**
+     * Siparişin ülkesi: `orderCountryCode`, yoksa teslimat adresininki.
+     *
+     * @param  array<string, mixed>  $package
+     */
+    private static function destinationCountry(array $package): ?string
+    {
+        $address = is_array($package['shipmentAddress'] ?? null) ? $package['shipmentAddress'] : [];
+
+        foreach ([$package['orderCountryCode'] ?? null, $package['destinationCountryCode'] ?? null, $address['countryCode'] ?? null] as $code) {
+            if (is_string($code) && preg_match('/^[A-Za-z]{2}$/', trim($code)) === 1) {
+                return strtoupper(trim($code));
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Ülke kodunu adresin DIŞINA kopyalar.
+     *
+     * Gelen kutusu adres nesnesini bütünüyle maskeler (`PersonalDataMask`);
+     * ülke yalnız orada gelirse ayrıştırma onu hiç göremezdi. Ülke kodu tek
+     * başına kişisel veri değildir, adresin kalanı maskeli kalır.
+     *
+     * @param  array<string, mixed>  $package
+     * @return array<string, mixed>
+     */
+    private static function withDestinationCountry(array $package): array
+    {
+        $country = self::destinationCountry($package);
+
+        return $country === null ? $package : [...$package, 'destinationCountryCode' => $country];
     }
 
     /**
@@ -1623,6 +1742,14 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
             throw new InvoiceDataUnavailable('Paket iptal edilmiş; fatura kesilmez.');
         }
 
+        // Sipariş kaydında tür boş olabilir (ayar sonradan açıldı); canlı
+        // paket son sözü söyler.
+        $export = $this->recognisesExports() ? $this->exportType($package) : null;
+
+        if ($export !== null) {
+            throw new InvoiceDataUnavailable($export->invoiceNotice());
+        }
+
         $lines = [];
 
         foreach ((array) ($package['lines'] ?? []) as $item) {
@@ -1655,7 +1782,7 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
             orderedAt: $this->placedAt($package) ?? new DateTimeImmutable,
             platformName: 'Trendyol',
             platformUrl: 'https://www.trendyol.com',
-            currency: (string) ($package['currencyCode'] ?? 'TRY'),
+            currency: (string) ($package['currencyCode'] ?? $this->channelCurrency()),
         );
     }
 
@@ -1714,8 +1841,9 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
      * kalıcı "reddetti" görünür.
      *
      * ⚠️ NUMARA VE TARİH YURT İÇİ PAKETTE DE GÖNDERİLİR — biçime uyuyorsa.
-     * Mikro ihracat paketini bizim tarafta ayırt edecek alan yok; atlansaydı
-     * o paket "Invoice information is required for Micro export types" ile
+     * Mikro ihracat paketi yalnız `services.trendyol.export_orders` açıkken
+     * ayırt edilir (ve ona fatura kesilmez); kapalıyken numara atlansaydı o
+     * paket "Invoice information is required for Micro export types" ile
      * kalıcı reddedilirdi. Yurt içinde fazladan alanın kabul edildiği
      * GERÇEK HESAPTA DOĞRULANACAK. Biçime uymayan numara (seri ayarı
      * farklı entegratör) hiç gönderilmez: yanlış biçim 400'dür ve kalıcıdır.
@@ -2145,10 +2273,14 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
      *
      * Ağaç uç noktası satıcıya özgü DEĞİLDİR (kategori ağacı tüm satıcılar
      * için aynıdır), bu yüzden `supplierPath()` kullanılmaz.
+     *
+     * ⚠️ ÜLKE MAĞAZASI BAŞLIĞI GÖNDERİLMEZ: ağaç kiracısızdır ve bütün
+     * Trendyol satıcılarınca paylaşılır. Bir satıcının SA bağlantısı
+     * taramaya denk gelseydi Türkiye satıcılarının ağacı değişirdi.
      */
     private function taxonomy(): TaxonomyClient
     {
-        return new TaxonomyClient($this->client, self::baseUrl(), $this->defaultHeaders());
+        return new TaxonomyClient($this->client, self::baseUrl(), $this->userAgentHeader());
     }
 
     // ------------------------------------------------ finans defteri (S1)
@@ -2277,6 +2409,36 @@ final class TrendyolAdapter implements ChannelAdapter, DeclaresChannelCurrency, 
      * @return array<string, string>
      */
     private function defaultHeaders(): array
+    {
+        $storefront = $this->storefront();
+
+        return [
+            ...$this->userAgentHeader(),
+            ...$storefront === null ? [] : ['storeFrontCode' => $storefront->value],
+        ];
+    }
+
+    /**
+     * Bağlantının ülke mağazası; ayar yoksa null (Türkiye).
+     *
+     * ⚠️ TANINMAYAN KOD İSTİSNADIR, TÜRKİYE'YE DÜŞÜLMEZ: başlıksız isteği
+     * Trendyol TR sayar. Sessizce düşülseydi Suudi Arabistan için girilen
+     * 99 SAR, Türkiye mağazasında 99 TL olurdu.
+     */
+    private function storefront(): ?TrendyolStorefront
+    {
+        $code = trim((string) ($this->connection->settings[self::STOREFRONT_KEY] ?? ''));
+
+        if ($code === '') {
+            return null;
+        }
+
+        return TrendyolStorefront::tryFrom($code)
+            ?? throw new RuntimeException("Tanınmayan Trendyol ülke mağazası: {$code}");
+    }
+
+    /** @return array<string, string> */
+    private function userAgentHeader(): array
     {
         $name = trim((string) ($this->connection->settings[self::INTEGRATOR_NAME_KEY] ?? ''));
 
