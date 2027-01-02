@@ -31,5 +31,7 @@ final readonly class OrderSnapshotEvent
         public array $payload = [],
         public ?DateTimeImmutable $occurredAt = null,
         public ?string $inboxMessageId = null,
+        public ?string $exportType = null,
+        public ?string $destinationCountry = null,
     ) {}
 }

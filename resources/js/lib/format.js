@@ -23,6 +23,15 @@ export function money(value, currency = 'TRY') {
     }
 }
 
+/** "DE" → "Almanya" / "Germany". Tarayıcı tanımıyorsa kodun kendisi. */
+export function countryName(code) {
+    try {
+        return new Intl.DisplayNames([intlLocale()], { type: 'region' }).of(code) ?? code;
+    } catch {
+        return code;
+    }
+}
+
 const channelNames = {
     trendyol: 'Trendyol',
     hepsiburada: 'Hepsiburada',

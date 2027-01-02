@@ -3,7 +3,7 @@ import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import PageHeader from '../../Components/PageHeader.vue';
 import PanelLayout from '../../Layouts/PanelLayout.vue';
-import { brandIcon, channelName, money, orderState, toneClass } from '../../lib/format.js';
+import { brandIcon, channelName, countryName, money, orderState, toneClass } from '../../lib/format.js';
 import { intlLocale, k, useI18n } from '../../lib/i18n';
 import { usePermissions } from '../../lib/permissions.js';
 
@@ -221,6 +221,10 @@ function stamp(value) {
                         class="ml-2 rounded-full border px-2.5 py-0.5 text-xs font-medium"
                         :class="toneClass[orderState(order.status, order.fulfillments.length > 0, order.state).tone]"
                     >{{ $t(orderState(order.status, order.fulfillments.length > 0, order.state).text) }}</span>
+                    <span
+                        v-if="order.export"
+                        class="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-800"
+                    >{{ order.export.label }}<template v-if="order.export.country"> · {{ countryName(order.export.country) }}</template></span>
                 </p>
             </template>
         </PageHeader>
@@ -657,6 +661,11 @@ function stamp(value) {
         <section class="rounded-[14px] border border-stone-200 bg-white p-4 sm:p-5">
         <h2 class="text-base font-semibold text-stone-900">{{ t('Fatura') }}</h2>
 
+        <!-- Yurt dışı siparişi: yurt içi faturası kesilmez, satıcı ne yapacağını okur. -->
+        <p v-if="order.export" class="mt-3 rounded-[10px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            {{ order.export.notice }}
+        </p>
+
         <div class="mt-3">
             <div v-if="order.invoice" class="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -722,7 +731,7 @@ function stamp(value) {
             </div>
             <p v-if="order.invoice?.uploadError" class="mt-1.5 text-[11px] text-red-700">{{ order.invoice.uploadError }}</p>
 
-            <template v-if="!order.invoice">
+            <template v-if="!order.invoice && !order.export">
                 <p v-if="!order.invoiceChannelSupported" class="text-xs text-stone-500">
                     {{ t('Bu kanalın siparişine henüz fatura kesilemiyor.') }}
                 </p>

@@ -29,6 +29,7 @@ use Throwable;
  *   · sipariş ayar açıldıktan SONRA verildi (`auto_issue_since`)
  *   · kanal faturalanabilir (`SupportsInvoiceData`)
  *   · sipariş iptal edilmemiş ve faturası yok
+ *   · sipariş yurt dışı siparişi değil (`Order::isExport`)
  *
  * ⚠️ GERİYE DÖNÜK FATURA YOK: ayar açıldığı an `auto_issue_since` yazılır
  * ve yalnız ondan sonra VERİLEN siparişler faturalanır. Bu olmasaydı ayarı
@@ -127,6 +128,12 @@ final class MaybeAutoInvoice
         $wanted = $account->autoIssue();
 
         if ($wanted === InvoiceAccount::AUTO_OFF || self::RANK[$stage] < self::RANK[$wanted]) {
+            return null;
+        }
+
+        // Yurt dışı siparişine yurt içi faturası KESİLMEZ (`ExportType`);
+        // satır da açılmaz, sipariş ekranı satıcıya ne yapacağını söyler.
+        if ($order->isExport()) {
             return null;
         }
 

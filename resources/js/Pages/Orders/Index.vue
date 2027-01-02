@@ -283,6 +283,11 @@ function rowTone(row) {
                                     <img v-if="brandIcon(row.channel.type)" :src="brandIcon(row.channel.type)" alt="" class="size-4 rounded-sm object-contain">
                                     {{ channelName(row.channel.type) }}
                                 </span>
+                                <span
+                                    v-if="row.export"
+                                    class="mt-0.5 inline-block whitespace-nowrap rounded-full border border-sky-200 bg-sky-50 px-2 py-px text-[11px] font-medium text-sky-800"
+                                    :title="row.export.notice"
+                                >{{ row.export.label }}<template v-if="row.export.country"> · {{ row.export.country }}</template></span>
                             </td>
 
                             <td :class="cell" class="tabular-nums text-stone-600">{{ placedAt(row) }}</td>

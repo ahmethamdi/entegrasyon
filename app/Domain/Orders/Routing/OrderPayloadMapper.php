@@ -113,6 +113,8 @@ final class OrderPayloadMapper
             customerRef: $payload['customer_ref'] ?? [],
             inboxMessageId: $inboxMessageId,
             state: $state,
+            exportType: isset($payload['export_type']) ? (string) $payload['export_type'] : null,
+            destinationCountry: isset($payload['destination_country']) ? (string) $payload['destination_country'] : null,
         );
     }
 

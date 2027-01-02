@@ -499,13 +499,15 @@
             "tests/Feature/Channels/TrendyolInventoryPricingTest.php::prices_are_pushed_as_absolute_values_without_quantity",
             "tests/Feature/Channels/TrendyolInventoryPricingTest.php::missing_compare_at_price_falls_back_to_sale_price",
             "tests/Feature/Channels/TrendyolInventoryPricingTest.php::empty_price_batch_makes_no_call",
-            "tests/Feature/Channels/TrendyolInventoryPricingTest.php::failed_price_push_raises_instead_of_returning_failure"
+            "tests/Feature/Channels/TrendyolInventoryPricingTest.php::failed_price_push_raises_instead_of_returning_failure",
+            "tests/Feature/Channels/TrendyolStorefrontAndExportTest.php::every_storefront_request_carries_the_header_except_the_shared_taxonomy"
         ],
         "product_import": [
             "tests/Feature/Channels/TrendyolCatalogImportTest.php::variants_become_products_keyed_by_barcode_and_archived_ones_are_skipped",
             "tests/Feature/Channels/TrendyolCatalogImportTest.php::variant_attributes_become_options_and_siblings_share_the_content_id",
             "tests/Feature/Channels/TrendyolCatalogImportTest.php::the_sellers_own_stock_code_wins_over_the_barcode",
-            "tests/Feature/Channels/TrendyolCatalogImportTest.php::pages_are_walked_by_page_number_until_the_last_one"
+            "tests/Feature/Channels/TrendyolCatalogImportTest.php::pages_are_walked_by_page_number_until_the_last_one",
+            "tests/Feature/Channels/TrendyolStorefrontAndExportTest.php::an_existing_connection_sends_no_storefront_header_and_stays_in_lira"
         ],
         "publishing": [
             "tests/Feature/Channels/TrendyolCatalogTest.php::the_payload_is_mapped_to_the_channel_format",
