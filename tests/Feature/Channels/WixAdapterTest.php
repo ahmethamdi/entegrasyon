@@ -528,7 +528,7 @@ final class WixAdapterTest extends TestCase
         $this->assertNull(session()->getOldInput('wix_api_key'));
     }
 
-    /** Kanal KAPALI doğar; yazılmamış yetenek ilan edilmez. */
+    /** Kanal AÇIK doğar; yazılmamış yetenek ilan edilmez. */
     #[Test]
     public function the_channel_is_born_open_and_declares_only_what_exists(): void
     {
