@@ -37,9 +37,11 @@ const channelNames = {
     hepsiburada: 'Hepsiburada',
     ikas: 'ikas',
     ticimax: 'Ticimax',
+    prestashop: 'PrestaShop',
+    wix: 'Wix',
+    shopier: 'Shopier',
     ideasoft: 'IdeaSoft',
     tsoft: 'T-Soft',
-    shopier: 'Shopier',
     n11: 'N11',
     pazarama: 'Pazarama',
     idefix: 'İdefix',
@@ -60,8 +62,8 @@ const channelNames = {
  */
 const brandIcons = {
     amazon: 'png', ciceksepeti: 'png', ebay: 'png', etsy: 'svg', hepsiburada: 'png', idefix: 'png',
-    ideasoft: 'png', ikas: 'png', kaufland: 'svg', n11: 'png', otto: 'svg', pazarama: 'png', pttavm: 'png', shopier: 'png', shopify: 'svg', temu: 'png',
-    trendyol: 'png', tsoft: 'png', woocommerce: 'svg',
+    ideasoft: 'png', ikas: 'png', kaufland: 'svg', n11: 'png', otto: 'svg', pazarama: 'png', prestashop: 'svg', pttavm: 'png', shopier: 'png', shopify: 'svg', temu: 'png',
+    trendyol: 'png', tsoft: 'png', woocommerce: 'svg', wix: 'png',
     yurtici: 'png', aras: 'png', hepsijet: 'png', mng: 'png', geliver: 'png',
     nilvera: 'png', uyumsoft: 'png', parasut: 'png', logo: 'png', mikro: 'png',
 };

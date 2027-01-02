@@ -84,6 +84,11 @@ final class ChannelOfferingTest extends TestCase
 
         $this->get('/yardim/pttavm')->assertNotFound();
 
+        // Shopier de isteğe bağlı kurulur: listede var, rehberi ve bağlanma formu yok.
+        $this->assertFalse((bool) ChannelType::query()->whereKey('shopier')->value('is_active'));
+        $this->get('/entegrasyonlar/shopier')->assertOk()->assertSee('birlikte kuruyoruz')->assertDontSee('Kişisel erişim anahtarı');
+        $this->get('/yardim/shopier')->assertNotFound();
+
         $user = User::factory()->create();
         (new CreateTenant)->run(name: 'Istek '.uniqid(), owner: $user);
         $this->actingAs($user)->post('/channels', ['channel_type_code' => 'pttavm', 'label' => 'P'])

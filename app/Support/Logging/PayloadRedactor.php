@@ -39,7 +39,7 @@ final class PayloadRedactor
         // kalıcı bir yere yazılmaz; yine de bir istek gövdesi olarak
         // `api_calls`'a düşebilir ve orada maskelenmelidir.
         'x-shopify-access-token', 'x-hb-signature',
-        'x-api-key', 'code_verifier',
+        'x-api-key', 'code_verifier', 'wix_api_key',
         // OAuth gövdesindeki uygulama sırrı ve camelCase yazan kanallar
         // (T-Soft `clientSecret` / `accessToken`).
         'client_secret', 'clientsecret', 'accesstoken', 'refreshtoken',

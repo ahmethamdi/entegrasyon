@@ -744,7 +744,7 @@ final class ChannelConnectionController extends Controller
             $account = trim($accountId);
         } else {
             try {
-                $account = StoreUrl::parse($storeUrl ?? '')->host;
+                $account = StoreUrl::parse($storeUrl ?? '', ChannelConnectForm::apiPath($channelTypeCode))->host;
             } catch (\InvalidArgumentException) {
                 return true;
             }

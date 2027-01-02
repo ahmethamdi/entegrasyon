@@ -44,7 +44,7 @@ class ChannelType extends Model
     public const UNVERIFIED_CODES = [
         'woocommerce', 'hepsiburada', 'n11', 'ikas', 'ticimax', 'pazarama', 'ciceksepeti', 'ebay', 'kaufland', 'idefix', 'otto', 'amazon',
         // 2 Oca 2027 kullanıcı kararı: deneme hesabı beklenmeden açıldı.
-        'ideasoft', 'tsoft', 'temu',
+        'ideasoft', 'tsoft', 'temu', 'prestashop', 'wix',
     ];
 
     protected $primaryKey = 'code';
@@ -109,7 +109,7 @@ class ChannelType extends Model
      * (2 Oca 2027 kullanıcı kararı). Kanal sayfası bağlantı formu yerine
      * "birlikte kuruyoruz, bize yaz" gösterir; bağlanma formunda çıkmaz.
      */
-    public const ON_REQUEST_CODES = ['pttavm'];
+    public const ON_REQUEST_CODES = ['pttavm', 'shopier'];
 
     /** Tanıtım sitesinde görünür mü? */
     public function isListed(): bool

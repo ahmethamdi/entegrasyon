@@ -26,7 +26,7 @@
         'etsy' => "Etsy'de", 'ebay' => "eBay'de", 'hepsiburada' => "Hepsiburada'da",
         'kaufland' => "Kaufland'da", 'idefix' => "İdefix'te", 'jtl' => "JTL-Wawi'de",
         'amazon' => "Amazon'da", 'n11' => "N11'de", 'pazarama' => "Pazarama'da",
-        'ciceksepeti' => "Çiçeksepeti'nde", 'ikas' => "ikas'ta", 'ticimax' => "Ticimax'ta",
+        'ciceksepeti' => "Çiçeksepeti'nde", 'ikas' => "ikas'ta", 'ticimax' => "Ticimax'ta", 'prestashop' => "PrestaShop'ta", 'wix' => "Wix'te",
         'peaksite' => "Peaksite'ta", 'otto' => "OTTO Market'te",
         'ideasoft' => "IdeaSoft'ta", 'tsoft' => "T-Soft'ta", 'temu' => "Temu'da", 'pttavm' => "PttAVM'de",
         'shopier' => "Shopier'de",
