@@ -201,8 +201,13 @@ final class ImportProductsFromChannel
                         ?? $this->findBySku($tenantId, $sku);
 
                     if ($existing !== null) {
-                        $this->applyUpdate($connection, $existing, $product);
-                        $this->collectImages($existing->product, $product->images);
+                        // Ülke mağazası gibi ikincil kaynak kanonik fiyatı,
+                        // metni ve görseli ezmez; yalnız ilan bağı kurulur.
+                        if ($product->overwritesExisting) {
+                            $this->applyUpdate($connection, $existing, $product);
+                            $this->collectImages($existing->product, $product->images);
+                        }
+
                         $this->linkListing($connection, $existing, $product);
                         $updated++;
 

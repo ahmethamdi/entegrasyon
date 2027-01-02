@@ -8,6 +8,7 @@ use App\Domain\Billing\Exceptions\QuotaExceededException;
 use App\Domain\Channels\Contracts\SupportsFulfillment;
 use App\Domain\Channels\Contracts\SupportsInvoiceData;
 use App\Domain\Channels\Contracts\SupportsShippingRecipient;
+use App\Domain\Fulfillment\Enums\FulfillmentReason;
 use App\Domain\Invoicing\Actions\RequestInvoice;
 use App\Domain\Invoicing\Actions\RequestInvoiceCorrection;
 use App\Domain\Invoicing\Contracts\ProvidesPdfContent;
@@ -146,6 +147,7 @@ final class OrderController extends Controller
                 'grandTotal' => $order->grand_total,
                 'placedAt' => $order->placed_at?->toIso8601String(),
                 'channel' => $this->presentChannel($order),
+                'export' => $this->presentExport($order),
 
                 'lines' => $order->lines->map(fn (OrderLine $line): array => [
                     'id' => $line->id,
@@ -370,6 +372,10 @@ final class OrderController extends Controller
 
         if (! $this->channelSupportsInvoicing($order)) {
             return back()->withErrors(['invoice' => __('Bu kanalın siparişine henüz fatura kesilemiyor.')]);
+        }
+
+        if ($order->isExport()) {
+            return back()->withErrors(['invoice' => $order->exportType()?->invoiceNotice() ?? FulfillmentReason::EXPORT_INVOICE_MANUAL->label()]);
         }
 
         $account = InvoiceAccount::query()->first();
@@ -820,6 +826,7 @@ final class OrderController extends Controller
             'grandTotal' => $order->grand_total,
             'placedAt' => $order->placed_at?->toIso8601String(),
             'channel' => $this->presentChannel($order),
+            'export' => $this->presentExport($order),
 
             'hasShipment' => ($order->fulfillments_count ?? 0) > 0,
 
@@ -836,6 +843,24 @@ final class OrderController extends Controller
             'unmatchedLineCount' => $stats['unmatched'],
 
             'stockBadge' => $this->stockBadgeFor($stats),
+        ];
+    }
+
+    /**
+     * Yurt dışı siparişinin rozeti ve fatura uyarısı; yurt içinde null.
+     *
+     * @return array{label: string, country: string|null, notice: string}|null
+     */
+    private function presentExport(Order $order): ?array
+    {
+        if (! $order->isExport()) {
+            return null;
+        }
+
+        return [
+            'label' => $order->exportType()?->label() ?? __('Yurt dışı'),
+            'country' => $order->destination_country,
+            'notice' => $order->exportType()?->invoiceNotice() ?? FulfillmentReason::EXPORT_INVOICE_MANUAL->label(),
         ];
     }
 

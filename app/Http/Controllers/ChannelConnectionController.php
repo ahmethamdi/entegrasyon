@@ -170,13 +170,13 @@ final class ChannelConnectionController extends Controller
         // uygulama" sayfasına gider ve geride yarım bağlantı kalırdı.
         if (ChannelConnectForm::isDefined($code) && ! ChannelConnectForm::appConfigured($code)) {
             throw ValidationException::withMessages([
-                'channel_type_code' => __('Bu kanalın 34Pazar uygulaması henüz etkin değil. Kısa süre içinde açılacak.'),
+                'channel_type_code' => __('Bu kanal şu an panelden bağlanamıyor. Bize yaz, birlikte kuralım.'),
             ]);
         }
 
         $storeUrl = $fields['store_url'] ?? null;
         $accountField = ChannelConnectForm::accountField($code);
-        $accountId = $accountField !== null ? (string) $fields[$accountField] : null;
+        $accountId = ChannelConnectForm::accountIdFrom($code, $fields);
 
         // Hesap kimliği OAuth dönüşünde öğrenilen kanal (Etsy `shop_id`):
         // bağlantı GEÇİCİ kimlikle açılır, callback asıl kimliği yazar.
@@ -457,6 +457,7 @@ final class ChannelConnectionController extends Controller
             'etsy' => app(EtsyOAuthController::class)->redirect($request, $connection->id),
             'ebay' => app(EbayOAuthController::class)->redirect($request, $connection->id),
             'shopify' => app(ShopifyOAuthController::class)->redirect($request, $connection->id),
+            'ideasoft' => app(IdeasoftOAuthController::class)->redirect($request, $connection->id),
             default => throw new \LogicException(
                 "`{$channelTypeCode}` OAuth kullandığını bildiriyor ama "
                 .'yetkilendirme akışı tanımlı değil.'

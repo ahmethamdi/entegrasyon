@@ -224,6 +224,76 @@ class ChannelTypeSeeder extends Seeder
             ],
         );
 
+        // IdeaSoft — mağaza (storefront), Admin API REST + OAuth 2 (2 Oca 2027).
+        $this->upsert(
+            ['code' => 'ideasoft'],
+            [
+                'name' => 'IdeaSoft',
+                'kind' => 'storefront',
+                'adapter_class' => 'App\\Domain\\Channels\\Adapters\\Ideasoft\\IdeasoftAdapter',
+                'capabilities' => [
+                    // Ürün açma yazılmadı: zorunlu alanlar belgede yok
+                    // (docs/IDEASOFT-API-NOTLARI.md §7).
+                    'catalog' => false,
+                    'catalog_import' => true,
+                    'inventory' => true,
+                    'pricing' => true,
+                    'orders' => true,
+                    'taxonomy' => false,
+                    'approval' => false,
+                    'fulfillment' => true,
+                ],
+                'rate_limit_profile' => [
+                    'strategy' => 'fixed_window',
+                    // Belgede sayı yok ("çok fazla istek → 429").
+                    'requests_per_second' => 2,
+                    'burst_capacity' => 4,
+                    'max_concurrent' => 1,
+                    'window_seconds' => 1,
+                    'max_inventory_batch' => 1,
+                    'max_price_batch' => 1,
+                ],
+                // Webhook olay kimliği taşımıyor → yoklama.
+                'supports_webhooks' => false,
+                // AÇIK doğar (2 Oca 2027 kullanıcı kararı, `ChannelType::UNVERIFIED_CODES`).
+                'is_active' => true,
+            ],
+        );
+
+        // T-Soft — mağaza (storefront), Admin API 2026-01, JSON:API (2 Oca 2027).
+        $this->upsert(
+            ['code' => 'tsoft'],
+            [
+                'name' => 'T-Soft',
+                'kind' => 'storefront',
+                'adapter_class' => 'App\\Domain\\Channels\\Adapters\\Tsoft\\TsoftAdapter',
+                'capabilities' => [
+                    'catalog' => true,
+                    'catalog_import' => true,
+                    'inventory' => true,
+                    'pricing' => true,
+                    'orders' => true,
+                    'taxonomy' => false,
+                    'approval' => false,
+                    'fulfillment' => true,
+                ],
+                'rate_limit_profile' => [
+                    'strategy' => 'fixed_window',
+                    // Mağaza başına dakikada 120; toplu uçlar dakikada 20.
+                    'requests_per_second' => 2,
+                    'burst_capacity' => 4,
+                    'max_concurrent' => 1,
+                    'window_seconds' => 1,
+                    'max_inventory_batch' => 100,
+                    'max_price_batch' => 100,
+                ],
+                // Webhook mağazaya özel anahtara açık değil → yoklama.
+                'supports_webhooks' => false,
+                // AÇIK doğar (2 Oca 2027 kullanıcı kararı, `ChannelType::UNVERIFIED_CODES`).
+                'is_active' => true,
+            ],
+        );
+
         // Ticimax — mağaza (storefront), WCF/SOAP (8 Eki 2026).
         //
         // ⚠️ `is_active = false`: canlı WSDL'e göre yazıldı, gerçek mağazayla
@@ -264,8 +334,7 @@ class ChannelTypeSeeder extends Seeder
 
         // PrestaShop — mağaza (storefront), Webservice XML/JSON (2 Oca 2027).
         //
-        // ⚠️ `is_active = false` ve `UNVERIFIED_CODES`'ta YOK: gerçek mağazayla
-        // sınanmadı, açma kararı kullanıcınındır.
+        // AÇIK doğar (2 Oca 2027 kullanıcı kararı, `ChannelType::UNVERIFIED_CODES`).
         $this->upsert(
             ['code' => 'prestashop'],
             [
@@ -293,7 +362,7 @@ class ChannelTypeSeeder extends Seeder
                     'max_price_batch' => 10,
                 ],
                 'supports_webhooks' => false,
-                'is_active' => false,
+                'is_active' => true,
             ],
         );
 
@@ -760,6 +829,73 @@ class ChannelTypeSeeder extends Seeder
                     'max_concurrent' => 1,
                     'max_inventory_batch' => 200,
                     'max_price_batch' => 200,
+                ],
+                'supports_webhooks' => false,
+                'is_active' => true,
+            ],
+        );
+
+        // PttAVM — pazaryeri, SOAP + WS-Security (2 Oca 2027, resmi WSDL).
+        // KAPALI doğar: gerçek satıcı hesabıyla denenmedi, açma kararı
+        // kullanıcınındır. Bu yüzden `ChannelType::UNVERIFIED_CODES`'a da
+        // EKLENMEZ — o listedeki kanal yeni kurulumda açık doğar.
+        // Sipariş, kargo ve ürün yayınlama belgelenmediği için yazılmadı.
+        $this->upsert(
+            ['code' => 'pttavm'],
+            [
+                'name' => 'PttAVM',
+                'kind' => 'marketplace',
+                'adapter_class' => 'App\\Domain\\Channels\\Adapters\\Pttavm\\PttavmAdapter',
+                'capabilities' => [
+                    'catalog' => false,
+                    'catalog_import' => true,
+                    'inventory' => true,
+                    'pricing' => true,
+                    'orders' => false,
+                    'taxonomy' => false,
+                    'approval' => false,
+                    'fulfillment' => false,
+                ],
+                'rate_limit_profile' => [
+                    // Belgede sayı yok; temkinli değer (DOĞRULANMADI).
+                    'requests_per_second' => 2,
+                    'burst_capacity' => 2,
+                    'max_concurrent' => 1,
+                    'max_inventory_batch' => 50,
+                    'max_price_batch' => 50,
+                ],
+                'supports_webhooks' => false,
+                'is_active' => false,
+            ],
+        );
+
+        // Temu — yerel satıcı mağazaları, AB uç noktası (2 Oca 2027, resmi belge).
+        // AÇIK doğar (2 Oca 2027 kullanıcı kararı, `ChannelType::UNVERIFIED_CODES`).
+        // Taksonomi yok: V3 ürün açma kategoriyi addan kendisi eşler.
+        $this->upsert(
+            ['code' => 'temu'],
+            [
+                'name' => 'Temu',
+                'kind' => 'marketplace',
+                'adapter_class' => 'App\\Domain\\Channels\\Adapters\\Temu\\TemuAdapter',
+                'capabilities' => [
+                    'catalog' => true,
+                    'catalog_import' => true,
+                    'inventory' => true,
+                    'pricing' => true,
+                    'orders' => true,
+                    'taxonomy' => false,
+                    'approval' => true,
+                    'fulfillment' => true,
+                ],
+                'rate_limit_profile' => [
+                    // Belge: uygulama başına 20 istek/sn. Uygulamayı bütün
+                    // mağazalar paylaşabilir, kova bağlantı başınadır.
+                    'requests_per_second' => 5,
+                    'burst_capacity' => 10,
+                    'max_concurrent' => 2,
+                    'max_inventory_batch' => 50,
+                    'max_price_batch' => 50,
                 ],
                 'supports_webhooks' => false,
                 'is_active' => true,

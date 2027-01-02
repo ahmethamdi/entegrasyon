@@ -13,6 +13,9 @@
     $t = \App\Support\Site\SiteText::picker($lang);
     $mini = $mini ?? false;
     $does = function (array $ch) use ($t): string {
+        if ($ch['does'] ?? null) {
+            return $ch['does'];
+        }
         $w = $ch['works'] ?? [];
         $parts = array_keys(array_filter([
             $t('stok', 'stock', 'Bestand') => $w['inventory'] ?? false,
@@ -28,7 +31,7 @@
 <ul class="fk-cards {{ $mini ? 'fk-cards--mini' : '' }}" @if ($min ?? null) style="--fk-min: {{ $min }}" @endif>
     @foreach ($channels as $ch)
         <li>
-            <a href="{{ $u('channel', $ch['code']) }}" class="fk-card">
+            <a href="{{ $ch['url'] ?? $u('channel', $ch['code']) }}" class="fk-card">
                 @include('site.partials.channel-icon', ['ch' => $ch, 'size' => $mini ? 'md' : 'lg'])
                 <span class="min-w-0">
                     <span class="fk-card__name">{{ $ch['name'] }}</span>

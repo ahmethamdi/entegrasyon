@@ -42,14 +42,14 @@ final class PrestaShopAdapterTest extends TestCase
 
     // ---------------------------------------------------------- kayıt, sağlık
 
-    /** Kanal KAPALI doğar; açma kararı kullanıcınındır. */
+    /** Kanal AÇIK doğar (2 Oca 2027 kullanıcı kararı). */
     #[Test]
-    public function the_channel_is_born_closed_and_declares_only_what_is_written(): void
+    public function the_channel_is_born_open_and_declares_only_what_is_written(): void
     {
         $type = $this->asSystem(fn () => ChannelType::query()->findOrFail('prestashop'));
 
-        $this->assertFalse((bool) $type->is_active);
-        $this->assertNotContains('prestashop', ChannelType::UNVERIFIED_CODES);
+        $this->assertTrue((bool) $type->is_active);
+        $this->assertContains('prestashop', ChannelType::UNVERIFIED_CODES);
         $this->assertFalse($type->supports_webhooks);
         $this->assertNotInstanceOf(SupportsCatalog::class, $this->adapter());
         $this->assertFalse($this->adapter()->verifyWebhookSignature('{}', []));

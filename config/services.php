@@ -116,6 +116,17 @@ return [
     ],
 
     /*
+    | Trendyol yurt dışı satış — ikisi de KAPALI doğar, gerçek hesapta
+    | denenmedi (docs/TRENDYOL-YURTDISI-NOTLARI.md).
+    | export_orders: mikro ihracat / aracılık siparişini tanır ve yurt içi
+    |   faturasını DURDURUR. storefronts: bağlanma formunda ülke mağazası.
+    */
+    'trendyol' => [
+        'export_orders' => (bool) env('TRENDYOL_EXPORT_ORDERS', false),
+        'storefronts' => (bool) env('TRENDYOL_STOREFRONTS', false),
+    ],
+
+    /*
     | Logo Objects REST Servis — 34Pazar'ın Logo ÇÖZÜM ORTAĞI kimliği
     | (Logo üretir, satıcının değil). Tanımlı değilse Logo sunulmaz.
     */

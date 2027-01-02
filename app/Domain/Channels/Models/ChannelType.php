@@ -43,6 +43,8 @@ class ChannelType extends Model
      */
     public const UNVERIFIED_CODES = [
         'woocommerce', 'hepsiburada', 'n11', 'ikas', 'ticimax', 'pazarama', 'ciceksepeti', 'ebay', 'kaufland', 'idefix', 'otto', 'amazon',
+        // 2 Oca 2027 kullanıcı kararı: deneme hesabı beklenmeden açıldı.
+        'ideasoft', 'tsoft', 'temu', 'prestashop',
     ];
 
     protected $primaryKey = 'code';
@@ -100,6 +102,20 @@ class ChannelType extends Model
     public function isOffered(): bool
     {
         return $this->is_active && ! self::isWithheld($this->code);
+    }
+
+    /**
+     * Sitede listelenen ama panelden KENDİ BAŞINA bağlanamayan kanallar
+     * (2 Oca 2027 kullanıcı kararı). Kanal sayfası bağlantı formu yerine
+     * "birlikte kuruyoruz, bize yaz" gösterir; bağlanma formunda çıkmaz.
+     */
+    public const ON_REQUEST_CODES = ['pttavm'];
+
+    /** Tanıtım sitesinde görünür mü? */
+    public function isListed(): bool
+    {
+        return $this->isOffered()
+            || (in_array($this->code, self::ON_REQUEST_CODES, true) && ! self::isWithheld($this->code));
     }
 
     public static function isWithheld(string $code): bool

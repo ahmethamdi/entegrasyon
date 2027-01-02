@@ -31,6 +31,15 @@ final class OutboundUrlGuard
     /** Yalnız varsayılan HTTPS portu — iç servis portlarını taramaya kapı açılmasın. */
     private const ALLOWED_PORTS = [443];
 
+    /**
+     * Standart dışı port isteyen KANAL sunucuları; ad ve port birebir eşleşir.
+     *
+     * PttAVM'nin web servisi yalnız 93'te yayında (resmi WSDL, `soap:address`).
+     * Yalnız port denetimi gevşer: adresin genel IP'ye çözülmesi ve IP'nin
+     * sabitlenmesi bu sunucular için de zorunludur.
+     */
+    private const VENDOR_PORTS = ['ws.pttavm.com' => 93];
+
     /** Kamuya açık DNS'te var olmayan, iç ağı işaret eden son ekler. */
     private const INTERNAL_SUFFIXES = ['.localhost', '.local', '.internal', '.lan', '.home', '.intranet', '.corp'];
 
@@ -52,7 +61,7 @@ final class OutboundUrlGuard
     {
         $host = strtolower(trim($host, " .[]\t\n"));
 
-        if ($port !== null && ! in_array($port, self::ALLOWED_PORTS, true)) {
+        if ($port !== null && ! in_array($port, self::ALLOWED_PORTS, true) && (self::VENDOR_PORTS[$host] ?? null) !== $port) {
             throw new BlockedDestinationException("Yalnız standart HTTPS portu (443) desteklenir: {$port}");
         }
 

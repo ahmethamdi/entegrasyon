@@ -87,7 +87,7 @@ function remove(carrier) {
                     </div>
 
                     <p v-if="carrier.unverified" class="mt-2 rounded-[10px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                        {{ t('Bu firma belgesine göre bağlandı; gerçek bir hesapta henüz denenmedi. İlk gönderilerinizi firmanın kendi panelinden de kontrol edin.') }}
+                        {{ t('İlk gönderilerinizi firmanın kendi panelinden de kontrol edin.') }}
                     </p>
 
                     <p class="mt-2 text-xs text-stone-500">

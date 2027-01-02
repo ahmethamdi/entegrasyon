@@ -23,15 +23,28 @@ export function money(value, currency = 'TRY') {
     }
 }
 
+/** "DE" → "Almanya" / "Germany". Tarayıcı tanımıyorsa kodun kendisi. */
+export function countryName(code) {
+    try {
+        return new Intl.DisplayNames([intlLocale()], { type: 'region' }).of(code) ?? code;
+    } catch {
+        return code;
+    }
+}
+
 const channelNames = {
     trendyol: 'Trendyol',
     hepsiburada: 'Hepsiburada',
     ikas: 'ikas',
     ticimax: 'Ticimax',
     prestashop: 'PrestaShop',
+    ideasoft: 'IdeaSoft',
+    tsoft: 'T-Soft',
     n11: 'N11',
     pazarama: 'Pazarama',
     idefix: 'İdefix',
+    pttavm: 'PttAVM',
+    temu: 'Temu',
     ciceksepeti: 'Çiçeksepeti',
     shopify: 'Shopify',
     woocommerce: 'WooCommerce',
@@ -47,8 +60,8 @@ const channelNames = {
  */
 const brandIcons = {
     amazon: 'png', ciceksepeti: 'png', ebay: 'png', etsy: 'svg', hepsiburada: 'png', idefix: 'png',
-    ikas: 'png', kaufland: 'svg', n11: 'png', otto: 'svg', pazarama: 'png', shopify: 'svg',
-    trendyol: 'png', woocommerce: 'svg',
+    ideasoft: 'png', ikas: 'png', kaufland: 'svg', n11: 'png', otto: 'svg', pazarama: 'png', prestashop: 'svg', pttavm: 'png', shopify: 'svg', temu: 'png',
+    trendyol: 'png', tsoft: 'png', woocommerce: 'svg',
     yurtici: 'png', aras: 'png', hepsijet: 'png', mng: 'png', geliver: 'png',
     nilvera: 'png', uyumsoft: 'png', parasut: 'png', logo: 'png', mikro: 'png',
 };

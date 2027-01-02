@@ -40,6 +40,9 @@ final class PayloadRedactor
         // `api_calls`'a düşebilir ve orada maskelenmelidir.
         'x-shopify-access-token', 'x-hb-signature',
         'x-api-key', 'code_verifier',
+        // OAuth gövdesindeki uygulama sırrı ve camelCase yazan kanallar
+        // (T-Soft `clientSecret` / `accessToken`).
+        'client_secret', 'clientsecret', 'accesstoken', 'refreshtoken',
         // kişisel veri
         'email', 'phone', 'address', 'address1', 'address2',
         'customer_name', 'first_name', 'last_name',

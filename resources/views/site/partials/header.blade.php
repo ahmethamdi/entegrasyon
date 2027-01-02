@@ -22,7 +22,7 @@
     $shown = collect($channels ?? [])->filter(fn ($c) => $c['available'] && ($c['icon'] ?? null));
     $byCode = $shown->keyBy('code');
     $pick = fn (array $codes) => collect($codes)->map(fn ($c) => $byCode->get($c))->filter()->values()->all();
-    $abroadCodes = ['amazon', 'ebay', 'etsy', 'otto', 'kaufland'];
+    $abroadCodes = ['amazon', 'ebay', 'etsy', 'otto', 'kaufland', 'temu'];
     $turkey = $shown->filter(fn ($c) => $c['marketplace'] && ! in_array($c['code'], $abroadCodes, true))->values()->all();
     $stores = $shown->filter(fn ($c) => ! $c['marketplace'] && ! ($c['erp'] ?? false))->values()->all();
     $links = fn (array $items): array => array_map(fn ($i) => [$i['label'], $i['url'], $i['hint'] ?? '', $i['icon'] ?? null], $items);

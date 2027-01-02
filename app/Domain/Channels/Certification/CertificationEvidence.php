@@ -63,9 +63,44 @@ final class CertificationEvidence
                 'note' => 'Bilinçli yazılmadı (docs/IDEFIX-API-NOTLARI.md): takip numarası göndermek platform anlaşmalı siparişi satıcı anlaşmasına geçirip kargo bedelini satıcıya kaydırabilir.',
             ],
             [
+                'channel' => 'pttavm',
+                'capability' => ChannelCapability::ORDER_IMPORT,
+                'note' => 'Yazılmadı (docs/PTTAVM-API-NOTLARI.md): sipariş ucu var ama durum değerleri okunabilir bir belgede yok; yanlış yorumlanan iptal stoğu bozar.',
+            ],
+            [
+                'channel' => 'pttavm',
+                'capability' => ChannelCapability::SHIPMENT,
+                'note' => 'Yazılmadı (docs/PTTAVM-API-NOTLARI.md): takip numarası bildiren bir uç bulunamadı, kargo barkodunu PttAVM üretir.',
+            ],
+            [
+                'channel' => 'pttavm',
+                'capability' => ChannelCapability::PUBLISHING,
+                'note' => 'Yazılmadı (docs/PTTAVM-API-NOTLARI.md): SOAP UpdateProductsV3 işleminin yeni ürün açtığı doğrulanamadı; yeni REST belgesi erişime kapalı.',
+            ],
+            [
+                'channel' => 'temu',
+                'capability' => ChannelCapability::PUBLISHING,
+                'note' => 'Yeni ürün bütün varyantlarıyla açılır, ad/açıklama/görsel güncellenir (docs/TEMU-API-NOTLARI.md). Temu\'da var olan ürüne varyant ekleme yazılmadı; gerekçeli reddedilir.',
+            ],
+            [
+                'channel' => 'temu',
+                'capability' => ChannelCapability::RETURN,
+                'note' => 'Yalnız paketi satıcıya ulaşan iade stoğa eklenir (docs/TEMU-API-NOTLARI.md); yalnız para iadesi stok hareketi üretmez.',
+            ],
+            [
                 'channel' => 'pazarama',
                 'capability' => ChannelCapability::PUBLISHING,
                 'note' => 'Yalnız yeni ürün açma: belgede ürün içeriği güncelleme ucu yok (docs/YENI-KANALLAR-API-NOTLARI.md); güncelleme gerekçeli reddedilir.',
+            ],
+            [
+                'channel' => 'ideasoft',
+                'capability' => ChannelCapability::PUBLISHING,
+                'note' => 'Bilinçli yazılmadı (docs/IDEASOFT-API-NOTLARI.md §7): zorunlu alan listesi belgede yok ve ürün KDV oranı istiyor; 34Pazar KDV oranını bilmiyor.',
+            ],
+            [
+                'channel' => 'tsoft',
+                'capability' => ChannelCapability::PUBLISHING,
+                'note' => 'Yalnız tek varyantlı ürün açılır (docs/TSOFT-API-NOTLARI.md §6): varyantlı ürün mağazanın seçenek değeri kimliklerini istiyor.',
             ],
         ];
     }

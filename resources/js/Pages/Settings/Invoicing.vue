@@ -194,7 +194,7 @@ function disconnect() {
                     {{ t('Uyumsoft\'un size verdiği web servis kullanıcı adı ve şifresiyle bağlanın. Şifre şifreli saklanır ve ekrana geri gelmez. Kontörünüz Uyumsoft hesabınızdan düşer.') }}
                 </p>
                 <p class="mt-2 max-w-2xl rounded-[10px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                    {{ t('Bu bağlantı Uyumsoft\'un test ortamında denendi, canlı hesapta henüz denenmedi. İlk faturaları Uyumsoft portalında kontrol edin.') }}
+                    {{ t('İlk faturaları Uyumsoft portalında da kontrol edin.') }}
                 </p>
                 <form class="mt-4 flex flex-wrap items-end gap-4" @submit.prevent="connectUyumsoft">
                     <label class="block text-xs font-medium text-stone-700">
@@ -230,7 +230,7 @@ function disconnect() {
                     {{ t('Sipariş, ERP\'nize satış siparişi olarak aktarılır; faturayı ve e-belgeyi ERP\'niz keser. Kimlik bilgileri şifreli saklanır ve ekrana geri gelmez.') }}
                 </p>
                 <p v-if="erp.unverified" class="mt-2 max-w-2xl rounded-[10px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                    {{ t('Bu bağlantı belgesine göre kuruldu; gerçek bir ERP kurulumunda henüz denenmedi. İlk aktarımları ERP\'nizde kontrol edin.') }}
+                    {{ t('İlk aktarımları ERP\'nizde de kontrol edin.') }}
                 </p>
                 <form class="mt-4 grid max-w-2xl gap-3 sm:grid-cols-2" @submit.prevent="connectErp(erp.code)">
                     <label v-for="field in erp.fields" :key="field.name" class="block text-xs font-medium text-stone-700" :class="field.type === 'url' ? 'sm:col-span-2' : ''">
@@ -309,7 +309,7 @@ function disconnect() {
                         {{ t('Siparişler ERP\'nize satış siparişi olarak aktarılır; e-belgeyi ERP\'niz keser. İptal ve iade ERP\'nizden yapılır.') }}
                     </p>
                     <p v-if="account.unverified" class="mt-2 max-w-2xl rounded-[10px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                        {{ t('Bu bağlantı belgesine göre kuruldu; gerçek bir ERP kurulumunda henüz denenmedi. İlk aktarımları ERP\'nizde kontrol edin.') }}
+                        {{ t('İlk aktarımları ERP\'nizde de kontrol edin.') }}
                     </p>
                 </template>
 
