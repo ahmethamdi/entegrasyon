@@ -19,17 +19,22 @@
         : $t('Pazaryeri ve e-ticaret entegrasyonları: stok, fiyat, sipariş ve ürün tek panelden.', 'Marketplace and online store integrations: stock, prices, orders and products from one panel.', 'Anbindung von Marktplätzen und Onlineshops: Bestand, Preise, Bestellungen und Produkte in einem Panel.');
 
     // Üst menüyle aynı ayrım (partials/header).
-    $turkey = ['trendyol', 'hepsiburada', 'n11', 'pazarama', 'ciceksepeti', 'idefix'];
+    $turkey = ['trendyol', 'hepsiburada', 'n11', 'pazarama', 'ciceksepeti', 'idefix', 'pttavm'];
     $order = fn (array $c): int => (($i = array_search($c['code'], $turkey, true)) === false ? 99 : $i);
     $local = collect($available)->filter(fn ($c) => in_array($c['code'], $turkey, true))->sortBy($order)->values()->all();
     $abroad = collect($available)->filter(fn ($c) => $c['marketplace'] && ! in_array($c['code'], $turkey, true))->values()->all();
+    // Trendyol'un yurt dışı siparişleri ayrı bir kanal değil, Trendyol bağlantısının parçası.
+    $trendyol = collect($available)->firstWhere('code', 'trendyol');
+    $abroadCards = $trendyol && config('services.trendyol.export_orders')
+        ? [[...$trendyol, 'name' => $t('Trendyol yurtdışı', 'Trendyol international', 'Trendyol Ausland'), 'url' => $u('channel', 'trendyol').'#kanal-sss-h2', 'does' => $t('Mikro ihracat siparişleri', 'Micro export orders', 'Mikroexport-Bestellungen')], ...$abroad]
+        : $abroad;
     $stores = collect($available)->filter(fn ($c) => ! $c['marketplace'] && ! ($c['erp'] ?? false))->values()->all();
     $erps = collect($available)->filter(fn ($c) => $c['erp'] ?? false)->values()->all();
 
     $groups = array_values(array_filter([
         $local ? ['tr', 'fk-red', $t('Türkiye pazaryerleri', 'Marketplaces in Turkey', 'Marktplätze in der Türkei'), $t('Bir pazaryerinde satılan ürünün stoğu ötekilerde de düşer.', 'A sale on one marketplace lowers stock on the others.', 'Ein Verkauf auf einem Marktplatz senkt den Bestand auf den anderen.'), $local] : null,
         $stores ? ['magaza', 'fk-green', $t('Mağaza altyapıları', 'Online stores', 'Onlineshops'), $t('Kendi siten pazaryerleriyle aynı stoktan satar.', 'Your own store sells from the same stock as the marketplaces.', 'Ihr eigener Shop verkauft aus demselben Bestand wie die Marktplätze.'), $stores] : null,
-        $abroad ? ['yurtdisi', 'fk-blue', $t('Yurtdışı pazaryerleri', 'International marketplaces', 'Internationale Marktplätze'), $t('Aynı katalogla yurt dışına açıl; fiyat güncel kurla çevrilir.', 'Sell abroad from the same catalogue; prices are converted at the current rate.', 'Mit demselben Katalog ins Ausland verkaufen, Preise werden zum aktuellen Kurs umgerechnet.'), $abroad] : null,
+        $abroadCards ? ['yurtdisi', 'fk-blue', $t('Yurtdışı pazaryerleri', 'International marketplaces', 'Internationale Marktplätze'), $t('Aynı katalogla yurt dışına açıl; fiyat güncel kurla çevrilir.', 'Sell abroad from the same catalogue; prices are converted at the current rate.', 'Mit demselben Katalog ins Ausland verkaufen, Preise werden zum aktuellen Kurs umgerechnet.'), $abroadCards] : null,
         $erps ? ['erp', 'border border-line', $t('ERP ve stok yazılımı', 'ERP and stock software', 'ERP und Warenwirtschaft'), $t('Stoğunu zaten bir programda tutuyorsan oradan okunur.', 'If you already keep stock in an ERP, it is read from there.', 'Führen Sie Ihren Bestand bereits in einem ERP, wird er von dort gelesen.'), $erps] : null,
     ]));
 
@@ -47,6 +52,10 @@
         if (isset($carrierNames[$code])) {
             $firms[] = [$code, $carrierNames[$code], $t('Kargo gönderisi ve etiket', 'Shipments and labels', 'Sendungen und Etiketten')];
         }
+    }
+    // Geliver ayar ekranında sunulmuyorsa kurulumu birlikte yapılır.
+    if (! in_array('geliver', array_column($firms, 0), true)) {
+        $firms[] = ['geliver', 'Geliver', $t('Birden çok kargo firması tek hesapta. Kurulum için', 'Several carriers in one account. For setup,', 'Mehrere Versanddienste in einem Konto. Zur Einrichtung'), [$u('contact', null, ['konu' => 'destek']).'#form', $t('bize yaz', 'contact us', 'schreiben Sie uns')]];
     }
     $firms[] = ['nilvera', 'Nilvera', $t('E-fatura ve e-arşiv', 'E-invoices and e-archive', 'E-Fatura und E-Arşiv')];
     if (\App\Domain\Invoicing\Providers\Parasut\ParasutApp::configured()) {
@@ -171,10 +180,11 @@
                 <h2 id="kargo-h2" class="heading-2">{{ $t('Satıştan sonrası da aynı panelde', 'After the sale, still the same panel', 'Nach dem Verkauf geht es im selben Panel weiter') }}</h2>
                 <p class="lead mt-4">{{ $t('Kendi kargo sözleşmen ve kendi e-fatura hesabınla çalışırsın.', 'You keep your own shipping contract and your own e-invoice account.', 'Sie behalten Ihren eigenen Versandvertrag und Ihr eigenes Konto für E-Rechnungen.') }}</p>
                 <ul class="mt-7 grid gap-4">
-                    @foreach ($firms as [$code, $name, $note])
+                    @foreach ($firms as $firm)
+                        @php([$code, $name, $note] = $firm)
                         <li class="flex items-center gap-4">
                             @include('site.partials.channel-icon', ['ch' => ['code' => $code, 'name' => $name, 'icon' => \App\Domain\Channels\Support\ChannelLogo::icon($code)], 'size' => 'lg'])
-                            <span><span class="fk-card__name">{{ $name }}</span><span class="fk-card__does">{{ $note }}</span></span>
+                            <span><span class="fk-card__name">{{ $name }}</span><span class="fk-card__does">{{ $note }}@if ($firm[3] ?? null) <a href="{{ $firm[3][0] }}" class="fk-link">{{ $firm[3][1] }}</a>@endif</span></span>
                         </li>
                     @endforeach
                 </ul>

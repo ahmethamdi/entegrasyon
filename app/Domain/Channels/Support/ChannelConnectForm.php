@@ -402,10 +402,10 @@ final class ChannelConnectForm
             'account' => TsoftAdapter::DOMAIN_KEY,
             'oauth' => false,
             'token_exchange' => true,
-            'help' => 'T-Soft panelinde mağazana özel bir API anahtarı oluşturursun. T-Soft anahtarı yalnız izin verdiğin IP adreslerinden kabul eder; 34Pazar sunucusunun adresini destek ekibimizden al.',
+            'help' => 'T-Soft panelinde mağazana özel bir API anahtarı oluşturursun. T-Soft anahtarı yalnız izin verdiğin IP adreslerinden kabul eder; adres aşağıdaki adımlarda.',
             'steps' => [
                 'T-Soft panelinde Ayarlar → Kullanıcılar ve İzinler → API Erişimi sayfasında yeni anahtar oluştur; Client ID ve Client Secret\'ı kopyala.',
-                'Anahtarın "Ağ kısıtı" kartına 34Pazar sunucusunun IP adresini ekle.',
+                'Anahtarın "Ağ kısıtı" kartına 34Pazar sunucusunun IP adresini ekle: :ip',
                 'Kapsamları seç: ürün okuma ve yazma, ürün fiyatı yazma, stok okuma ve yazma, sipariş okuma, sipariş durumu yazma, kargo okuma.',
                 'Değerleri mağaza alan adınla birlikte aşağıdaki forma gir. Bağlandıktan sonra ayarlardan iptal ve kargo durumlarını seç.',
             ],
@@ -1178,7 +1178,10 @@ final class ChannelConnectForm
 
         // Satıcının kendi panelinde kaydettiği dönüş adresi (IdeaSoft).
         $callbackRoute = self::definition($channelTypeCode)['callback_route'] ?? null;
-        $stepValues = $callbackRoute !== null ? ['callback' => route($callbackRoute)] : [];
+        $stepValues = [
+            'ip' => (string) config('entegrasyon.outbound_ip'),
+            ...$callbackRoute !== null ? ['callback' => route($callbackRoute)] : [],
+        ];
 
         return [
             'secretFields' => $forScreen(self::secretFields($channelTypeCode)),

@@ -170,7 +170,7 @@ final class ChannelConnectionController extends Controller
         // uygulama" sayfasına gider ve geride yarım bağlantı kalırdı.
         if (ChannelConnectForm::isDefined($code) && ! ChannelConnectForm::appConfigured($code)) {
             throw ValidationException::withMessages([
-                'channel_type_code' => __('Bu kanalın 34Pazar uygulaması henüz etkin değil. Kısa süre içinde açılacak.'),
+                'channel_type_code' => __('Bu kanal şu an panelden bağlanamıyor. Bize yaz, birlikte kuralım.'),
             ]);
         }
 

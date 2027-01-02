@@ -59,7 +59,7 @@ final class WooAuthController extends Controller
             ->where('code', 'woocommerce')->where('is_active', true)->exists());
 
         if (! $active) {
-            throw ValidationException::withMessages(['store_url' => __('Bu kanalın 34Pazar uygulaması henüz etkin değil. Kısa süre içinde açılacak.')]);
+            throw ValidationException::withMessages(['store_url' => __('Bu kanal şu an panelden bağlanamıyor. Bize yaz, birlikte kuralım.')]);
         }
 
         try {

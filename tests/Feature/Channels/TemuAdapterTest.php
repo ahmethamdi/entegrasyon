@@ -335,8 +335,8 @@ final class TemuAdapterTest extends TestCase
         });
 
         $type = $this->asSystem(fn () => ChannelType::query()->findOrFail('temu'));
-        $this->assertFalse($type->is_active);
-        $this->assertNotContains('temu', ChannelType::UNVERIFIED_CODES);
+        $this->assertTrue($type->is_active);
+        $this->assertContains('temu', ChannelType::UNVERIFIED_CODES);
 
         $this->assertNotInstanceOf(SupportsTaxonomy::class, $adapter);
         $this->assertNotInstanceOf(SupportsBatchStatus::class, $adapter);

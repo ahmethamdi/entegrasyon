@@ -163,12 +163,13 @@ final class SiteController extends Controller
 
         // Uygulama kaydı eksik kanal (`isOffered`) vitrinde YOK: sayfası
         // olsaydı satıcı bağlanamayacağı bir kanalı arayıp bulurdu.
-        abort_if($type === null || ! $type->is_active || ! $type->isOffered(), 404);
+        abort_if($type === null || ! $type->isListed(), 404);
 
         // Site sprint 1 · bağlantı adımları panelin GERÇEK formundan
         // (`ChannelConnectForm`, /yardim rehberiyle aynı kaynak); ortak
         // sorular panel yardımından. Ayrı metin yazılmaz.
-        $defined = ChannelConnectForm::isDefined($type->code);
+        // Panelden bağlanamayan (isteğe bağlı kurulan) kanalda form gösterilmez.
+        $defined = $type->isOffered() && ChannelConnectForm::isDefined($type->code);
         // Form ve yardım metni `__()` ile çevrilir; dil metinden ÖNCE kurulmalı.
         app()->setLocale($lang);
 
@@ -571,7 +572,7 @@ final class SiteController extends Controller
             ->get(['code', 'name', 'kind', 'adapter_class', 'is_active'])
             // Açık ama sunulamayan kanal listede "Yakında" da görünmez:
             // tamamen çıkar (24 Eki kararı: "yakında" denmez).
-            ->reject(fn (ChannelType $type): bool => ! $type->is_active || ! $type->isOffered())
+            ->filter(fn (ChannelType $type): bool => $type->isListed())
             // Alfabetik sıra Trendyol'u sona atıyordu; öne çıkanlar başta, kalanı ada göre.
             ->sortBy(fn (ChannelType $type): int => array_flip(self::FEATURED_CHANNELS)[$type->code] ?? 99)
             ->map(fn (ChannelType $type): array => $this->presentChannel($type))
@@ -616,7 +617,7 @@ final class SiteController extends Controller
         return [
             'code' => $type->code,
             'name' => $type->name,
-            'available' => (bool) $type->is_active,
+            'available' => $type->isListed(),
             'logo' => ChannelLogo::url($type->code),
             'wordmark' => ChannelLogo::isWordmark($type->code),
             'icon' => ChannelLogo::icon($type->code),

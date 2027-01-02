@@ -255,9 +255,8 @@ class ChannelTypeSeeder extends Seeder
                 ],
                 // Webhook olay kimliği taşımıyor → yoklama.
                 'supports_webhooks' => false,
-                // ⚠️ KAPALI: gerçek mağazada denenmedi (2 Oca 2027). Açma
-                // kararı kullanıcınındır.
-                'is_active' => false,
+                // AÇIK doğar (2 Oca 2027 kullanıcı kararı, `ChannelType::UNVERIFIED_CODES`).
+                'is_active' => true,
             ],
         );
 
@@ -290,9 +289,8 @@ class ChannelTypeSeeder extends Seeder
                 ],
                 // Webhook mağazaya özel anahtara açık değil → yoklama.
                 'supports_webhooks' => false,
-                // ⚠️ KAPALI: gerçek mağazada denenmedi (2 Oca 2027). Açma
-                // kararı kullanıcınındır.
-                'is_active' => false,
+                // AÇIK doğar (2 Oca 2027 kullanıcı kararı, `ChannelType::UNVERIFIED_CODES`).
+                'is_active' => true,
             ],
         );
 
@@ -838,8 +836,7 @@ class ChannelTypeSeeder extends Seeder
         );
 
         // Temu — yerel satıcı mağazaları, AB uç noktası (2 Oca 2027, resmi belge).
-        // KAPALI doğar: gerçek satıcı hesabıyla denenmedi, açma kararı
-        // kullanıcınındır; `ChannelType::UNVERIFIED_CODES`'a da EKLENMEZ.
+        // AÇIK doğar (2 Oca 2027 kullanıcı kararı, `ChannelType::UNVERIFIED_CODES`).
         // Taksonomi yok: V3 ürün açma kategoriyi addan kendisi eşler.
         $this->upsert(
             ['code' => 'temu'],
@@ -867,7 +864,7 @@ class ChannelTypeSeeder extends Seeder
                     'max_price_batch' => 50,
                 ],
                 'supports_webhooks' => false,
-                'is_active' => false,
+                'is_active' => true,
             ],
         );
 

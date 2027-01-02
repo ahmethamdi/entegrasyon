@@ -68,6 +68,42 @@ final class ChannelOfferingTest extends TestCase
         $this->get('/entegrasyonlar')->assertOk()->assertDontSee('/entegrasyonlar/etsy');
     }
 
+    /** ePttAVM sitede listelenir ama panelden bağlanamaz: sayfası form yerine "bize yaz" der. */
+    #[Test]
+    public function an_on_request_channel_is_listed_but_cannot_be_connected_alone(): void
+    {
+        $this->assertFalse((bool) ChannelType::query()->whereKey('pttavm')->value('is_active'));
+
+        foreach (['', '/en', '/de'] as $i => $prefix) {
+            $path = ['/entegrasyonlar', '/en/integrations', '/de/integrationen'][$i];
+            $this->get($path)->assertOk()->assertSee("{$path}/pttavm\"", false);
+            $page = $this->get("{$path}/pttavm")->assertOk();
+            $page->assertSee(['birlikte kuruyoruz', 'together with you', 'gemeinsam mit Ihnen'][$i]);
+            $page->assertDontSee(['siparişlerin tek listede', 'orders gather in one list', 'alle Bestellungen stehen'][$i]);
+        }
+
+        $this->get('/yardim/pttavm')->assertNotFound();
+
+        $user = User::factory()->create();
+        (new CreateTenant)->run(name: 'Istek '.uniqid(), owner: $user);
+        $this->actingAs($user)->post('/channels', ['channel_type_code' => 'pttavm', 'label' => 'P'])
+            ->assertSessionHasErrors('channel_type_code');
+
+        config(['entegrasyon.channels_withheld' => ['pttavm']]);
+        $this->get('/entegrasyonlar/pttavm')->assertNotFound();
+    }
+
+    #[Test]
+    public function geliver_and_trendyol_export_orders_are_in_the_catalog(): void
+    {
+        config(['services.trendyol.export_orders' => false]);
+        $this->get('/entegrasyonlar')->assertOk()->assertSee('Geliver')->assertDontSee('Trendyol yurtdışı');
+
+        config(['services.trendyol.export_orders' => true]);
+        $this->get('/entegrasyonlar')->assertOk()->assertSee('Trendyol yurtdışı');
+        $this->get('/entegrasyonlar/trendyol')->assertOk()->assertSee('mikro ihracat');
+    }
+
     /**
      * Sunulan HER kanalın sayfası aynı şablondan çizilir: adı, ikonu, çalışan
      * işler ve bağlanma bölümü olmalı. Numara, destek saati ve adres bu
