@@ -20,6 +20,7 @@ use App\Domain\Channels\Adapters\Peaksite\PeaksiteAuth;
 use App\Domain\Channels\Adapters\Pttavm\PttavmAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAuth;
+use App\Domain\Channels\Adapters\Temu\TemuAdapter;
 use App\Domain\Channels\Adapters\Ticimax\TicimaxAdapter;
 use App\Domain\Channels\Adapters\Trendyol\TrendyolAdapter;
 use InvalidArgumentException;
@@ -480,6 +481,54 @@ final class ChannelConnectForm
             'oauth' => false,
             'help' => 'İdefix satıcı panelinde Hesap Bilgilerim → Entegrasyon Bilgileri → "Yeni API Oluştur" ile API bilgilerini al ve buraya gir. '
                 .'Bu sürüm İdefix\'teki onaylı ürünlerinin stok ve fiyatını yönetir, siparişleri ve iadeleri alır; kargo İdefix anlaşmasıyla İdefix panelinden yürür.',
+        ],
+
+        'temu' => [
+            // Mağaza numarası hesap çıpasıdır; sağlık kontrolü token'ın
+            // gerçek mağazasıyla karşılaştırır.
+            'secrets' => [
+                [
+                    'name' => TemuAdapter::APP_KEY_SECRET,
+                    'label' => 'App Key',
+                    'placeholder' => '',
+                    'masked' => false,
+                    'hint' => 'Temu Partner Platform\'daki uygulamanın App Key\'i. AB bölgesi için açılmış uygulama olmalı.',
+                ],
+                [
+                    'name' => TemuAdapter::APP_SECRET_SECRET,
+                    'label' => 'App Secret',
+                    'placeholder' => '',
+                    'masked' => true,
+                    'hint' => 'Aynı uygulamanın App Secret\'ı.',
+                ],
+                [
+                    'name' => TemuAdapter::TOKEN_SECRET,
+                    'label' => 'Erişim token\'ı',
+                    'placeholder' => '',
+                    'masked' => true,
+                    'hint' => 'Seller Center\'da uygulamayı yetkilendirdiğinde verilen token. Süresi dolunca yenisini burada gir.',
+                ],
+            ],
+            'identity' => [
+                [
+                    'name' => TemuAdapter::MALL_ID_KEY,
+                    'label' => 'Mağaza numarası (Mall ID)',
+                    'placeholder' => '',
+                    'rules' => ['regex:/^[1-9]\d{0,18}$/'],
+                    'hint' => 'Temu mağazanın numarası. Token\'ın ait olduğu mağazayla aynı olmalı.',
+                ],
+                [
+                    'name' => TemuAdapter::COUNTRY_KEY,
+                    'label' => 'Mağaza ülkesi',
+                    'placeholder' => 'TR',
+                    'rules' => ['in:TR,DE,AT,BE,BG,DK,ES,FI,FR,GB,GR,HR,IE,IT,LT,NL,PL,PT,RO,SE,SI,SK'],
+                    'hint' => 'Büyük harfle iki harfli ülke kodu: TR, DE, AT, FR… Fiyatlar bu ülkenin para biriminde gönderilir. Çekya ve Macaristan desteklenmiyor.',
+                ],
+            ],
+            'account' => TemuAdapter::MALL_ID_KEY,
+            'oauth' => false,
+            'help' => 'Temu\'nun yerel satıcı (Local) mağazanı bağlar. '
+                .'Temu Partner Platform\'da onaylı bir uygulaman olmalı; Seller Center\'da bu uygulamayı yetkilendirip token\'ı al. Fiyatlar Temu\'ya taban fiyat olarak gider, vitrindeki fiyatı Temu belirler.',
         ],
 
         'pttavm' => [

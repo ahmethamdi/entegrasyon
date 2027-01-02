@@ -12,6 +12,7 @@ use App\Domain\Channels\Adapters\Ikas\IkasAdapter;
 use App\Domain\Channels\Adapters\N11\N11Adapter;
 use App\Domain\Channels\Adapters\Pazarama\PazaramaAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAdapter;
+use App\Domain\Channels\Adapters\Temu\TemuAdapter;
 use App\Domain\Channels\Adapters\Ticimax\TicimaxAdapter;
 use App\Domain\Channels\Adapters\Trendyol\TrendyolAdapter;
 use App\Domain\Channels\Adapters\WooCommerce\WooCommerceAdapter;
@@ -92,6 +93,13 @@ final class ChannelOrderStateMappingTest extends TestCase
         yield 'cs bilinmeyen kod → değişmez' => [CiceksepetiAdapter::class, ['status' => '4'], null];
 
         // Pazarama
+        yield 'temu Unshipped' => [TemuAdapter::class, ['status' => 'Unshipped'], 'awaiting_shipment'];
+        yield 'temu PartiallyShipped' => [TemuAdapter::class, ['status' => 'PartiallyShipped'], 'awaiting_shipment'];
+        yield 'temu Shipped' => [TemuAdapter::class, ['status' => 'Shipped'], 'shipped'];
+        yield 'temu PartiallyDelivered' => [TemuAdapter::class, ['status' => 'PartiallyDelivered'], 'shipped'];
+        yield 'temu Delivered' => [TemuAdapter::class, ['status' => 'Delivered'], 'delivered'];
+        yield 'temu Canceled' => [TemuAdapter::class, ['status' => 'Canceled'], 'cancelled'];
+        yield 'temu tanınmayan → değişmez' => [TemuAdapter::class, ['status' => 'Status99'], null];
         yield 'pz Created' => [PazaramaAdapter::class, ['status' => 'Created'], 'awaiting_shipment'];
         yield 'pz Shipped' => [PazaramaAdapter::class, ['status' => 'Shipped'], 'shipped'];
         yield 'pz AtCollectionPoint' => [PazaramaAdapter::class, ['status' => 'AtCollectionPoint'], 'shipped'];

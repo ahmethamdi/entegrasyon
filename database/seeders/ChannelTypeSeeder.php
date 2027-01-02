@@ -765,6 +765,40 @@ class ChannelTypeSeeder extends Seeder
             ],
         );
 
+        // Temu — yerel satıcı mağazaları, AB uç noktası (2 Oca 2027, resmi belge).
+        // KAPALI doğar: gerçek satıcı hesabıyla denenmedi, açma kararı
+        // kullanıcınındır; `ChannelType::UNVERIFIED_CODES`'a da EKLENMEZ.
+        // Taksonomi yok: V3 ürün açma kategoriyi addan kendisi eşler.
+        $this->upsert(
+            ['code' => 'temu'],
+            [
+                'name' => 'Temu',
+                'kind' => 'marketplace',
+                'adapter_class' => 'App\\Domain\\Channels\\Adapters\\Temu\\TemuAdapter',
+                'capabilities' => [
+                    'catalog' => true,
+                    'catalog_import' => true,
+                    'inventory' => true,
+                    'pricing' => true,
+                    'orders' => true,
+                    'taxonomy' => false,
+                    'approval' => true,
+                    'fulfillment' => true,
+                ],
+                'rate_limit_profile' => [
+                    // Belge: uygulama başına 20 istek/sn. Uygulamayı bütün
+                    // mağazalar paylaşabilir, kova bağlantı başınadır.
+                    'requests_per_second' => 5,
+                    'burst_capacity' => 10,
+                    'max_concurrent' => 2,
+                    'max_inventory_batch' => 50,
+                    'max_price_batch' => 50,
+                ],
+                'supports_webhooks' => false,
+                'is_active' => false,
+            ],
+        );
+
         // Kaufland — pazaryeri (DE/AT/CZ/SK/PL/FR/IT/ES/NL), Seller API v2,
         // HMAC imzalı (21 Eki 2026). BETA: gerçek satıcı hesabıyla SINANMADI.
         // Ürün AÇMA yok (katalogda EAN ile var olan ürüne teklif); mevcut

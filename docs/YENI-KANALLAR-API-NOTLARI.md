@@ -2269,6 +2269,7 @@ kırmızı.
 ## Ayrı dosyadaki kanallar
 
 - PttAVM (SOAP + WS-Security): `docs/PTTAVM-API-NOTLARI.md` (2 Ocak 2027)
+- Temu (imzalı JSON, AB uç noktası): `docs/TEMU-API-NOTLARI.md` (2 Ocak 2027)
 
 ---
 

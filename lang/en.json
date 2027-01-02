@@ -2548,5 +2548,16 @@
     "API kullanıcı adı": "API username",
     "PttAVM web servis (SOAP) şifren. Satıcı panelindeki entegrasyon bilgilerinde görünmüyorsa PttAVM satıcı desteğinden iste.": "Your PttAVM web service (SOAP) password. If it is not shown in the integration details of the seller panel, ask PttAVM seller support for it.",
     "Şifreyle birlikte verilen web servis kullanıcı adı. Mağazan bu adla tanınır.": "The web service username issued together with the password. Your store is identified by this name.",
-    "PttAVM'nin web servis kullanıcı adını ve şifresini gir. Bu sürüm PttAVM'deki varyantsız ürünlerini içe alır, stok ve fiyatlarını günceller. Siparişleri PttAVM panelinden yönetirsin.": "Enter your PttAVM web service username and password. This version imports your PttAVM products without variants and updates their stock and prices. You manage orders in the PttAVM panel."
+    "PttAVM'nin web servis kullanıcı adını ve şifresini gir. Bu sürüm PttAVM'deki varyantsız ürünlerini içe alır, stok ve fiyatlarını günceller. Siparişleri PttAVM panelinden yönetirsin.": "Enter your PttAVM web service username and password. This version imports your PttAVM products without variants and updates their stock and prices. You manage orders in the PttAVM panel.",
+    "App Key": "App key",
+    "App Secret": "App secret",
+    "Erişim token'ı": "Access token",
+    "Mağaza numarası (Mall ID)": "Store number (Mall ID)",
+    "Mağaza ülkesi": "Store country",
+    "Temu Partner Platform'daki uygulamanın App Key'i. AB bölgesi için açılmış uygulama olmalı.": "The app key of your app on the Temu Partner Platform. The app must be registered for the EU region.",
+    "Aynı uygulamanın App Secret'ı.": "The app secret of the same app.",
+    "Seller Center'da uygulamayı yetkilendirdiğinde verilen token. Süresi dolunca yenisini burada gir.": "The token issued when you authorise the app in Seller Center. When it expires, enter the new one here.",
+    "Temu mağazanın numarası. Token'ın ait olduğu mağazayla aynı olmalı.": "The number of your Temu store. It must match the store the token belongs to.",
+    "Büyük harfle iki harfli ülke kodu: TR, DE, AT, FR… Fiyatlar bu ülkenin para biriminde gönderilir. Çekya ve Macaristan desteklenmiyor.": "Two-letter country code in capitals: TR, DE, AT, FR… Prices are sent in that country's currency. Czechia and Hungary are not supported.",
+    "Temu'nun yerel satıcı (Local) mağazanı bağlar. Temu Partner Platform'da onaylı bir uygulaman olmalı; Seller Center'da bu uygulamayı yetkilendirip token'ı al. Fiyatlar Temu'ya taban fiyat olarak gider, vitrindeki fiyatı Temu belirler.": "Connects your Temu local seller store. You need an approved app on the Temu Partner Platform; authorise it in Seller Center and copy the token. Prices are sent to Temu as base prices; Temu sets the price shown to buyers."
 }

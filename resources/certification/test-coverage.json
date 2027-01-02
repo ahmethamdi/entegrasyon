@@ -465,6 +465,34 @@
             "tests/Feature/Channels/ShopifyFulfillmentTest.php::a_fulfillment_without_an_order_identity_fails_without_calling"
         ]
     },
+    "temu": {
+        "auth": [
+            "tests/Feature/Channels/TemuAdapterTest.php::requests_are_signed_and_sent_to_the_eu_router",
+            "tests/Feature/Channels/TemuAdapterTest.php::secrets_never_reach_the_request_log",
+            "tests/Feature/Channels/TemuAdapterTest.php::a_missing_price_scope_does_not_block_the_connection",
+            "tests/Feature/Channels/TemuAdapterTest.php::an_unknown_country_sends_nothing"
+        ],
+        "error_recovery": [
+            "tests/Feature/Channels/TemuAdapterTest.php::error_codes_decide_what_happens_next"
+        ],
+        "inventory": [
+            "tests/Feature/Channels/TemuAdapterTest.php::stock_is_an_absolute_target_grouped_by_product",
+            "tests/Feature/Channels/TemuAdapterTest.php::items_temu_does_not_confirm_fail_alone",
+            "tests/Feature/Channels/TemuAdapterTest.php::a_temporary_error_is_raised_for_the_whole_batch"
+        ],
+        "price": [
+            "tests/Feature/Channels/TemuAdapterTest.php::price_is_sent_as_base_price_in_the_store_currency"
+        ],
+        "product_import": [
+            "tests/Feature/Channels/TemuAdapterTest.php::import_maps_identity_price_stock_and_options"
+        ],
+        "rate_limit": [
+            "tests/Feature/Channels/TemuAdapterTest.php::error_codes_decide_what_happens_next"
+        ],
+        "reconciliation": [
+            "tests/Feature/Channels/TemuAdapterTest.php::reconciliation_reads_stock_and_price_by_sku_id"
+        ]
+    },
     "ticimax": {
         "auth": [
             "tests/Feature/Channels/TicimaxAdapterTest.php::the_envelope_carries_the_auth_code_and_all_filters",

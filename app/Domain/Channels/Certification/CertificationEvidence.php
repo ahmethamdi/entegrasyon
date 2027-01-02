@@ -78,6 +78,16 @@ final class CertificationEvidence
                 'note' => 'Yazılmadı (docs/PTTAVM-API-NOTLARI.md): SOAP UpdateProductsV3 işleminin yeni ürün açtığı doğrulanamadı; yeni REST belgesi erişime kapalı.',
             ],
             [
+                'channel' => 'temu',
+                'capability' => ChannelCapability::PUBLISHING,
+                'note' => 'Yeni ürün bütün varyantlarıyla açılır, ad/açıklama/görsel güncellenir (docs/TEMU-API-NOTLARI.md). Temu\'da var olan ürüne varyant ekleme yazılmadı; gerekçeli reddedilir.',
+            ],
+            [
+                'channel' => 'temu',
+                'capability' => ChannelCapability::RETURN,
+                'note' => 'Yalnız paketi satıcıya ulaşan iade stoğa eklenir (docs/TEMU-API-NOTLARI.md); yalnız para iadesi stok hareketi üretmez.',
+            ],
+            [
                 'channel' => 'pazarama',
                 'capability' => ChannelCapability::PUBLISHING,
                 'note' => 'Yalnız yeni ürün açma: belgede ürün içeriği güncelleme ucu yok (docs/YENI-KANALLAR-API-NOTLARI.md); güncelleme gerekçeli reddedilir.',
