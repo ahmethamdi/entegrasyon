@@ -59,14 +59,16 @@ final class ShippingSettingsController extends Controller
                         'type' => $f['type'],
                         'required' => $f['required'],
                         'help' => $f['help'] ?? null,
+                        'options' => $f['options'] ?? null,
                     ], $fields),
+                    'hint' => CarrierFormFields::hint($provider),
                     'account' => $a === null ? null : [
                         'status' => $a->status,
                         'environment' => $a->environment,
-                        'username' => '•••'.mb_substr($a->username(), -3),
+                        'username' => $a->username() === '' ? null : '•••'.mb_substr($a->username(), -3),
                         'details' => array_values(array_filter(array_map(
                             fn (array $f): ?array => $f['public'] && $a->credential($f['name']) !== null
-                                ? ['label' => $f['label'], 'value' => $a->credential($f['name'])]
+                                ? ['label' => $f['label'], 'value' => $f['options'][$a->credential($f['name'])] ?? $a->credential($f['name'])]
                                 : null,
                             $fields,
                         ))),
@@ -92,19 +94,23 @@ final class ShippingSettingsController extends Controller
         foreach (CarrierFormFields::for($provider) as $field) {
             $value = $data[$field['name']] ?? null;
 
-            if (in_array($field['name'], ['username', 'password'], true) || ! is_string($value) || trim($value) === '') {
+            if (in_array($field['name'], ['username', 'password'], true) || ! is_scalar($value) || trim((string) $value) === '') {
                 continue;
             }
 
-            $extra[$field['name']] = $field['name'] === 'company_code' ? strtoupper(trim($value)) : trim($value);
+            $extra[$field['name']] = $field['name'] === 'company_code' ? strtoupper(trim((string) $value)) : trim((string) $value);
         }
 
         try {
-            $connect->run($provider, $base['environment'], trim((string) $data['username']), (string) $data['password'], $extra);
+            $connect->run($provider, $base['environment'], trim((string) ($data['username'] ?? '')), (string) $data['password'], $extra);
         } catch (CarrierException $e) {
-            $message = $e->class === ErrorClass::AUTHENTICATION
-                ? __('Kargo firması kullanıcı adı/şifreyi reddetti. Web servis bilgilerinizi kargo şubenizden ya da müşteri temsilcinizden alın.')
-                : __('Kargo firmasına şu an ulaşılamadı; biraz sonra yeniden deneyin.');
+            $message = match (true) {
+                $e->class === ErrorClass::AUTHENTICATION && $provider === CarrierAccount::PROVIDER_GELIVER => __('Geliver API anahtarını reddetti. Anahtarı Geliver panelinden yeniden alın.'),
+                $e->class === ErrorClass::AUTHENTICATION => __('Kargo firması kullanıcı adı/şifreyi reddetti. Web servis bilgilerinizi kargo şubenizden ya da müşteri temsilcinizden alın.'),
+                // Hesaptaki eksik (ör. gönderici adresi yok) satıcının düzelteceği şeydir.
+                $e->class === ErrorClass::VALIDATION => __($e->getMessage()),
+                default => __('Kargo firmasına şu an ulaşılamadı; biraz sonra yeniden deneyin.'),
+            };
 
             return back()->withErrors(['carrier_'.$provider => $message]);
         }

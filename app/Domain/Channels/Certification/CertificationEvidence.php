@@ -92,6 +92,16 @@ final class CertificationEvidence
                 'capability' => ChannelCapability::PUBLISHING,
                 'note' => 'Yalnız yeni ürün açma: belgede ürün içeriği güncelleme ucu yok (docs/YENI-KANALLAR-API-NOTLARI.md); güncelleme gerekçeli reddedilir.',
             ],
+            [
+                'channel' => 'ideasoft',
+                'capability' => ChannelCapability::PUBLISHING,
+                'note' => 'Bilinçli yazılmadı (docs/IDEASOFT-API-NOTLARI.md §7): zorunlu alan listesi belgede yok ve ürün KDV oranı istiyor; 34Pazar KDV oranını bilmiyor.',
+            ],
+            [
+                'channel' => 'tsoft',
+                'capability' => ChannelCapability::PUBLISHING,
+                'note' => 'Yalnız tek varyantlı ürün açılır (docs/TSOFT-API-NOTLARI.md §6): varyantlı ürün mağazanın seçenek değeri kimliklerini istiyor.',
+            ],
         ];
     }
 
@@ -107,6 +117,7 @@ final class CertificationEvidence
             ['service' => 'Aras Kargo', 'status' => CertificationStatus::SANDBOX_VERIFIED, 'date' => '2026-10-23', 'evidence' => 'Gerçek kodla herkese açık test sunucusunda: doğrula / aç + etiket / tekrar aynı no / iptal ×2. Doğrulanmadı: canlıda PDF etiket, desi.'],
             ['service' => 'HepsiJet', 'status' => CertificationStatus::MOCK_TESTED, 'date' => '2026-11-13', 'evidence' => 'YALNIZ SAHTE TEST: HepsiJet partner belgesindeki (v1.9.2/v2.1) örnek yanıtlarla Http::fake — token / aç + ZPL / BARCODE_EXIST / takip durumları / iptal. Test ya da canlı sunucuda HİÇ denenmedi; yeni bağlantıya varsayılan kapalı (CARRIERS_UNVERIFIED_ENABLED).'],
             ['service' => 'MNG Kargo', 'status' => CertificationStatus::MOCK_TESTED, 'date' => '2026-11-13', 'evidence' => 'YALNIZ SAHTE TEST: MNG API Zone resmî Swagger örnek yanıtlarıyla Http::fake — token / CBS il-ilçe kodu / createOrder + createbarcode / 3002 tekrar (açık kaynak notu) / durum kodları 1–8 / iptal. Sandbox ya da canlıda HİÇ denenmedi; platform anahtarı yok, yeni bağlantıya kapalı.'],
+            ['service' => 'Geliver', 'status' => CertificationStatus::MOCK_TESTED, 'date' => '2027-01-02', 'evidence' => 'YALNIZ SAHTE TEST: docs.geliver.io örnek yanıtlarıyla Http::fake — anahtar / etiket satın alma / önce sor (çift etiket yok) / takip / iptal. Gerçek hesapla ya da test gönderisiyle HİÇ denenmedi; yeni bağlantıya kapalı (CARRIERS_UNVERIFIED_ENABLED).'],
             ['service' => 'Logo ERP', 'status' => CertificationStatus::MOCK_TESTED, 'date' => '2026-11-13', 'evidence' => 'YALNIZ SAHTE TEST: Logo Objects REST belgesindeki (docs.logo.com.tr arşivi) token ve salesOrders örnekleriyle Http::fake — token / satış siparişi / 401 tazeleme / SSRF süzgeci. Gerçek Logo kurulumunda HİÇ denenmedi; çözüm ortağı ClientID yok, yeni bağlantıya kapalı.'],
             ['service' => 'Mikro ERP', 'status' => CertificationStatus::MOCK_TESTED, 'date' => '2026-11-13', 'evidence' => 'YALNIZ SAHTE TEST: apidocs.mikro.com.tr örnek yanıt modelleriyle Http::fake — MD5(tarih şifre) / CariListesiV3 doğrulama / SiparisKaydetV2 / Geçersiz ApiKey, Şifre Hatalı, satır hatası. Gerçek Mikro kurulumunda HİÇ denenmedi; yeni bağlantıya kapalı.'],
             ['service' => 'Nilvera e-fatura', 'status' => CertificationStatus::MOCK_TESTED, 'date' => '2026-10-24', 'evidence' => 'Belgedeki örnek yanıtlarla sahte testler; gerçek hesap/test ortamında denenmedi.'],

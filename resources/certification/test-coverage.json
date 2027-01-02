@@ -169,6 +169,33 @@
             "tests/Feature/Channels/HepsiburadaAdapterTest.php::remote_stock_and_price_are_read_by_hb_sku"
         ]
     },
+    "ideasoft": {
+        "auth": [
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::health_check_reads_products_and_orders_with_the_bearer_token",
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::a_missing_order_permission_is_unhealthy",
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::without_an_access_token_nothing_is_sent"
+        ],
+        "inventory": [
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::stock_is_pushed_as_an_absolute_value_and_nothing_else",
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::a_wiped_sku_in_the_response_stops_the_push"
+        ],
+        "order_import": [
+            "tests/Feature/Orders/IdeasoftOrderSliceTest.php::personal_data_never_leaves_the_adapter"
+        ],
+        "price": [
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::prices_follow_the_tax_mode_of_the_product",
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::tax_inclusive_products_get_the_gross_price",
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::a_product_in_another_currency_is_not_repriced"
+        ],
+        "product_import": [
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::products_are_imported_with_gross_prices",
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::a_full_page_continues_after_the_last_id",
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::an_unexpected_body_is_not_an_empty_catalog"
+        ],
+        "reconciliation": [
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::inventory_and_prices_are_read_by_id"
+        ]
+    },
     "idefix": {
         "auth": [
             "tests/Feature/Channels/IdefixAdapterTest.php::errors_are_classified_and_server_errors_raised"
@@ -556,13 +583,15 @@
             "tests/Feature/Channels/TrendyolInventoryPricingTest.php::prices_are_pushed_as_absolute_values_without_quantity",
             "tests/Feature/Channels/TrendyolInventoryPricingTest.php::missing_compare_at_price_falls_back_to_sale_price",
             "tests/Feature/Channels/TrendyolInventoryPricingTest.php::empty_price_batch_makes_no_call",
-            "tests/Feature/Channels/TrendyolInventoryPricingTest.php::failed_price_push_raises_instead_of_returning_failure"
+            "tests/Feature/Channels/TrendyolInventoryPricingTest.php::failed_price_push_raises_instead_of_returning_failure",
+            "tests/Feature/Channels/TrendyolStorefrontAndExportTest.php::every_storefront_request_carries_the_header_except_the_shared_taxonomy"
         ],
         "product_import": [
             "tests/Feature/Channels/TrendyolCatalogImportTest.php::variants_become_products_keyed_by_barcode_and_archived_ones_are_skipped",
             "tests/Feature/Channels/TrendyolCatalogImportTest.php::variant_attributes_become_options_and_siblings_share_the_content_id",
             "tests/Feature/Channels/TrendyolCatalogImportTest.php::the_sellers_own_stock_code_wins_over_the_barcode",
-            "tests/Feature/Channels/TrendyolCatalogImportTest.php::pages_are_walked_by_page_number_until_the_last_one"
+            "tests/Feature/Channels/TrendyolCatalogImportTest.php::pages_are_walked_by_page_number_until_the_last_one",
+            "tests/Feature/Channels/TrendyolStorefrontAndExportTest.php::an_existing_connection_sends_no_storefront_header_and_stays_in_lira"
         ],
         "publishing": [
             "tests/Feature/Channels/TrendyolCatalogTest.php::the_payload_is_mapped_to_the_channel_format",
@@ -583,6 +612,49 @@
             "tests/Feature/Channels/TrendyolInventoryPricingTest.php::remote_reads_are_chunked_by_fifty_barcodes",
             "tests/Feature/Channels/TrendyolInventoryPricingTest.php::fetch_inventory_makes_no_call_without_external_ids",
             "tests/Feature/Channels/TrendyolInventoryPricingTest.php::failed_fetch_inventory_raises_instead_of_returning_empty"
+        ]
+    },
+    "tsoft": {
+        "auth": [
+            "tests/Feature/Channels/TsoftAdapterTest.php::health_check_reads_every_resource_the_sync_needs",
+            "tests/Feature/Channels/TsoftAdapterTest.php::a_missing_scope_is_named",
+            "tests/Feature/Channels/TsoftAdapterTest.php::a_blocked_ip_address_is_explained",
+            "tests/Feature/Channels/TsoftAdapterTest.php::without_an_access_token_nothing_is_sent"
+        ],
+        "error_recovery": [
+            "tests/Feature/Channels/TsoftAdapterTest.php::a_temporary_row_error_is_retried",
+            "tests/Feature/Channels/TsoftAdapterTest.php::a_concurrent_status_change_is_a_conflict"
+        ],
+        "inventory": [
+            "tests/Feature/Channels/TsoftAdapterTest.php::stock_is_written_to_the_main_warehouse_and_failures_stay_with_their_item",
+            "tests/Feature/Channels/TsoftAdapterTest.php::a_row_without_a_result_is_not_a_success",
+            "tests/Feature/Channels/TsoftAdapterTest.php::a_temporary_row_error_is_retried"
+        ],
+        "order_import": [
+            "tests/Feature/Orders/TsoftOrderSliceTest.php::both_passes_are_sent_in_the_store_time_zone",
+            "tests/Feature/Orders/TsoftOrderSliceTest.php::personal_data_never_leaves_the_adapter"
+        ],
+        "price": [
+            "tests/Feature/Channels/TsoftAdapterTest.php::prices_are_written_net_with_the_products_own_tax_rate",
+            "tests/Feature/Channels/TsoftAdapterTest.php::a_product_in_another_currency_is_not_repriced"
+        ],
+        "product_import": [
+            "tests/Feature/Channels/TsoftAdapterTest.php::a_redirect_is_an_error",
+            "tests/Feature/Channels/TsoftAdapterTest.php::each_variant_is_imported_and_the_parent_is_not",
+            "tests/Feature/Channels/TsoftAdapterTest.php::the_last_page_ends_the_import",
+            "tests/Feature/Channels/TsoftAdapterTest.php::an_unknown_currency_leaves_the_price_empty",
+            "tests/Feature/Channels/TsoftAdapterTest.php::an_unexpected_body_is_not_an_empty_catalog"
+        ],
+        "publishing": [
+            "tests/Feature/Channels/TsoftAdapterTest.php::a_product_is_created_with_an_idempotency_key",
+            "tests/Feature/Channels/TsoftAdapterTest.php::a_product_is_not_created_in_a_store_with_another_currency",
+            "tests/Feature/Channels/TsoftAdapterTest.php::a_product_with_variants_is_not_split_into_copies",
+            "tests/Feature/Channels/TsoftAdapterTest.php::a_failed_image_job_does_not_lose_the_created_product",
+            "tests/Feature/Channels/TsoftAdapterTest.php::an_update_touches_only_the_content"
+        ],
+        "reconciliation": [
+            "tests/Feature/Channels/TsoftAdapterTest.php::remote_values_are_read_by_product_and_variant",
+            "tests/Feature/Channels/TsoftAdapterTest.php::listings_without_an_identity_are_not_queried"
         ]
     },
     "woocommerce": {

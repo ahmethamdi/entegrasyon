@@ -7,6 +7,7 @@ namespace App\Domain\Shipping\Support;
 use App\Domain\Shipping\Contracts\Carrier;
 use App\Domain\Shipping\Models\CarrierAccount;
 use App\Domain\Shipping\Providers\Aras\ArasCarrier;
+use App\Domain\Shipping\Providers\Geliver\GeliverCarrier;
 use App\Domain\Shipping\Providers\Hepsijet\HepsijetCarrier;
 use App\Domain\Shipping\Providers\Mng\MngApp;
 use App\Domain\Shipping\Providers\Mng\MngCarrier;
@@ -22,6 +23,7 @@ final class Carriers
         CarrierAccount::PROVIDER_ARAS => ArasCarrier::class,
         CarrierAccount::PROVIDER_HEPSIJET => HepsijetCarrier::class,
         CarrierAccount::PROVIDER_MNG => MngCarrier::class,
+        CarrierAccount::PROVIDER_GELIVER => GeliverCarrier::class,
     ];
 
     public function for(string $provider): Carrier

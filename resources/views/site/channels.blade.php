@@ -41,7 +41,7 @@
         'shipment' => $t('Kargo', 'Tracking', 'Versand'),
     ];
 
-    $carrierNames = ['yurtici' => 'Yurtiçi Kargo', 'aras' => 'Aras Kargo', 'hepsijet' => 'HepsiJet', 'mng' => 'MNG Kargo'];
+    $carrierNames = ['yurtici' => 'Yurtiçi Kargo', 'aras' => 'Aras Kargo', 'hepsijet' => 'HepsiJet', 'mng' => 'MNG Kargo', 'geliver' => 'Geliver'];
     $firms = [];
     foreach (\App\Domain\Shipping\Support\Carriers::offered() as $code) {
         if (isset($carrierNames[$code])) {

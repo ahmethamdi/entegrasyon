@@ -10,6 +10,7 @@ use App\Domain\Channels\Adapters\Ciceksepeti\CiceksepetiAdapter;
 use App\Domain\Channels\Adapters\Ebay\EbayAdapter;
 use App\Domain\Channels\Adapters\Etsy\EtsyApp;
 use App\Domain\Channels\Adapters\Hepsiburada\HepsiburadaAdapter;
+use App\Domain\Channels\Adapters\Ideasoft\IdeasoftAdapter;
 use App\Domain\Channels\Adapters\Idefix\IdefixAdapter;
 use App\Domain\Channels\Adapters\Ikas\IkasAdapter;
 use App\Domain\Channels\Adapters\Kaufland\KauflandAdapter;
@@ -23,6 +24,8 @@ use App\Domain\Channels\Adapters\Shopify\ShopifyAuth;
 use App\Domain\Channels\Adapters\Temu\TemuAdapter;
 use App\Domain\Channels\Adapters\Ticimax\TicimaxAdapter;
 use App\Domain\Channels\Adapters\Trendyol\TrendyolAdapter;
+use App\Domain\Channels\Adapters\Trendyol\TrendyolStorefront;
+use App\Domain\Channels\Adapters\Tsoft\TsoftAdapter;
 use InvalidArgumentException;
 
 /**
@@ -99,6 +102,7 @@ final class ChannelConnectForm
      *     help?: string,
      *     steps?: list<string>,
      *     post_connect?: bool,
+     *     callback_route?: string,
      *     writes_on_connect?: bool,
      *     install_only?: bool,
      *     wizard_route?: string,
@@ -184,6 +188,17 @@ final class ChannelConnectForm
                     'rules' => ['regex:/^[0-9]+$/'],
                     'hint' => 'Boş bırakırsan Trendyol\'daki varsayılan iade adresin kullanılır.',
                 ],
+                [
+                    'name' => TrendyolAdapter::STOREFRONT_KEY,
+                    'label' => 'Ülke mağazası kodu (isteğe bağlı)',
+                    'placeholder' => '',
+                    'optional' => true,
+                    'rules' => [TrendyolStorefront::RULE],
+                    'hint' => 'Türkiye mağazası için boş bırak. Yurt dışı mağazası: SA, AE, KW, RO, DE, GR, SK ya da CZ. '
+                        .'Her ülke ayrı bir bağlantıdır; fiyat o ülkenin para biriminde girilir.',
+                    // Gerçek hesapta denenene kadar formda görünmez.
+                    'enabled_by' => 'services.trendyol.storefronts',
+                ],
             ],
             // ⚠️ HESAP KİMLİĞİ SATICI ID'SİDİR — MAĞAZA ADRESİ SORULMAZ.
             //
@@ -195,6 +210,9 @@ final class ChannelConnectForm
             // Woo ayrıştırıcısından geçip sonuna `/wp-json/wc/v3`
             // ekleniyordu — panelden bağlanan Trendyol hiç çalışamazdı.
             'account' => TrendyolAdapter::SELLER_ID_KEY,
+            // Aynı satıcı ID'si birden çok ülkede geçerlidir; kod kimliğe
+            // eklenmeseydi ikinci ülke birincinin anahtarını ve ayarını ezerdi.
+            'account_suffix' => TrendyolAdapter::STOREFRONT_KEY,
             'oauth' => false,
             'help' => 'Trendyol Satıcı Paneli → Hesap Bilgilerim → Entegrasyon '
                 .'Bilgileri altındaki API anahtarı, gizli anahtar ve satıcı ID.',
@@ -297,6 +315,100 @@ final class ChannelConnectForm
             'help' => 'ikas panelinde Uygulamalar → Uygulamalarım → Özel Uygulamalar → '
                 .'Standart Uygulama ile bir uygulama oluştur; ürün, sipariş ve stok için '
                 .'okuma/yazma izni ver. Çıkan Client ID ve Client Secret\'ı buraya yapıştır.',
+        ],
+
+        'ideasoft' => [
+            // MAĞAZANIN KENDİ API KAYDI (OAuth 2, 2 Oca 2027): çift kasaya
+            // gider, erişim anahtarını `IdeasoftOAuthController` alır.
+            'secrets' => [
+                [
+                    'name' => IdeasoftAdapter::CLIENT_ID_SECRET,
+                    'label' => 'Client ID',
+                    'placeholder' => '',
+                ],
+                [
+                    'name' => IdeasoftAdapter::CLIENT_SECRET_SECRET,
+                    'label' => 'Client Secret',
+                    'placeholder' => '',
+                    'masked' => true,
+                ],
+            ],
+            'identity' => [
+                [
+                    'name' => IdeasoftAdapter::DOMAIN_KEY,
+                    'label' => 'Mağaza alan adı',
+                    'placeholder' => 'magazam.myideasoft.com',
+                    // Değer istek ADRESİNE girer; yalnız alan adı.
+                    'rules' => ['regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i'],
+                    'hint' => 'Mağazanın açıldığı alan adı, https:// olmadan.',
+                ],
+                [
+                    'name' => IdeasoftAdapter::CURRENCY_KEY,
+                    'label' => 'Mağaza para birimi (isteğe bağlı)',
+                    'placeholder' => IdeasoftAdapter::DEFAULT_CURRENCY,
+                    'optional' => true,
+                    'rules' => ['in:TRY,EUR,USD,GBP'],
+                    'hint' => 'Boş bırakırsan TRY. Fiyatlar bu para birimiyle gönderilir.',
+                ],
+            ],
+            'account' => IdeasoftAdapter::DOMAIN_KEY,
+            'oauth' => true,
+            'help' => 'IdeaSoft panelinde mağazan için bir API kaydı açarsın, sonra IdeaSoft\'un onay ekranında izin verirsin.',
+            // `:callback` ekranda bu rotanın tam adresiyle dolar.
+            'callback_route' => 'channels.ideasoft.callback',
+            'steps' => [
+                'IdeaSoft panelinde Entegrasyonlar → API → Ekle\'ye gir.',
+                'Redirect URL alanına şunu aynen yapıştır: :callback',
+                'Ürün, sipariş ve kargo firması okuma ile ürün ve sipariş güncelleme izinlerini seçip kaydet.',
+                'Çıkan Client ID ve Client Secret\'ı mağaza alan adınla birlikte aşağıdaki forma gir; açılan IdeaSoft sayfasında izin ver.',
+            ],
+        ],
+
+        'tsoft' => [
+            // MAĞAZAYA ÖZEL ANAHTAR (2 Oca 2027): çift kasaya gider, 24
+            // saatlik erişim anahtarı bağlanırken alınır (`token_exchange`).
+            'secrets' => [
+                [
+                    'name' => TsoftAdapter::CLIENT_ID_SECRET,
+                    'label' => 'Client ID',
+                    'placeholder' => '',
+                ],
+                [
+                    'name' => TsoftAdapter::CLIENT_SECRET_SECRET,
+                    'label' => 'Client Secret',
+                    'placeholder' => '',
+                    'masked' => true,
+                    'hint' => 'T-Soft bu değeri yalnız bir kez gösterir. Kaybettiysen yeni bir anahtar oluştur.',
+                ],
+            ],
+            'identity' => [
+                [
+                    'name' => TsoftAdapter::DOMAIN_KEY,
+                    'label' => 'Mağaza alan adı',
+                    'placeholder' => 'magazam.tsoft.biz',
+                    // Değer istek ADRESİNE girer; yalnız alan adı.
+                    'rules' => ['regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i'],
+                    'hint' => 'Mağazanın açıldığı alan adı, https:// olmadan.',
+                ],
+                [
+                    'name' => TsoftAdapter::CURRENCY_KEY,
+                    'label' => 'Mağaza para birimi (isteğe bağlı)',
+                    'placeholder' => TsoftAdapter::DEFAULT_CURRENCY,
+                    'optional' => true,
+                    'rules' => ['in:TRY,EUR,USD,GBP'],
+                    'hint' => 'Boş bırakırsan TRY. Fiyatlar bu para birimiyle gönderilir.',
+                ],
+            ],
+            'account' => TsoftAdapter::DOMAIN_KEY,
+            'oauth' => false,
+            'token_exchange' => true,
+            'help' => 'T-Soft panelinde mağazana özel bir API anahtarı oluşturursun. T-Soft anahtarı yalnız izin verdiğin IP adreslerinden kabul eder; 34Pazar sunucusunun adresini destek ekibimizden al.',
+            'steps' => [
+                'T-Soft panelinde Ayarlar → Kullanıcılar ve İzinler → API Erişimi sayfasında yeni anahtar oluştur; Client ID ve Client Secret\'ı kopyala.',
+                'Anahtarın "Ağ kısıtı" kartına 34Pazar sunucusunun IP adresini ekle.',
+                'Kapsamları seç: ürün okuma ve yazma, ürün fiyatı yazma, stok okuma ve yazma, sipariş okuma, sipariş durumu yazma, kargo okuma.',
+                'Değerleri mağaza alan adınla birlikte aşağıdaki forma gir. Bağlandıktan sonra ayarlardan iptal ve kargo durumlarını seç.',
+            ],
         ],
 
         'ticimax' => [
@@ -851,11 +963,17 @@ final class ChannelConnectForm
     /**
      * `settings` kolonuna yazılacak alanlar — SIR DEĞİL, KİMLİK.
      *
+     * `enabled_by` taşıyan alan, o yapılandırma açılana kadar YOKTUR: formda
+     * görünmez ve doğrudan POST edilse de doğrulamadan geçip yazılmaz.
+     *
      * @return array<int, array<string, mixed>>
      */
     public static function identityFields(string $channelTypeCode): array
     {
-        return self::definition($channelTypeCode)['identity'];
+        return array_values(array_filter(
+            self::definition($channelTypeCode)['identity'],
+            static fn (array $field): bool => ! isset($field['enabled_by']) || (bool) config($field['enabled_by'], false),
+        ));
     }
 
     /** Kaydettikten sonra kanalın yetkilendirme ekranına gidilir mi? */
@@ -912,6 +1030,27 @@ final class ChannelConnectForm
     public static function accountField(string $channelTypeCode): ?string
     {
         return self::definition($channelTypeCode)['account'] ?? null;
+    }
+
+    /**
+     * Form alanlarından hesap kimliği; kimlik adresten türüyorsa null.
+     *
+     * `account_suffix` alanı doluysa kimliğe eklenir (`123456:SA`): aynı
+     * satıcı numarası birden çok mağazada geçerli olan kanallar için.
+     *
+     * @param  array<string, mixed>  $fields
+     */
+    public static function accountIdFrom(string $channelTypeCode, array $fields): ?string
+    {
+        $accountField = self::accountField($channelTypeCode);
+
+        if ($accountField === null) {
+            return null;
+        }
+
+        $suffix = trim((string) ($fields[self::definition($channelTypeCode)['account_suffix'] ?? ''] ?? ''));
+
+        return ((string) $fields[$accountField]).($suffix === '' ? '' : ":{$suffix}");
     }
 
     /** Form mağaza adresi soruyor mu? Hesap kimliği bir alandan geliyorsa hayır. */
@@ -1022,7 +1161,7 @@ final class ChannelConnectForm
         // Anahtar Türkçe metnin kendisidir (`lang/en.json`).
         $forScreen = static fn (array $fields): array => array_map(
             static function (array $field): array {
-                $field = array_diff_key($field, ['rules' => true]);
+                $field = array_diff_key($field, ['rules' => true, 'enabled_by' => true]);
 
                 foreach (['label', 'hint', 'placeholder'] as $key) {
                     if (isset($field[$key]) && $field[$key] !== '') {
@@ -1037,12 +1176,16 @@ final class ChannelConnectForm
 
         $help = self::help($channelTypeCode);
 
+        // Satıcının kendi panelinde kaydettiği dönüş adresi (IdeaSoft).
+        $callbackRoute = self::definition($channelTypeCode)['callback_route'] ?? null;
+        $stepValues = $callbackRoute !== null ? ['callback' => route($callbackRoute)] : [];
+
         return [
             'secretFields' => $forScreen(self::secretFields($channelTypeCode)),
             'identityFields' => $forScreen(self::identityFields($channelTypeCode)),
             'oauth' => self::usesOauth($channelTypeCode),
             'help' => $help !== null ? __($help) : null,
-            'steps' => array_map(static fn (string $step): string => __($step), self::steps($channelTypeCode)),
+            'steps' => array_map(static fn (string $step): string => __($step, $stepValues), self::steps($channelTypeCode)),
             'writesOnConnect' => (self::definition($channelTypeCode)['writes_on_connect'] ?? false) === true,
             'asksStoreUrl' => self::asksStoreUrl($channelTypeCode),
             // Uygulaması sunucuda tanımsız kanal formu göstermez; ekran

@@ -169,6 +169,7 @@ final class RequestCarrierShipment
             'carrier_status_text' => null,
             'tracking_number' => null,
             'tracking_url' => null,
+            'carrier_name' => null,
             'package_count' => 1,
             'label_zpl' => null,
             'label_pdf' => null,

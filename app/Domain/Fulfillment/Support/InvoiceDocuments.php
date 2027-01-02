@@ -68,6 +68,10 @@ final class InvoiceDocuments
             return self::toDecision(self::status($order->invoice));
         }
 
+        if ($order->isExport()) {
+            return ItemDecision::actionRequired(FulfillmentReason::EXPORT_INVOICE_MANUAL);
+        }
+
         $class = $order->connection?->channelType?->adapter_class;
 
         if (! is_string($class) || ! is_subclass_of($class, SupportsInvoiceData::class)) {

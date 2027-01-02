@@ -84,6 +84,14 @@ final readonly class RemoteProduct
          * @var array<string, string>
          */
         public array $options = [],
+        /**
+         * Aynı SKU'lu mevcut ürünün fiyatını ve metnini günceller mi?
+         *
+         * `false`: kanalın İKİNCİL mağazasıdır (başka ülke, başka para
+         * birimi ve dil). Güncelleseydi 99 SAR'lık fiyat katalogdaki TL
+         * ürüne 99 diye yazılır ve bütün kanallara yayılırdı.
+         */
+        public bool $overwritesExisting = true,
     ) {}
 
     /**

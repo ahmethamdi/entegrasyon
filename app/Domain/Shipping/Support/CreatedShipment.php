@@ -11,6 +11,8 @@ namespace App\Domain\Shipping\Support;
  * gönderiyi açarken vermiyorsa (Yurtiçi — kargo şubede işlem görünce
  * oluşur) null'dır. `labelZpl`/`labelPdf` firmanın verdiği belgedir;
  * vermiyorsa (Yurtiçi) etiketi biz üretiriz.
+ *
+ * `carrierName` yalnız toplayıcıda (Geliver) doludur: paketi taşıyan firma.
  */
 final readonly class CreatedShipment
 {
@@ -18,5 +20,6 @@ final readonly class CreatedShipment
         public ?string $trackingNumber = null,
         public ?string $labelZpl = null,
         public ?string $labelPdf = null,
+        public ?string $carrierName = null,
     ) {}
 }

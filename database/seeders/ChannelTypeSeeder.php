@@ -224,6 +224,78 @@ class ChannelTypeSeeder extends Seeder
             ],
         );
 
+        // IdeaSoft — mağaza (storefront), Admin API REST + OAuth 2 (2 Oca 2027).
+        $this->upsert(
+            ['code' => 'ideasoft'],
+            [
+                'name' => 'IdeaSoft',
+                'kind' => 'storefront',
+                'adapter_class' => 'App\\Domain\\Channels\\Adapters\\Ideasoft\\IdeasoftAdapter',
+                'capabilities' => [
+                    // Ürün açma yazılmadı: zorunlu alanlar belgede yok
+                    // (docs/IDEASOFT-API-NOTLARI.md §7).
+                    'catalog' => false,
+                    'catalog_import' => true,
+                    'inventory' => true,
+                    'pricing' => true,
+                    'orders' => true,
+                    'taxonomy' => false,
+                    'approval' => false,
+                    'fulfillment' => true,
+                ],
+                'rate_limit_profile' => [
+                    'strategy' => 'fixed_window',
+                    // Belgede sayı yok ("çok fazla istek → 429").
+                    'requests_per_second' => 2,
+                    'burst_capacity' => 4,
+                    'max_concurrent' => 1,
+                    'window_seconds' => 1,
+                    'max_inventory_batch' => 1,
+                    'max_price_batch' => 1,
+                ],
+                // Webhook olay kimliği taşımıyor → yoklama.
+                'supports_webhooks' => false,
+                // ⚠️ KAPALI: gerçek mağazada denenmedi (2 Oca 2027). Açma
+                // kararı kullanıcınındır.
+                'is_active' => false,
+            ],
+        );
+
+        // T-Soft — mağaza (storefront), Admin API 2026-01, JSON:API (2 Oca 2027).
+        $this->upsert(
+            ['code' => 'tsoft'],
+            [
+                'name' => 'T-Soft',
+                'kind' => 'storefront',
+                'adapter_class' => 'App\\Domain\\Channels\\Adapters\\Tsoft\\TsoftAdapter',
+                'capabilities' => [
+                    'catalog' => true,
+                    'catalog_import' => true,
+                    'inventory' => true,
+                    'pricing' => true,
+                    'orders' => true,
+                    'taxonomy' => false,
+                    'approval' => false,
+                    'fulfillment' => true,
+                ],
+                'rate_limit_profile' => [
+                    'strategy' => 'fixed_window',
+                    // Mağaza başına dakikada 120; toplu uçlar dakikada 20.
+                    'requests_per_second' => 2,
+                    'burst_capacity' => 4,
+                    'max_concurrent' => 1,
+                    'window_seconds' => 1,
+                    'max_inventory_batch' => 100,
+                    'max_price_batch' => 100,
+                ],
+                // Webhook mağazaya özel anahtara açık değil → yoklama.
+                'supports_webhooks' => false,
+                // ⚠️ KAPALI: gerçek mağazada denenmedi (2 Oca 2027). Açma
+                // kararı kullanıcınındır.
+                'is_active' => false,
+            ],
+        );
+
         // Ticimax — mağaza (storefront), WCF/SOAP (8 Eki 2026).
         //
         // ⚠️ `is_active = false`: canlı WSDL'e göre yazıldı, gerçek mağazayla

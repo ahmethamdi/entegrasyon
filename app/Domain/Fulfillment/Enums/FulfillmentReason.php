@@ -61,6 +61,9 @@ enum FulfillmentReason: string
     /** Planın bu ayki fatura hakkı doldu — satır açılmadı. */
     case INVOICE_QUOTA_EXCEEDED = 'INVOICE_QUOTA_EXCEEDED';
 
+    /** Yurt dışı siparişi: yurt içi faturası kesilmez. */
+    case EXPORT_INVOICE_MANUAL = 'EXPORT_INVOICE_MANUAL';
+
     /** Kalem katalogdaki bir varyanta eşlenmemiş — toplama belirsiz olabilir. */
     case VARIANT_UNMATCHED = 'VARIANT_UNMATCHED';
 
@@ -99,6 +102,7 @@ enum FulfillmentReason: string
             self::INVOICE_ACCOUNT_MISSING => 'e-fatura hesabı bağlı değil.',
             self::INVOICE_BOOKS_ONLY => 'Fatura yalnız muhasebeye işlendi; indirilecek e-belge yok.',
             self::INVOICE_QUOTA_EXCEEDED => 'Bu ayki fatura kotan doldu; daha fazla fatura için planını yükselt.',
+            self::EXPORT_INVOICE_MANUAL => 'Yurt dışı siparişi; faturasını muhasebe programınızdan kesin.',
             self::VARIANT_UNMATCHED => 'Kalem katalogdaki bir varyanta eşlenmemiş; kanal verisi gösteriliyor.',
             self::CARRIER_ACCOUNT_MISSING => 'Bu kargo firması için hesap bağlı değil; Kargo ayarlarından bağlayın.',
             self::RECIPIENT_UNAVAILABLE => 'Kanal gönderilebilir bir teslimat adresi vermedi.',

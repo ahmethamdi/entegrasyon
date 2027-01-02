@@ -8,6 +8,7 @@ use App\Domain\Channels\Adapters\Ciceksepeti\CiceksepetiAdapter;
 use App\Domain\Channels\Adapters\Ebay\EbayAdapter;
 use App\Domain\Channels\Adapters\Etsy\EtsyAdapter;
 use App\Domain\Channels\Adapters\Hepsiburada\HepsiburadaAdapter;
+use App\Domain\Channels\Adapters\Ideasoft\IdeasoftAdapter;
 use App\Domain\Channels\Adapters\Ikas\IkasAdapter;
 use App\Domain\Channels\Adapters\N11\N11Adapter;
 use App\Domain\Channels\Adapters\Pazarama\PazaramaAdapter;
@@ -15,6 +16,7 @@ use App\Domain\Channels\Adapters\Shopify\ShopifyAdapter;
 use App\Domain\Channels\Adapters\Temu\TemuAdapter;
 use App\Domain\Channels\Adapters\Ticimax\TicimaxAdapter;
 use App\Domain\Channels\Adapters\Trendyol\TrendyolAdapter;
+use App\Domain\Channels\Adapters\Tsoft\TsoftAdapter;
 use App\Domain\Channels\Adapters\WooCommerce\WooCommerceAdapter;
 use App\Domain\Channels\Contracts\MapsOrderState;
 use App\Domain\Channels\Contracts\SupportsOrders;
@@ -135,6 +137,19 @@ final class ChannelOrderStateMappingTest extends TestCase
         yield 'ticimax 7 teslim' => [TicimaxAdapter::class, ['status' => 'x', 'status_code' => '7'], 'delivered', 'updated'];
         yield 'ticimax 8 iptal' => [TicimaxAdapter::class, ['status' => 'İptal edildi', 'status_code' => 8], 'cancelled', 'cancelled'];
         yield 'ticimax 9 iade → sayaçtan' => [TicimaxAdapter::class, ['status' => 'İade', 'status_code' => 9], null, 'returned'];
+
+        // IdeaSoft — `fulfilled` kargoya verildi, para iadesi durum değil.
+        yield 'ideasoft approved' => [IdeasoftAdapter::class, ['status' => 'approved', 'financial_status' => 'paid'], 'awaiting_shipment', 'created'];
+        yield 'ideasoft waiting_for_payment' => [IdeasoftAdapter::class, ['status' => 'waiting_for_payment', 'financial_status' => 'pending'], 'awaiting_payment', 'created'];
+        yield 'ideasoft fulfilled' => [IdeasoftAdapter::class, ['status' => 'fulfilled'], 'shipped'];
+        yield 'ideasoft delivered' => [IdeasoftAdapter::class, ['status' => 'delivered'], 'delivered'];
+        yield 'ideasoft refunded → değişmez' => [IdeasoftAdapter::class, ['status' => 'refunded', 'financial_status' => 'refunded'], null];
+        yield 'ideasoft mağaza durumu → değişmez' => [IdeasoftAdapter::class, ['status' => 'personal_status_1'], null];
+
+        // T-Soft — durum numarası mağazaya özel; adapter ayarla bu sözcüklere çevirir.
+        yield 'tsoft open' => [TsoftAdapter::class, ['status' => 'open'], 'awaiting_shipment', 'created'];
+        yield 'tsoft shipped' => [TsoftAdapter::class, ['status' => 'shipped'], 'shipped'];
+        yield 'tsoft delivered' => [TsoftAdapter::class, ['status' => 'delivered'], 'delivered'];
     }
 
     /** @param class-string $adapter */
