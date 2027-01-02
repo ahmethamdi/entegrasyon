@@ -28,6 +28,7 @@ const channelNames = {
     hepsiburada: 'Hepsiburada',
     ikas: 'ikas',
     ticimax: 'Ticimax',
+    prestashop: 'PrestaShop',
     n11: 'N11',
     pazarama: 'Pazarama',
     idefix: 'İdefix',

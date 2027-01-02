@@ -17,6 +17,7 @@ use App\Domain\Channels\Adapters\N11\N11Adapter;
 use App\Domain\Channels\Adapters\Otto\OttoApp;
 use App\Domain\Channels\Adapters\Pazarama\PazaramaAdapter;
 use App\Domain\Channels\Adapters\Peaksite\PeaksiteAuth;
+use App\Domain\Channels\Adapters\PrestaShop\PrestaShopAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAuth;
 use App\Domain\Channels\Adapters\Ticimax\TicimaxAdapter;
@@ -93,6 +94,7 @@ final class ChannelConnectForm
      *     secrets: array<int, array{name: string, label: string, hint?: string, masked?: bool, placeholder?: string}>,
      *     identity: array<int, array{name: string, label: string, hint?: string, placeholder?: string, rules?: list<string>, optional?: bool}>,
      *     account?: string,
+     *     api_path?: string,
      *     oauth: bool,
      *     help?: string,
      *     steps?: list<string>,
@@ -332,6 +334,56 @@ final class ChannelConnectForm
             'oauth' => false,
             'help' => 'Ticimax panelinde WS yetki kodu oluştur ve mağaza alan adınla birlikte gir. '
                 .'Web servis erişimi paketinde kapalıysa Ticimax destekten açtırman gerekir.',
+        ],
+
+        'prestashop' => [
+            // Mağaza adresi + webservice anahtarı (2 Oca 2027).
+            'api_path' => PrestaShopAdapter::API_PATH,
+            'secrets' => [
+                [
+                    'name' => PrestaShopAdapter::KEY_SECRET,
+                    'label' => 'Webservice anahtarı',
+                    'placeholder' => '',
+                    'masked' => true,
+                    'hint' => 'PrestaShop panelinde Gelişmiş Parametreler → Webservice sayfasında oluşturulan 32 karakterlik anahtar.',
+                ],
+            ],
+            'identity' => [
+                [
+                    'name' => PrestaShopAdapter::SHOP_ID_KEY,
+                    'label' => 'Mağaza kimliği (isteğe bağlı)',
+                    'placeholder' => '1',
+                    'optional' => true,
+                    'rules' => ['regex:/^[1-9][0-9]{0,8}$/'],
+                    'hint' => 'Yalnız çok mağazalı PrestaShop kurulumunda gerekir. Tek mağazan varsa boş bırak.',
+                ],
+                [
+                    'name' => PrestaShopAdapter::CANCEL_STATES_KEY,
+                    'label' => 'Ek iptal durumları (isteğe bağlı)',
+                    'placeholder' => '15,18',
+                    'optional' => true,
+                    'rules' => ['regex:/^[1-9][0-9]{0,8}( *, *[1-9][0-9]{0,8})*$/'],
+                    'hint' => 'Kendi eklediğin iptal durumlarının kimlikleri, virgülle. Yazmadığın özel durumda stok geri eklenmez.',
+                ],
+                [
+                    'name' => PrestaShopAdapter::RETURN_STATES_KEY,
+                    'label' => 'Ek iade durumları (isteğe bağlı)',
+                    'placeholder' => '19',
+                    'optional' => true,
+                    'rules' => ['regex:/^[1-9][0-9]{0,8}( *, *[1-9][0-9]{0,8})*$/'],
+                    'hint' => 'Kendi eklediğin iade durumlarının kimlikleri, virgülle. Bu durumda siparişin bütün kalemleri stoğa döner.',
+                ],
+            ],
+            'oauth' => false,
+            'help' => 'PrestaShop panelinde webservice\'i aç, bir anahtar oluştur ve mağaza adresinle birlikte gir. Mağaza https ile açılmalı.',
+            'steps' => [
+                'PrestaShop panelinde Gelişmiş Parametreler → Webservice sayfasını aç ve webservice\'i etkinleştir.',
+                'Yeni anahtar ekle ve "Oluştur" ile 32 karakterlik anahtarı üret.',
+                'Görüntüleme (GET) izni ver: configurations, currencies, products, combinations, product_options, product_option_values, stock_availables, orders, order_states, order_carriers, carriers.',
+                'Değiştirme (PUT) izni ver: products, combinations, stock_availables, order_carriers. Ekleme (POST) izni ver: order_histories.',
+                'PrestaShop 8 ve sonrasında products, combinations ve order_carriers için PATCH iznini de işaretle; fiyat yazarken ürünün öteki alanlarına dokunulmaz.',
+                'Anahtarı kaydet ve buraya yapıştır.',
+            ],
         ],
 
         'n11' => [
@@ -807,6 +859,17 @@ final class ChannelConnectForm
     {
         return self::isDefined($channelTypeCode)
             && (self::definition($channelTypeCode)['post_connect'] ?? false) === true;
+    }
+
+    /**
+     * Mağaza adresine eklenen API kökü (`StoreUrl`).
+     *
+     * Bağlama ve kota kontrolü AYNI kökü kullanır: biri `/api`'yi atıp öteki
+     * atmasaydı aynı mağaza iki farklı hesap kimliği üretirdi.
+     */
+    public static function apiPath(string $channelTypeCode): string
+    {
+        return self::CHANNELS[$channelTypeCode]['api_path'] ?? '/wp-json/wc/v3';
     }
 
     /**

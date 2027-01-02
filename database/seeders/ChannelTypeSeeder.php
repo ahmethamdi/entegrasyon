@@ -262,6 +262,41 @@ class ChannelTypeSeeder extends Seeder
             ],
         );
 
+        // PrestaShop — mağaza (storefront), Webservice XML/JSON (2 Oca 2027).
+        //
+        // ⚠️ `is_active = false` ve `UNVERIFIED_CODES`'ta YOK: gerçek mağazayla
+        // sınanmadı, açma kararı kullanıcınındır.
+        $this->upsert(
+            ['code' => 'prestashop'],
+            [
+                'name' => 'PrestaShop',
+                'kind' => 'storefront',
+                'adapter_class' => 'App\\Domain\\Channels\\Adapters\\PrestaShop\\PrestaShopAdapter',
+                'capabilities' => [
+                    'catalog' => false,
+                    'catalog_import' => true,
+                    'inventory' => true,
+                    'pricing' => true,
+                    'orders' => true,
+                    'taxonomy' => false,
+                    'approval' => false,
+                    'fulfillment' => true,
+                ],
+                'rate_limit_profile' => [
+                    'strategy' => 'fixed_window',
+                    // Sınır yok; servis mağazanın KENDİ sunucusunda.
+                    'requests_per_second' => 2,
+                    'burst_capacity' => 4,
+                    'max_concurrent' => 1,
+                    'window_seconds' => 1,
+                    'max_inventory_batch' => 20,
+                    'max_price_batch' => 10,
+                ],
+                'supports_webhooks' => false,
+                'is_active' => false,
+            ],
+        );
+
         // N11 — pazaryeri (marketplace), REST + iade için tek SOAP (8 Eki 2026).
         //
         // ⚠️ `is_active = false`: resmi dokümana (developer.n11.com) ve canlı

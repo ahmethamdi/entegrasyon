@@ -83,7 +83,7 @@ final class ConnectChannel
             $account = trim($accountId);
             $baseUrl = [];
         } else {
-            $url = StoreUrl::parse($storeUrl ?? '');
+            $url = StoreUrl::parse($storeUrl ?? '', ChannelConnectForm::apiPath($channelTypeCode));
             $account = $url->host;
             $baseUrl = ['base_url' => $url->baseUrl];
         }

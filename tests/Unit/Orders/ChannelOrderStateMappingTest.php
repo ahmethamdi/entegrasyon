@@ -11,6 +11,7 @@ use App\Domain\Channels\Adapters\Hepsiburada\HepsiburadaAdapter;
 use App\Domain\Channels\Adapters\Ikas\IkasAdapter;
 use App\Domain\Channels\Adapters\N11\N11Adapter;
 use App\Domain\Channels\Adapters\Pazarama\PazaramaAdapter;
+use App\Domain\Channels\Adapters\PrestaShop\PrestaShopAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAdapter;
 use App\Domain\Channels\Adapters\Ticimax\TicimaxAdapter;
 use App\Domain\Channels\Adapters\Trendyol\TrendyolAdapter;
@@ -127,6 +128,10 @@ final class ChannelOrderStateMappingTest extends TestCase
         yield 'ticimax 7 teslim' => [TicimaxAdapter::class, ['status' => 'x', 'status_code' => '7'], 'delivered', 'updated'];
         yield 'ticimax 8 iptal' => [TicimaxAdapter::class, ['status' => 'İptal edildi', 'status_code' => 8], 'cancelled', 'cancelled'];
         yield 'ticimax 9 iade → sayaçtan' => [TicimaxAdapter::class, ['status' => 'İade', 'status_code' => 9], null, 'returned'];
+
+        // PrestaShop — durum kaydı mağazanındır; anlam yoklamada çözülür
+        yield 'prestashop kargoda' => [PrestaShopAdapter::class, ['status' => 'Yolda', 'canonical' => 'shipped'], 'shipped'];
+        yield 'prestashop bilinmeyen → değişmez' => [PrestaShopAdapter::class, ['status' => 'cancelled', 'canonical' => null], null];
     }
 
     /** @param class-string $adapter */

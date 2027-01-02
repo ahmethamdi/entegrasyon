@@ -41,6 +41,7 @@ Kartlarda aynı boyutlu kare kutu kullanılır; yazı-logosu yerine markanın ka
 | eBay | icon/ebay.png | https://pages.ebay.com/favicon.ico (64×64) |
 | İdefix | icon/idefix.png | https://asset.idefix.com/images/app-icons/180x180.png (128'e küçültüldü) |
 | Ticimax | icon/ticimax.png | ticimax.com favicon'u, Google favicon servisi üzerinden (128×128), 1 Oca 2027 |
+| PrestaShop | icon/prestashop.svg | prestashop-project.org `/images/favicon.svg` (PrestaShop açık kaynak projesinin resmî sitesi), değiştirilmedi, 2 Oca 2027 |
 | Peaksite | icon/peaksite.svg | Kendi ürünümüz; peaksite-v2 `public/brand/favicon.svg`, 1 Oca 2027 |
 | JTL-Wawi | icon/jtl.png | Yukarıdaki apple-touch-icon (128'e küçültüldü), 17 Ara 2026 |
 
