@@ -135,7 +135,8 @@ final class StartFulfillmentBatch
             FulfillmentBatch::ACTION_CARRIER_YURTICI,
             FulfillmentBatch::ACTION_CARRIER_ARAS,
             FulfillmentBatch::ACTION_CARRIER_HEPSIJET,
-            FulfillmentBatch::ACTION_CARRIER_MNG => $this->shipments->run($order, FulfillmentBatch::CARRIER_ACTIONS[$action], $userId),
+            FulfillmentBatch::ACTION_CARRIER_MNG,
+            FulfillmentBatch::ACTION_CARRIER_GELIVER => $this->shipments->run($order, FulfillmentBatch::CARRIER_ACTIONS[$action], $userId),
         };
     }
 }

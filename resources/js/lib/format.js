@@ -48,7 +48,7 @@ const brandIcons = {
     amazon: 'png', ciceksepeti: 'png', ebay: 'png', etsy: 'svg', hepsiburada: 'png', idefix: 'png',
     ikas: 'png', kaufland: 'svg', n11: 'png', otto: 'svg', pazarama: 'png', shopify: 'svg',
     trendyol: 'png', woocommerce: 'svg',
-    yurtici: 'png', aras: 'png', hepsijet: 'png', mng: 'png',
+    yurtici: 'png', aras: 'png', hepsijet: 'png', mng: 'png', geliver: 'png',
     nilvera: 'png', uyumsoft: 'png', parasut: 'png', logo: 'png', mikro: 'png',
 };
 

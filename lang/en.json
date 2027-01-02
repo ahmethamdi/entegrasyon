@@ -2543,5 +2543,17 @@
     "Kaufland'daki mağaza adın. Bağlantıyı ayırt etmek için kullanılır.": "Your store name on Kaufland. It is used to tell connections apart.",
     "Ülke (storefront)": "Country (storefront)",
     "Satış yaptığın Kaufland ülkesi: de, at, cz, sk, pl, fr, it, es, nl. Her ülke ayrı bağlantıdır.": "The Kaufland country you sell in: de, at, cz, sk, pl, fr, it, es, nl. Each country is a separate connection.",
-    "Kaufland Seller Portal'da API anahtarlarını oluştur (Client Key + Secret Key) ve buraya gir. Ürünler Kaufland kataloğunda EAN ile var olmalı; bu sürüm mevcut tekliflerinin stok ve fiyatını yönetir, siparişleri alır.": "Create API keys in the Kaufland Seller Portal (Client Key and Secret Key) and enter them here. Your products must exist in the Kaufland catalogue by EAN; 34Pazar manages stock and prices of your existing offers and fetches orders."
+    "Kaufland Seller Portal'da API anahtarlarını oluştur (Client Key + Secret Key) ve buraya gir. Ürünler Kaufland kataloğunda EAN ile var olmalı; bu sürüm mevcut tekliflerinin stok ve fiyatını yönetir, siparişleri alır.": "Create API keys in the Kaufland Seller Portal (Client Key and Secret Key) and enter them here. Your products must exist in the Kaufland catalogue by EAN; 34Pazar manages stock and prices of your existing offers and fetches orders.",
+    "Geliver API anahtarı": "Geliver API key",
+    "Geliver panelinden oluşturursunuz.": "You create it in the Geliver dashboard.",
+    "Koli uzunluğu (cm)": "Box length (cm)",
+    "Koli genişliği (cm)": "Box width (cm)",
+    "Koli yüksekliği (cm)": "Box height (cm)",
+    "Koli ağırlığı (kg)": "Box weight (kg)",
+    "Bu ölçüler her gönderide kullanılır. Kargo firması farklı ölçerse fark Geliver bakiyenize yansıyabilir.": "These measurements are used for every shipment. If the carrier measures a different size, the difference may be charged to your Geliver balance.",
+    "Gönderici adres kimliği (isteğe bağlı)": "Sender address ID (optional)",
+    "Boş bırakılırsa Geliver hesabınızdaki varsayılan gönderici adresi kullanılır.": "If left empty, the default sender address in your Geliver account is used.",
+    "Açtığınız her gönderinin etiketi Geliver bakiyenizden satın alınır. Kaydetmeden önce anahtar Geliver'de denenir.": "The label for every shipment you create is bought from your Geliver balance. The key is tested with Geliver before saving.",
+    "Geliver API anahtarını reddetti. Anahtarı Geliver panelinden yeniden alın.": "Geliver rejected the API key. Get a new key from the Geliver dashboard.",
+    "Geliver hesabınızda varsayılan gönderici adresi yok. Geliver panelinde bir gönderici adresi ekleyip varsayılan yapın.": "Your Geliver account has no default sender address. Add a sender address in the Geliver dashboard and set it as default."
 }

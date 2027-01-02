@@ -41,7 +41,10 @@ class CarrierAccount extends Model
     /** MNG Kargo — API Zone REST/JSON; resmî Swagger (docs/MNG-API-NOTLARI.md). */
     public const PROVIDER_MNG = 'mng';
 
-    public const PROVIDERS = [self::PROVIDER_YURTICI, self::PROVIDER_ARAS, self::PROVIDER_HEPSIJET, self::PROVIDER_MNG];
+    /** Geliver — kargo toplayıcısı, tek API anahtarıyla birçok firma (docs/GELIVER-API-NOTLARI.md). */
+    public const PROVIDER_GELIVER = 'geliver';
+
+    public const PROVIDERS = [self::PROVIDER_YURTICI, self::PROVIDER_ARAS, self::PROVIDER_HEPSIJET, self::PROVIDER_MNG, self::PROVIDER_GELIVER];
 
     /**
      * Gerçek hesapta ya da firmanın test sunucusunda HİÇ denenmemiş firmalar
@@ -53,7 +56,7 @@ class CarrierAccount extends Model
      * VARSAYILAN GİZLİDİR ve pilot için `CARRIERS_UNVERIFIED_ENABLED` ile
      * açılır — açıkken kartta "gerçek hesapta henüz denenmedi" notu durur.
      */
-    public const UNVERIFIED = [self::PROVIDER_HEPSIJET, self::PROVIDER_MNG];
+    public const UNVERIFIED = [self::PROVIDER_HEPSIJET, self::PROVIDER_MNG, self::PROVIDER_GELIVER];
 
     public const ENV_LIVE = 'live';
 
@@ -121,6 +124,7 @@ class CarrierAccount extends Model
             self::PROVIDER_ARAS => 'Aras Kargo',
             self::PROVIDER_HEPSIJET => 'HepsiJet',
             self::PROVIDER_MNG => 'MNG Kargo',
+            self::PROVIDER_GELIVER => 'Geliver',
             default => $provider,
         };
     }

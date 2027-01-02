@@ -177,6 +177,8 @@ final class CreateCarrierShipment implements ShouldQueue
                 recipient: $recipient,
                 orderNumber: (string) ($order->external_number ?? $order->external_id),
                 packageCount: $shipment->package_count,
+                orderTotal: $order->grand_total === null ? null : (string) $order->grand_total,
+                currency: $order->currency,
             ));
         } catch (CarrierException $e) {
             $this->handleCarrierError($shipment, $account, $e);
@@ -189,6 +191,7 @@ final class CreateCarrierShipment implements ShouldQueue
             'reason_code' => null,
             'error_detail' => null,
             'tracking_number' => $created->trackingNumber,
+            'carrier_name' => $created->carrierName,
             'label_zpl' => $created->labelZpl,
             'label_pdf' => $created->labelPdf,
             'confirmed_at' => now(),

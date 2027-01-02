@@ -22,6 +22,28 @@ final class TurkishProvinces
         'Düzce',
     ];
 
+    /**
+     * İl adı ya da kodu → iki haneli plaka (`İstanbul`, `Istanbul`, `TR34` → `34`);
+     * Türkiye ili değilse null. Kanal il adını İngilizce harflerle verebilir.
+     */
+    public static function plate(?string $value): ?string
+    {
+        $fold = static fn (string $v): string => strtolower(strtr(trim($v), [
+            'Ç' => 'c', 'ç' => 'c', 'Ğ' => 'g', 'ğ' => 'g', 'İ' => 'i', 'I' => 'i', 'ı' => 'i', 'Ö' => 'o', 'ö' => 'o',
+            'Ş' => 's', 'ş' => 's', 'Ü' => 'u', 'ü' => 'u', 'Â' => 'a', 'â' => 'a',
+        ]));
+        $needle = $fold(self::name($value));
+
+        foreach (self::NAMES as $plate => $name) {
+            if ($fold($name) === $needle) {
+                return str_pad((string) $plate, 2, '0', STR_PAD_LEFT);
+            }
+        }
+
+        // Halk arasında kullanılan eski/kısa adlar.
+        return ['afyon' => '03', 'icel' => '33', 'antep' => '27', 'maras' => '46', 'urfa' => '63', 'izmit' => '41', 'adapazari' => '54'][$needle] ?? null;
+    }
+
     /** `TR34` → İstanbul; kod değilse değeri aynen döndürür (satıcı adı yazmış olabilir). */
     public static function name(?string $value): string
     {
