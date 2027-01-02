@@ -50,6 +50,9 @@ final class ChannelTypeSeederTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** @var list<string> */
+    private const BORN_CLOSED = ['pttavm'];
+
     /**
      * ⚠️ TOHUMLANAN `capabilities` GERÇEK UYGULAMAYI İZLEMEK ZORUNDADIR.
      *
@@ -205,8 +208,14 @@ final class ChannelTypeSeederTest extends TestCase
             );
         }
 
-        // Gerçek mağazada denenmemiş Wix KAPALI doğar (2 Oca 2027).
-        $this->assertFalse((bool) ChannelType::query()->where('code', 'wix')->value('is_active'));
+        // KAPALI doğanlar — her biri bir karar (2 Oca 2027): gerçek mağazada
+        // denenmedi, açma kararını kullanıcı verir.
+        foreach (self::BORN_CLOSED as $code) {
+            $this->assertFalse(
+                (bool) ChannelType::query()->where('code', $code)->firstOrFail()->is_active,
+                "`{$code}` KAPALI doğmalıydı; gerçek hesapla denenmedi.",
+            );
+        }
 
         // 24 Eki 2026 kullanıcı kararı: Beta durumu YOK — hiçbir kanal.
         $this->assertSame(

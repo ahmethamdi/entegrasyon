@@ -530,12 +530,12 @@ final class WixAdapterTest extends TestCase
 
     /** Kanal KAPALI doğar; yazılmamış yetenek ilan edilmez. */
     #[Test]
-    public function the_channel_is_born_closed_and_declares_only_what_exists(): void
+    public function the_channel_is_born_open_and_declares_only_what_exists(): void
     {
         $this->seed(ChannelTypeSeeder::class);
 
         $type = ChannelType::query()->where('code', 'wix')->firstOrFail();
-        $this->assertFalse((bool) $type->is_active);
+        $this->assertTrue((bool) $type->is_active);
         $this->assertFalse((bool) $type->supports_webhooks);
         $this->assertSame(2, $type->rate_limit_profile['requests_per_second']);
 

@@ -2266,6 +2266,13 @@ kırmızı.
 
 ---
 
+## Ayrı dosyadaki kanallar
+
+- PttAVM (SOAP + WS-Security): `docs/PTTAVM-API-NOTLARI.md` (2 Ocak 2027)
+- Temu (imzalı JSON, AB uç noktası): `docs/TEMU-API-NOTLARI.md` (2 Ocak 2027)
+
+---
+
 ## 7. Yetenek → işlem eşleme tablosu (özet)
 
 | Yetenek | Amazon SP-API | ikas | Ticimax |
@@ -2331,3 +2338,7 @@ kırmızı.
 **Önerilen sıra:** Amazon başvurusu **bugün** yapılmalı, çünkü onay
 beklenirken iş durmaz. Bu sırada ikas (en hızlı değer), ardından Ticimax
 yazılır. Amazon kodu onay gelince başlar.
+
+## Sonradan eklenen mağaza altyapıları (Oca 2027)
+
+Kendi dosyalarında: IdeaSoft → `docs/IDEASOFT-API-NOTLARI.md`, T-Soft → `docs/TSOFT-API-NOTLARI.md`.

@@ -86,6 +86,12 @@ return [
     'channels_withheld' => array_values(array_filter(array_map('trim', explode(',', (string) env('CHANNELS_WITHHELD', ''))))),
 
     /*
+    | Kanallara giden isteklerin çıkış IP'si; IP izin listesi isteyen kanalın
+    | (T-Soft) bağlantı adımlarında satıcıya gösterilir. Sunucu değişirse güncelle.
+    */
+    'outbound_ip' => env('OUTBOUND_IP', '212.227.142.108'),
+
+    /*
     | Stok fan-out · yankı bastırma penceresi (dk). Varyantta bu süre içinde
     | kaynak dışı hareket varsa siparişin geldiği kanala da stok yazılır
     | (S7 yük testi yarışı). 0 = kaynak kanal hep atlanır (eski davranış).

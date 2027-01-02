@@ -64,6 +64,7 @@ final class Seo
             'description' => implode(' ', array_filter([
                 $t("{$name} mağazanı diğer kanallarınla tek panelden yönet.", "Run {$name} from the same panel as your other sales channels.", "Verbinden Sie {$name} mit Ihren anderen Kanälen."),
                 $orders ? $t('Siparişler tek listeye düşer.', 'Orders share one list.', 'Bestellungen stehen in einer Liste.') : null,
+                ! $orders && ($channel['marketplace'] ?? false) ? $t("Siparişleri {$name} panelinden yönetirsin.", "You manage orders in the {$name} panel.", "Bestellungen verwalten Sie im Panel von {$name}.") : null,
                 $items === [] ? null : $t("34Pazar'dan yönetilir: ", 'Managed in 34Pazar: ', 'In 34Pazar verwaltet: ').SiteText::join($items, $lang).'.',
             ])),
         ];

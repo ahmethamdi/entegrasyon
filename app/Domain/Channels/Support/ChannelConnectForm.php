@@ -10,6 +10,7 @@ use App\Domain\Channels\Adapters\Ciceksepeti\CiceksepetiAdapter;
 use App\Domain\Channels\Adapters\Ebay\EbayAdapter;
 use App\Domain\Channels\Adapters\Etsy\EtsyApp;
 use App\Domain\Channels\Adapters\Hepsiburada\HepsiburadaAdapter;
+use App\Domain\Channels\Adapters\Ideasoft\IdeasoftAdapter;
 use App\Domain\Channels\Adapters\Idefix\IdefixAdapter;
 use App\Domain\Channels\Adapters\Ikas\IkasAdapter;
 use App\Domain\Channels\Adapters\Kaufland\KauflandAdapter;
@@ -17,11 +18,15 @@ use App\Domain\Channels\Adapters\N11\N11Adapter;
 use App\Domain\Channels\Adapters\Otto\OttoApp;
 use App\Domain\Channels\Adapters\Pazarama\PazaramaAdapter;
 use App\Domain\Channels\Adapters\Peaksite\PeaksiteAuth;
+use App\Domain\Channels\Adapters\PrestaShop\PrestaShopAdapter;
+use App\Domain\Channels\Adapters\Pttavm\PttavmAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAuth;
+use App\Domain\Channels\Adapters\Temu\TemuAdapter;
 use App\Domain\Channels\Adapters\Ticimax\TicimaxAdapter;
 use App\Domain\Channels\Adapters\Trendyol\TrendyolAdapter;
 use App\Domain\Channels\Adapters\Trendyol\TrendyolStorefront;
+use App\Domain\Channels\Adapters\Tsoft\TsoftAdapter;
 use App\Domain\Channels\Adapters\Wix\WixAdapter;
 use InvalidArgumentException;
 
@@ -95,10 +100,12 @@ final class ChannelConnectForm
      *     secrets: array<int, array{name: string, label: string, hint?: string, masked?: bool, placeholder?: string}>,
      *     identity: array<int, array{name: string, label: string, hint?: string, placeholder?: string, rules?: list<string>, optional?: bool}>,
      *     account?: string,
+     *     api_path?: string,
      *     oauth: bool,
      *     help?: string,
      *     steps?: list<string>,
      *     post_connect?: bool,
+     *     callback_route?: string,
      *     writes_on_connect?: bool,
      *     install_only?: bool,
      *     wizard_route?: string,
@@ -313,6 +320,137 @@ final class ChannelConnectForm
                 .'okuma/yazma izni ver. Çıkan Client ID ve Client Secret\'ı buraya yapıştır.',
         ],
 
+        'ideasoft' => [
+            // MAĞAZANIN KENDİ API KAYDI (OAuth 2, 2 Oca 2027): çift kasaya
+            // gider, erişim anahtarını `IdeasoftOAuthController` alır.
+            'secrets' => [
+                [
+                    'name' => IdeasoftAdapter::CLIENT_ID_SECRET,
+                    'label' => 'Client ID',
+                    'placeholder' => '',
+                ],
+                [
+                    'name' => IdeasoftAdapter::CLIENT_SECRET_SECRET,
+                    'label' => 'Client Secret',
+                    'placeholder' => '',
+                    'masked' => true,
+                ],
+            ],
+            'identity' => [
+                [
+                    'name' => IdeasoftAdapter::DOMAIN_KEY,
+                    'label' => 'Mağaza alan adı',
+                    'placeholder' => 'magazam.myideasoft.com',
+                    // Değer istek ADRESİNE girer; yalnız alan adı.
+                    'rules' => ['regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i'],
+                    'hint' => 'Mağazanın açıldığı alan adı, https:// olmadan.',
+                ],
+                [
+                    'name' => IdeasoftAdapter::CURRENCY_KEY,
+                    'label' => 'Mağaza para birimi (isteğe bağlı)',
+                    'placeholder' => IdeasoftAdapter::DEFAULT_CURRENCY,
+                    'optional' => true,
+                    'rules' => ['in:TRY,EUR,USD,GBP'],
+                    'hint' => 'Boş bırakırsan TRY. Fiyatlar bu para birimiyle gönderilir.',
+                ],
+            ],
+            'account' => IdeasoftAdapter::DOMAIN_KEY,
+            'oauth' => true,
+            'help' => 'IdeaSoft panelinde mağazan için bir API kaydı açarsın, sonra IdeaSoft\'un onay ekranında izin verirsin.',
+            // `:callback` ekranda bu rotanın tam adresiyle dolar.
+            'callback_route' => 'channels.ideasoft.callback',
+            'steps' => [
+                'IdeaSoft panelinde Entegrasyonlar → API → Ekle\'ye gir.',
+                'Redirect URL alanına şunu aynen yapıştır: :callback',
+                'Ürün, sipariş ve kargo firması okuma ile ürün ve sipariş güncelleme izinlerini seçip kaydet.',
+                'Çıkan Client ID ve Client Secret\'ı mağaza alan adınla birlikte aşağıdaki forma gir; açılan IdeaSoft sayfasında izin ver.',
+            ],
+        ],
+
+        'tsoft' => [
+            // MAĞAZAYA ÖZEL ANAHTAR (2 Oca 2027): çift kasaya gider, 24
+            // saatlik erişim anahtarı bağlanırken alınır (`token_exchange`).
+            'secrets' => [
+                [
+                    'name' => TsoftAdapter::CLIENT_ID_SECRET,
+                    'label' => 'Client ID',
+                    'placeholder' => '',
+                ],
+                [
+                    'name' => TsoftAdapter::CLIENT_SECRET_SECRET,
+                    'label' => 'Client Secret',
+                    'placeholder' => '',
+                    'masked' => true,
+                    'hint' => 'T-Soft bu değeri yalnız bir kez gösterir. Kaybettiysen yeni bir anahtar oluştur.',
+                ],
+            ],
+            'identity' => [
+                [
+                    'name' => TsoftAdapter::DOMAIN_KEY,
+                    'label' => 'Mağaza alan adı',
+                    'placeholder' => 'magazam.tsoft.biz',
+                    // Değer istek ADRESİNE girer; yalnız alan adı.
+                    'rules' => ['regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i'],
+                    'hint' => 'Mağazanın açıldığı alan adı, https:// olmadan.',
+                ],
+                [
+                    'name' => TsoftAdapter::CURRENCY_KEY,
+                    'label' => 'Mağaza para birimi (isteğe bağlı)',
+                    'placeholder' => TsoftAdapter::DEFAULT_CURRENCY,
+                    'optional' => true,
+                    'rules' => ['in:TRY,EUR,USD,GBP'],
+                    'hint' => 'Boş bırakırsan TRY. Fiyatlar bu para birimiyle gönderilir.',
+                ],
+            ],
+            'account' => TsoftAdapter::DOMAIN_KEY,
+            'oauth' => false,
+            'token_exchange' => true,
+            'help' => 'T-Soft panelinde mağazana özel bir API anahtarı oluşturursun. T-Soft anahtarı yalnız izin verdiğin IP adreslerinden kabul eder; adres aşağıdaki adımlarda.',
+            'steps' => [
+                'T-Soft panelinde Ayarlar → Kullanıcılar ve İzinler → API Erişimi sayfasında yeni anahtar oluştur; Client ID ve Client Secret\'ı kopyala.',
+                'Anahtarın "Ağ kısıtı" kartına 34Pazar sunucusunun IP adresini ekle: :ip',
+                'Kapsamları seç: ürün okuma ve yazma, ürün fiyatı yazma, stok okuma ve yazma, sipariş okuma, sipariş durumu yazma, kargo okuma.',
+                'Değerleri mağaza alan adınla birlikte aşağıdaki forma gir. Bağlandıktan sonra ayarlardan iptal ve kargo durumlarını seç.',
+            ],
+        ],
+
+        'ticimax' => [
+            // Mağaza alan adı + panelden üretilen WS yetki kodu (8 Eki 2026).
+            // Partner onayı yok; servisler mağazanın kendi alan adında.
+            'secrets' => [
+                [
+                    'name' => TicimaxAdapter::AUTH_CODE_SECRET,
+                    'label' => 'WS yetki kodu',
+                    'placeholder' => '',
+                    'masked' => true,
+                    'hint' => 'Ticimax yönetim panelinde "WS Yetki Kodu Yönetimi" sayfasından oluştur. Kod süresizdir; sızarsa panelden sil.',
+                ],
+            ],
+            'identity' => [
+                [
+                    'name' => TicimaxAdapter::DOMAIN_KEY,
+                    'label' => 'Mağaza alan adı',
+                    'placeholder' => 'www.magazam.com',
+                    // Değer istek ADRESİNE girer; yalnız alan adı kabul edilir
+                    // (şema, yol, port yok).
+                    'rules' => ['regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i'],
+                    'hint' => 'Mağazanın açıldığı alan adı, https:// olmadan.',
+                ],
+                [
+                    'name' => TicimaxAdapter::CURRENCY_KEY,
+                    'label' => 'Mağaza para birimi (isteğe bağlı)',
+                    'placeholder' => TicimaxAdapter::DEFAULT_CURRENCY,
+                    'optional' => true,
+                    'rules' => ['in:TRY,EUR,USD,GBP'],
+                    'hint' => 'Boş bırakırsan TRY. Fiyatlar bu para birimiyle gönderilir.',
+                ],
+            ],
+            'account' => TicimaxAdapter::DOMAIN_KEY,
+            'oauth' => false,
+            'help' => 'Ticimax panelinde WS yetki kodu oluştur ve mağaza alan adınla birlikte gir. '
+                .'Web servis erişimi paketinde kapalıysa Ticimax destekten açtırman gerekir.',
+        ],
+
         'wix' => [
             // SATICININ KENDİ API ANAHTARI: ortak başvurusu ve OAuth yok.
             'secrets' => [
@@ -355,41 +493,54 @@ final class ChannelConnectForm
             ],
         ],
 
-        'ticimax' => [
-            // Mağaza alan adı + panelden üretilen WS yetki kodu (8 Eki 2026).
-            // Partner onayı yok; servisler mağazanın kendi alan adında.
+        'prestashop' => [
+            // Mağaza adresi + webservice anahtarı (2 Oca 2027).
+            'api_path' => PrestaShopAdapter::API_PATH,
             'secrets' => [
                 [
-                    'name' => TicimaxAdapter::AUTH_CODE_SECRET,
-                    'label' => 'WS yetki kodu',
+                    'name' => PrestaShopAdapter::KEY_SECRET,
+                    'label' => 'Webservice anahtarı',
                     'placeholder' => '',
                     'masked' => true,
-                    'hint' => 'Ticimax yönetim panelinde "WS Yetki Kodu Yönetimi" sayfasından oluştur. Kod süresizdir; sızarsa panelden sil.',
+                    'hint' => 'PrestaShop panelinde Gelişmiş Parametreler → Webservice sayfasında oluşturulan 32 karakterlik anahtar.',
                 ],
             ],
             'identity' => [
                 [
-                    'name' => TicimaxAdapter::DOMAIN_KEY,
-                    'label' => 'Mağaza alan adı',
-                    'placeholder' => 'www.magazam.com',
-                    // Değer istek ADRESİNE girer; yalnız alan adı kabul edilir
-                    // (şema, yol, port yok).
-                    'rules' => ['regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i'],
-                    'hint' => 'Mağazanın açıldığı alan adı, https:// olmadan.',
+                    'name' => PrestaShopAdapter::SHOP_ID_KEY,
+                    'label' => 'Mağaza kimliği (isteğe bağlı)',
+                    'placeholder' => '1',
+                    'optional' => true,
+                    'rules' => ['regex:/^[1-9][0-9]{0,8}$/'],
+                    'hint' => 'Yalnız çok mağazalı PrestaShop kurulumunda gerekir. Tek mağazan varsa boş bırak.',
                 ],
                 [
-                    'name' => TicimaxAdapter::CURRENCY_KEY,
-                    'label' => 'Mağaza para birimi (isteğe bağlı)',
-                    'placeholder' => TicimaxAdapter::DEFAULT_CURRENCY,
+                    'name' => PrestaShopAdapter::CANCEL_STATES_KEY,
+                    'label' => 'Ek iptal durumları (isteğe bağlı)',
+                    'placeholder' => '15,18',
                     'optional' => true,
-                    'rules' => ['in:TRY,EUR,USD,GBP'],
-                    'hint' => 'Boş bırakırsan TRY. Fiyatlar bu para birimiyle gönderilir.',
+                    'rules' => ['regex:/^[1-9][0-9]{0,8}( *, *[1-9][0-9]{0,8})*$/'],
+                    'hint' => 'Kendi eklediğin iptal durumlarının kimlikleri, virgülle. Yazmadığın özel durumda stok geri eklenmez.',
+                ],
+                [
+                    'name' => PrestaShopAdapter::RETURN_STATES_KEY,
+                    'label' => 'Ek iade durumları (isteğe bağlı)',
+                    'placeholder' => '19',
+                    'optional' => true,
+                    'rules' => ['regex:/^[1-9][0-9]{0,8}( *, *[1-9][0-9]{0,8})*$/'],
+                    'hint' => 'Kendi eklediğin iade durumlarının kimlikleri, virgülle. Bu durumda siparişin bütün kalemleri stoğa döner.',
                 ],
             ],
-            'account' => TicimaxAdapter::DOMAIN_KEY,
             'oauth' => false,
-            'help' => 'Ticimax panelinde WS yetki kodu oluştur ve mağaza alan adınla birlikte gir. '
-                .'Web servis erişimi paketinde kapalıysa Ticimax destekten açtırman gerekir.',
+            'help' => 'PrestaShop panelinde webservice\'i aç, bir anahtar oluştur ve mağaza adresinle birlikte gir. Mağaza https ile açılmalı.',
+            'steps' => [
+                'PrestaShop panelinde Gelişmiş Parametreler → Webservice sayfasını aç ve webservice\'i etkinleştir.',
+                'Yeni anahtar ekle ve "Oluştur" ile 32 karakterlik anahtarı üret.',
+                'Görüntüleme (GET) izni ver: configurations, currencies, products, combinations, product_options, product_option_values, stock_availables, orders, order_states, order_carriers, carriers.',
+                'Değiştirme (PUT) izni ver: products, combinations, stock_availables, order_carriers. Ekleme (POST) izni ver: order_histories.',
+                'PrestaShop 8 ve sonrasında products, combinations ve order_carriers için PATCH iznini de işaretle; fiyat yazarken ürünün öteki alanlarına dokunulmaz.',
+                'Anahtarı kaydet ve buraya yapıştır.',
+            ],
         ],
 
         'n11' => [
@@ -537,6 +688,81 @@ final class ChannelConnectForm
             'oauth' => false,
             'help' => 'İdefix satıcı panelinde Hesap Bilgilerim → Entegrasyon Bilgileri → "Yeni API Oluştur" ile API bilgilerini al ve buraya gir. '
                 .'Bu sürüm İdefix\'teki onaylı ürünlerinin stok ve fiyatını yönetir, siparişleri ve iadeleri alır; kargo İdefix anlaşmasıyla İdefix panelinden yürür.',
+        ],
+
+        'temu' => [
+            // Mağaza numarası hesap çıpasıdır; sağlık kontrolü token'ın
+            // gerçek mağazasıyla karşılaştırır.
+            'secrets' => [
+                [
+                    'name' => TemuAdapter::APP_KEY_SECRET,
+                    'label' => 'App Key',
+                    'placeholder' => '',
+                    'masked' => false,
+                    'hint' => 'Temu Partner Platform\'daki uygulamanın App Key\'i. AB bölgesi için açılmış uygulama olmalı.',
+                ],
+                [
+                    'name' => TemuAdapter::APP_SECRET_SECRET,
+                    'label' => 'App Secret',
+                    'placeholder' => '',
+                    'masked' => true,
+                    'hint' => 'Aynı uygulamanın App Secret\'ı.',
+                ],
+                [
+                    'name' => TemuAdapter::TOKEN_SECRET,
+                    'label' => 'Erişim token\'ı',
+                    'placeholder' => '',
+                    'masked' => true,
+                    'hint' => 'Seller Center\'da uygulamayı yetkilendirdiğinde verilen token. Süresi dolunca yenisini burada gir.',
+                ],
+            ],
+            'identity' => [
+                [
+                    'name' => TemuAdapter::MALL_ID_KEY,
+                    'label' => 'Mağaza numarası (Mall ID)',
+                    'placeholder' => '',
+                    'rules' => ['regex:/^[1-9]\d{0,18}$/'],
+                    'hint' => 'Temu mağazanın numarası. Token\'ın ait olduğu mağazayla aynı olmalı.',
+                ],
+                [
+                    'name' => TemuAdapter::COUNTRY_KEY,
+                    'label' => 'Mağaza ülkesi',
+                    'placeholder' => 'TR',
+                    'rules' => ['in:TR,DE,AT,BE,BG,DK,ES,FI,FR,GB,GR,HR,IE,IT,LT,NL,PL,PT,RO,SE,SI,SK'],
+                    'hint' => 'Büyük harfle iki harfli ülke kodu: TR, DE, AT, FR… Fiyatlar bu ülkenin para biriminde gönderilir. Çekya ve Macaristan desteklenmiyor.',
+                ],
+            ],
+            'account' => TemuAdapter::MALL_ID_KEY,
+            'oauth' => false,
+            'help' => 'Temu\'nun yerel satıcı (Local) mağazanı bağlar. '
+                .'Temu Partner Platform\'da onaylı bir uygulaman olmalı; Seller Center\'da bu uygulamayı yetkilendirip token\'ı al. Fiyatlar Temu\'ya taban fiyat olarak gider, vitrindeki fiyatı Temu belirler.',
+        ],
+
+        'pttavm' => [
+            // SOAP kullanıcı adı + şifre (WS-Security). Kullanıcı adı KİMLİKTİR
+            // ve hesabı tanıtır; yalnız şifre sırdır.
+            'secrets' => [
+                [
+                    'name' => PttavmAdapter::PASSWORD_SECRET,
+                    'label' => 'API şifresi',
+                    'placeholder' => '',
+                    'masked' => true,
+                    'hint' => 'PttAVM web servis (SOAP) şifren. Satıcı panelindeki entegrasyon bilgilerinde görünmüyorsa PttAVM satıcı desteğinden iste.',
+                ],
+            ],
+            'identity' => [
+                [
+                    'name' => PttavmAdapter::USERNAME_KEY,
+                    'label' => 'API kullanıcı adı',
+                    'placeholder' => '',
+                    'rules' => ['max:190', 'regex:/^\S+$/'],
+                    'hint' => 'Şifreyle birlikte verilen web servis kullanıcı adı. Mağazan bu adla tanınır.',
+                ],
+            ],
+            'account' => PttavmAdapter::USERNAME_KEY,
+            'oauth' => false,
+            'help' => 'PttAVM\'nin web servis kullanıcı adını ve şifresini gir. '
+                .'Bu sürüm PttAVM\'deki varyantsız ürünlerini içe alır, stok ve fiyatlarını günceller. Siparişleri PttAVM panelinden yönetirsin.',
         ],
 
         'kaufland' => [
@@ -874,6 +1100,17 @@ final class ChannelConnectForm
     }
 
     /**
+     * Mağaza adresine eklenen API kökü (`StoreUrl`).
+     *
+     * Bağlama ve kota kontrolü AYNI kökü kullanır: biri `/api`'yi atıp öteki
+     * atmasaydı aynı mağaza iki farklı hesap kimliği üretirdi.
+     */
+    public static function apiPath(string $channelTypeCode): string
+    {
+        return self::CHANNELS[$channelTypeCode]['api_path'] ?? '/wp-json/wc/v3';
+    }
+
+    /**
      * Adım adım hazırlık yönergesi (bağlanma ekranı + /yardim — tek kaynak).
      *
      * @return list<string>
@@ -1045,12 +1282,19 @@ final class ChannelConnectForm
 
         $help = self::help($channelTypeCode);
 
+        // Satıcının kendi panelinde kaydettiği dönüş adresi (IdeaSoft).
+        $callbackRoute = self::definition($channelTypeCode)['callback_route'] ?? null;
+        $stepValues = [
+            'ip' => (string) config('entegrasyon.outbound_ip'),
+            ...$callbackRoute !== null ? ['callback' => route($callbackRoute)] : [],
+        ];
+
         return [
             'secretFields' => $forScreen(self::secretFields($channelTypeCode)),
             'identityFields' => $forScreen(self::identityFields($channelTypeCode)),
             'oauth' => self::usesOauth($channelTypeCode),
             'help' => $help !== null ? __($help) : null,
-            'steps' => array_map(static fn (string $step): string => __($step), self::steps($channelTypeCode)),
+            'steps' => array_map(static fn (string $step): string => __($step, $stepValues), self::steps($channelTypeCode)),
             'writesOnConnect' => (self::definition($channelTypeCode)['writes_on_connect'] ?? false) === true,
             'asksStoreUrl' => self::asksStoreUrl($channelTypeCode),
             // Uygulaması sunucuda tanımsız kanal formu göstermez; ekran

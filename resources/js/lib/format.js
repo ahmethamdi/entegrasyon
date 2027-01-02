@@ -37,15 +37,20 @@ const channelNames = {
     hepsiburada: 'Hepsiburada',
     ikas: 'ikas',
     ticimax: 'Ticimax',
+    prestashop: 'PrestaShop',
+    wix: 'Wix',
+    ideasoft: 'IdeaSoft',
+    tsoft: 'T-Soft',
     n11: 'N11',
     pazarama: 'Pazarama',
     idefix: 'İdefix',
+    pttavm: 'PttAVM',
+    temu: 'Temu',
     ciceksepeti: 'Çiçeksepeti',
     shopify: 'Shopify',
     woocommerce: 'WooCommerce',
     etsy: 'Etsy',
     ebay: 'eBay',
-    wix: 'Wix',
 };
 
 /** Kanal kodu → görünen ad ("woocommerce" → "WooCommerce"). */
@@ -56,8 +61,8 @@ const channelNames = {
  */
 const brandIcons = {
     amazon: 'png', ciceksepeti: 'png', ebay: 'png', etsy: 'svg', hepsiburada: 'png', idefix: 'png',
-    ikas: 'png', kaufland: 'svg', n11: 'png', otto: 'svg', pazarama: 'png', shopify: 'svg', wix: 'png',
-    trendyol: 'png', woocommerce: 'svg',
+    ideasoft: 'png', ikas: 'png', kaufland: 'svg', n11: 'png', otto: 'svg', pazarama: 'png', prestashop: 'svg', pttavm: 'png', shopify: 'svg', temu: 'png',
+    trendyol: 'png', tsoft: 'png', woocommerce: 'svg', wix: 'png',
     yurtici: 'png', aras: 'png', hepsijet: 'png', mng: 'png', geliver: 'png',
     nilvera: 'png', uyumsoft: 'png', parasut: 'png', logo: 'png', mikro: 'png',
 };

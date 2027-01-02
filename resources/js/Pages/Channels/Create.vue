@@ -165,7 +165,6 @@ function submit() {
                         <span v-else class="flex size-7 shrink-0 items-center justify-center rounded-md bg-stone-100 text-xs font-semibold text-stone-500">{{ type.name.charAt(0) }}</span>
                         <span class="min-w-0">
                             <span class="block truncate">{{ type.name }}</span>
-                            <span v-if="type.connectable === false" class="block text-[11px] font-normal text-stone-500">{{ t('Yakında') }}</span>
                         </span>
                     </label>
                 </div>
@@ -254,7 +253,7 @@ function submit() {
                 </p>
                 <p class="mt-1 text-sm text-amber-800">
                     {{ selected?.appMissing
-                        ? t('Bu kanalın 34Pazar uygulaması henüz etkin değil. Kısa süre içinde açılacak.')
+                        ? t('Bu kanal şu an panelden bağlanamıyor. Bize yaz, birlikte kuralım.')
                         : t('Bu kanalın kimlik biçimi panelde tanımlı değil.') }}
                 </p>
             </div>

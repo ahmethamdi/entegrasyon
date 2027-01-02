@@ -26,13 +26,14 @@
         'etsy' => "Etsy'de", 'ebay' => "eBay'de", 'hepsiburada' => "Hepsiburada'da",
         'kaufland' => "Kaufland'da", 'idefix' => "İdefix'te", 'jtl' => "JTL-Wawi'de",
         'amazon' => "Amazon'da", 'n11' => "N11'de", 'pazarama' => "Pazarama'da",
-        'ciceksepeti' => "Çiçeksepeti'nde", 'ikas' => "ikas'ta", 'ticimax' => "Ticimax'ta",
-        'peaksite' => "Peaksite'ta", 'otto' => "OTTO Market'te", 'wix' => "Wix'te",
+        'ciceksepeti' => "Çiçeksepeti'nde", 'ikas' => "ikas'ta", 'ticimax' => "Ticimax'ta", 'prestashop' => "PrestaShop'ta", 'wix' => "Wix'te",
+        'peaksite' => "Peaksite'ta", 'otto' => "OTTO Market'te",
+        'ideasoft' => "IdeaSoft'ta", 'tsoft' => "T-Soft'ta", 'temu' => "Temu'da", 'pttavm' => "PttAVM'de",
     ];
     $loc = $t($locative[$code] ?? "{$name} mağazanda", "on {$name}", "bei {$name}");
 
     // Giriş zemini katalogdaki grubun rengi: Türkiye kırmızı, mağaza yeşil, yurt dışı mavi.
-    $turkey = ['trendyol', 'hepsiburada', 'n11', 'pazarama', 'ciceksepeti', 'idefix'];
+    $turkey = ['trendyol', 'hepsiburada', 'n11', 'pazarama', 'ciceksepeti', 'idefix', 'pttavm'];
     $tone = match (true) {
         in_array($code, $turkey, true) => 'bg-tint-red',
         $channel['marketplace'] => 'bg-tint-blue',
@@ -68,7 +69,9 @@
             : $t("Yeni ürünü {$loc}, kanalın kendi panelinde açarsın. 34Pazar mevcut ilanlarının stok ve fiyatını yönetir.", "You create new products {$loc}, in the channel's own panel. 34Pazar manages stock and prices of your existing listings.", "Neue Produkte legen Sie {$loc} im Panel des Kanals an. 34Pazar verwaltet Bestand und Preise Ihrer vorhandenen Angebote."), $st['publishing'] ?? null],
         [$t('Kargo takip numarası', 'Tracking numbers', 'Sendungsnummern'), ($w['shipment'] ?? false)
             ? $t('Numarayı panelde siparişe yazarsın; numara bu kanala iletilir ve sipariş orada da kargolandı görünür.', 'Enter the number on the order in the panel; it is sent to the channel and the order shows as shipped there too.', 'Sie tragen die Nummer im Panel in der Bestellung ein. Sie geht an den Kanal, und die Bestellung gilt auch dort als versendet.')
-            : $t("Numarayı {$loc}, kanalın kendi panelinde girersin. Sipariş 34Pazar listesinde yine görünür.", "You enter the number {$loc}, in the channel's own panel. The order still shows in your 34Pazar list.", "Die Nummer tragen Sie {$loc} im Panel des Kanals ein. In Ihrer Liste in 34Pazar bleibt die Bestellung sichtbar."), $st['shipment'] ?? null],
+            : (($w['order_import'] ?? false)
+                ? $t("Numarayı {$loc}, kanalın kendi panelinde girersin. Sipariş 34Pazar listesinde yine görünür.", "You enter the number {$loc}, in the channel's own panel. The order still shows in your 34Pazar list.", "Die Nummer tragen Sie {$loc} im Panel des Kanals ein. In Ihrer Liste in 34Pazar bleibt die Bestellung sichtbar.")
+                : $t("Numarayı {$loc}, kanalın kendi panelinde girersin.", "You enter the number {$loc}, in the channel's own panel.", "Die Nummer tragen Sie {$loc} im Panel des Kanals ein.")), $st['shipment'] ?? null],
     ];
 
     $fields = $form ? array_merge($form['secretFields'] ?? [], $form['identityFields'] ?? []) : [];
@@ -97,13 +100,22 @@
                 : $t('Hayır. Yeni bağlantıda ürün yayını, fiyat ve stok gönderimi kapalı başlar; bağlantı kurmak kanala tek bir şey yazmaz. İzinleri hazır olduğunda kanal kanal sen açarsın.', 'No. On a new connection, product publishing, price and stock sending start off, so connecting changes nothing on the channel. You turn them on when you are ready.', 'Nein. Das Senden von Produkten, Preisen und Bestand ist bei einer neuen Verbindung ausgeschaltet, das Verbinden allein ändert auf dem Kanal nichts. Sie schalten es ein, wenn Sie so weit sind.'),
         ];
     }
+    // Yurt dışı siparişi tanıma ayarı açıksa (`services.trendyol.export_orders`).
+    if ($code === 'trendyol' && config('services.trendyol.export_orders')) {
+        $faqs[] = [
+            'q' => $t('Trendyol yurtdışı siparişlerim de gelir mi?', 'Do my Trendyol international orders arrive too?', 'Kommen auch meine Auslandsbestellungen von Trendyol an?'),
+            'a' => $t("Evet. Türkiye hesabına gelen mikro ihracat ve yurt dışı aracılığı siparişleri aynı listeye düşer ve yurt dışı siparişi olarak işaretlenir. 34Pazar bu siparişlere yurt içi faturası kesmez; ihracat faturasını kendi e-fatura programından kesersin.", 'Yes. Micro export and international intermediary orders on your Turkish account land in the same list and are marked as international. 34Pazar does not issue a domestic invoice for them; you issue the export invoice in your own e-invoice software.', 'Ja. Mikroexport- und Auslandsvermittlungs-Bestellungen Ihres türkischen Kontos landen in derselben Liste und sind als Auslandsbestellung gekennzeichnet. 34Pazar stellt dafür keine Inlandsrechnung aus. Die Exportrechnung erstellen Sie in Ihrer eigenen Rechnungssoftware.'),
+        ];
+    }
     // Arama motoruna yalnız kanala özgü sorular işaretlenir; ortak sorular
     // (her kanal sayfasında aynı) /sss sayfasında işaretlidir.
     $ownFaqs = $faqs;
     $faqs = array_merge($faqs, $channelFaqs ?? []);
 
     $others = array_values(array_filter($channels, fn ($c) => $c['code'] !== $code && $c['available']));
-    $description = $t("{$name} entegrasyonu: {$name} stoğunu, fiyatını ve siparişlerini diğer kanallarınla birlikte tek panelden yönet.", "{$name} integration: manage {$name} stock, prices and orders with your other channels from one panel.", "{$name}-Anbindung: Bestand, Preise und Bestellungen von {$name} zusammen mit Ihren anderen Kanälen in einem Panel verwalten.");
+    $description = ($w['order_import'] ?? false)
+        ? $t("{$name} entegrasyonu: {$name} stoğunu, fiyatını ve siparişlerini diğer kanallarınla birlikte tek panelden yönet.", "{$name} integration: manage {$name} stock, prices and orders with your other channels from one panel.", "{$name}-Anbindung: Bestand, Preise und Bestellungen von {$name} zusammen mit Ihren anderen Kanälen in einem Panel verwalten.")
+        : $t("{$name} entegrasyonu: {$name} stoğunu ve fiyatını diğer kanallarınla birlikte tek panelden yönet.", "{$name} integration: manage {$name} stock and prices with your other channels from one panel.", "{$name}-Anbindung: Bestand und Preise von {$name} zusammen mit Ihren anderen Kanälen in einem Panel verwalten.");
 @endphp
 
 @push('jsonld')
@@ -130,7 +142,7 @@
                 </nav>
                 <div class="mt-8 lg:mt-12">@include('site.partials.channel-icon', ['ch' => $channel, 'size' => 'xl'])</div>
                 <h1 id="kanal-h1" class="h-page mt-6">{{ $t("{$name} entegrasyonu", "{$name} integration", "{$name}-Anbindung") }}</h1>
-                <p class="lead mt-4 max-w-[46ch] !text-ink-2">{{ $t("{$name} mağazanı bağla; stok diğer kanallarınla birlikte düşsün, siparişlerin tek listede toplansın.", "Connect your {$name} store: stock moves together with your other channels and orders gather in one list.", "Verbinden Sie Ihren Shop bei {$name}: Der Bestand läuft mit Ihren anderen Kanälen zusammen, alle Bestellungen stehen in einer Liste.") }}</p>
+                <p class="lead mt-4 max-w-[46ch] !text-ink-2">{{ ($w['order_import'] ?? false) ? $t("{$name} mağazanı bağla; stok diğer kanallarınla birlikte düşsün, siparişlerin tek listede toplansın.", "Connect your {$name} store: stock moves together with your other channels and orders gather in one list.", "Verbinden Sie Ihren Shop bei {$name}: Der Bestand läuft mit Ihren anderen Kanälen zusammen, alle Bestellungen stehen in einer Liste.") : $t("{$name} mağazanı bağla; stok ve fiyatın diğer kanallarınla birlikte tek panelden yürüsün.", "Connect your {$name} store: stock and prices run from one panel with your other channels.", "Verbinden Sie Ihren Shop bei {$name}: Bestand und Preise laufen mit Ihren anderen Kanälen in einem Panel.") }}</p>
                 <div class="mt-7 flex flex-wrap gap-3">
                     <a href="{{ $isLoggedIn ? url('/panel') : route('register') }}" class="btn btn-primary btn-lg">{{ $isLoggedIn ? $t('Panele git', 'Open panel', 'Panel öffnen') : $t('Ücretsiz dene', 'Try free', 'Kostenlos testen') }}</a>
                     <a href="#baglanti-h2" class="btn btn-secondary btn-lg">{{ $t('Nasıl bağlanır', 'How to connect', 'So verbinden Sie den Kanal') }}</a>

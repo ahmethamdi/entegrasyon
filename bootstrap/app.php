@@ -201,7 +201,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->dontFlash([
             'consumer_key', 'consumer_secret',
             'api_key', 'api_secret',
-            'access_token', 'refresh_token', 'token', 'secret',
+            'access_token', 'refresh_token', 'token', 'secret', 'client_secret',
             // V3.0 · §19 — Etsy OAuth. `code_verifier` PKCE'nin tek
             // kullanımlık sırrıdır ve `etsy_keystring` uygulamanın
             // kimliğidir; ikisi de bir doğrulama hatasında oturuma flash

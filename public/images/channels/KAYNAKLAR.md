@@ -37,11 +37,16 @@ Kartlarda aynı boyutlu kare kutu kullanılır; yazı-logosu yerine markanın ka
 | n11 | icon/n11.png | App Store'daki resmî uygulama ikonu (id 779590051), 256×256, 1 Oca 2027 |
 | Hepsiburada | icon/hepsiburada.png | https://www.hepsiburada.com/favicon.ico (48×48) |
 | Pazarama | icon/pazarama.png | App Store'daki resmî uygulama ikonu (id 1641102585), 256×256, 1 Oca 2027 |
+| PttAVM | icon/pttavm.png | App Store'daki resmî uygulama ikonu (id 1435788518), 256×256, 2 Oca 2027 |
+| Temu | icon/temu.png | App Store'daki resmî uygulama ikonu (id 1641486558), 256×256, 2 Oca 2027 |
 | ikas | icon/ikas.png | https://ikas.com/favicon.ico (256→128) |
 | Çiçeksepeti | icon/ciceksepeti.png | https://cdn.ciceksepeti.com/Themes/Ciceksepeti/Assets/images/apple/apple-touch-icon-152x152.png (128'e küçültüldü) |
 | eBay | icon/ebay.png | https://pages.ebay.com/favicon.ico (64×64) |
 | İdefix | icon/idefix.png | https://asset.idefix.com/images/app-icons/180x180.png (128'e küçültüldü) |
 | Ticimax | icon/ticimax.png | ticimax.com favicon'u, Google favicon servisi üzerinden (128×128), 1 Oca 2027 |
+| PrestaShop | icon/prestashop.svg | prestashop-project.org `/images/favicon.svg` (PrestaShop açık kaynak projesinin resmî sitesi), değiştirilmedi, 2 Oca 2027 |
+| IdeaSoft | icon/ideasoft.png | App Store'daki resmî uygulama ikonu ("ideasoft Mağaza Yönetimi", id 6766250674), 256×256, 2 Oca 2027. ideasoft.com.tr site dosyalarını 403 ile kapatıyor |
+| T-Soft | icon/tsoft.png | https://www.tsoft.com.tr/favicon.ico (sitenin kendi ikonu), 64×64 PNG, 2 Oca 2027 |
 | Peaksite | icon/peaksite.svg | Kendi ürünümüz; peaksite-v2 `public/brand/favicon.svg`, 1 Oca 2027 |
 | Wix | icon/wix.png | https://www.wix.com/favicon.ico (192×192 PNG, değiştirilmedi), 2 Oca 2027 |
 | JTL-Wawi | icon/jtl.png | Yukarıdaki apple-touch-icon (128'e küçültüldü), 17 Ara 2026 |
