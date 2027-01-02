@@ -29,6 +29,7 @@ const channelNames = {
     ikas: 'ikas',
     ticimax: 'Ticimax',
     ideasoft: 'IdeaSoft',
+    tsoft: 'T-Soft',
     n11: 'N11',
     pazarama: 'Pazarama',
     idefix: 'İdefix',
@@ -48,7 +49,7 @@ const channelNames = {
 const brandIcons = {
     amazon: 'png', ciceksepeti: 'png', ebay: 'png', etsy: 'svg', hepsiburada: 'png', idefix: 'png',
     ideasoft: 'png', ikas: 'png', kaufland: 'svg', n11: 'png', otto: 'svg', pazarama: 'png', shopify: 'svg',
-    trendyol: 'png', woocommerce: 'svg',
+    trendyol: 'png', tsoft: 'png', woocommerce: 'svg',
     yurtici: 'png', aras: 'png', hepsijet: 'png', mng: 'png',
     nilvera: 'png', uyumsoft: 'png', parasut: 'png', logo: 'png', mikro: 'png',
 };

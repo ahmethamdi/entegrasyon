@@ -15,6 +15,7 @@ use App\Domain\Channels\Adapters\Pazarama\PazaramaAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAdapter;
 use App\Domain\Channels\Adapters\Ticimax\TicimaxAdapter;
 use App\Domain\Channels\Adapters\Trendyol\TrendyolAdapter;
+use App\Domain\Channels\Adapters\Tsoft\TsoftAdapter;
 use App\Domain\Channels\Adapters\WooCommerce\WooCommerceAdapter;
 use App\Domain\Channels\Contracts\MapsOrderState;
 use App\Domain\Channels\Contracts\SupportsOrders;
@@ -136,6 +137,11 @@ final class ChannelOrderStateMappingTest extends TestCase
         yield 'ideasoft delivered' => [IdeasoftAdapter::class, ['status' => 'delivered'], 'delivered'];
         yield 'ideasoft refunded → değişmez' => [IdeasoftAdapter::class, ['status' => 'refunded', 'financial_status' => 'refunded'], null];
         yield 'ideasoft mağaza durumu → değişmez' => [IdeasoftAdapter::class, ['status' => 'personal_status_1'], null];
+
+        // T-Soft — durum numarası mağazaya özel; adapter ayarla bu sözcüklere çevirir.
+        yield 'tsoft open' => [TsoftAdapter::class, ['status' => 'open'], 'awaiting_shipment', 'created'];
+        yield 'tsoft shipped' => [TsoftAdapter::class, ['status' => 'shipped'], 'shipped'];
+        yield 'tsoft delivered' => [TsoftAdapter::class, ['status' => 'delivered'], 'delivered'];
     }
 
     /** @param class-string $adapter */

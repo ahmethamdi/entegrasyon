@@ -379,8 +379,14 @@ final class ChannelHttpClient
     {
         $secrets = $this->secrets();
 
-        $request = Http::timeout(self::DEFAULT_TIMEOUT_SECONDS)
-            ->acceptJson();
+        $request = Http::timeout(self::DEFAULT_TIMEOUT_SECONDS);
+
+        // Adapter kendi `Accept`'ini verdiyse varsayılan yazılmaz: Laravel
+        // başlığı ezmez, EKLER ve kanal iki değer birden alırdı (T-Soft
+        // JSON:API dışı `Accept`'e 406 döner).
+        if (! in_array('accept', array_map(strtolower(...), array_keys($headers)), true)) {
+            $request = $request->acceptJson();
+        }
 
         // BİÇİM ADAPTER'DAN GELİR ve varsayılan JSON'dur.
         //

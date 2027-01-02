@@ -2334,4 +2334,4 @@ yazılır. Amazon kodu onay gelince başlar.
 
 ## Sonradan eklenen mağaza altyapıları (Oca 2027)
 
-Kendi dosyalarında: IdeaSoft → `docs/IDEASOFT-API-NOTLARI.md`.
+Kendi dosyalarında: IdeaSoft → `docs/IDEASOFT-API-NOTLARI.md`, T-Soft → `docs/TSOFT-API-NOTLARI.md`.

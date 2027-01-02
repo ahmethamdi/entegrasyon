@@ -72,6 +72,11 @@ final class CertificationEvidence
                 'capability' => ChannelCapability::PUBLISHING,
                 'note' => 'Bilinçli yazılmadı (docs/IDEASOFT-API-NOTLARI.md §7): zorunlu alan listesi belgede yok ve ürün KDV oranı istiyor; 34Pazar KDV oranını bilmiyor.',
             ],
+            [
+                'channel' => 'tsoft',
+                'capability' => ChannelCapability::PUBLISHING,
+                'note' => 'Yalnız tek varyantlı ürün açılır (docs/TSOFT-API-NOTLARI.md §6): varyantlı ürün mağazanın seçenek değeri kimliklerini istiyor.',
+            ],
         ];
     }
 

@@ -22,6 +22,7 @@ use App\Domain\Channels\Adapters\Shopify\ShopifyAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAuth;
 use App\Domain\Channels\Adapters\Ticimax\TicimaxAdapter;
 use App\Domain\Channels\Adapters\Trendyol\TrendyolAdapter;
+use App\Domain\Channels\Adapters\Tsoft\TsoftAdapter;
 use InvalidArgumentException;
 
 /**
@@ -343,6 +344,53 @@ final class ChannelConnectForm
                 'Redirect URL alanına şunu aynen yapıştır: :callback',
                 'Ürün, sipariş ve kargo firması okuma ile ürün ve sipariş güncelleme izinlerini seçip kaydet.',
                 'Çıkan Client ID ve Client Secret\'ı mağaza alan adınla birlikte aşağıdaki forma gir; açılan IdeaSoft sayfasında izin ver.',
+            ],
+        ],
+
+        'tsoft' => [
+            // MAĞAZAYA ÖZEL ANAHTAR (2 Oca 2027): çift kasaya gider, 24
+            // saatlik erişim anahtarı bağlanırken alınır (`token_exchange`).
+            'secrets' => [
+                [
+                    'name' => TsoftAdapter::CLIENT_ID_SECRET,
+                    'label' => 'Client ID',
+                    'placeholder' => '',
+                ],
+                [
+                    'name' => TsoftAdapter::CLIENT_SECRET_SECRET,
+                    'label' => 'Client Secret',
+                    'placeholder' => '',
+                    'masked' => true,
+                    'hint' => 'T-Soft bu değeri yalnız bir kez gösterir. Kaybettiysen yeni bir anahtar oluştur.',
+                ],
+            ],
+            'identity' => [
+                [
+                    'name' => TsoftAdapter::DOMAIN_KEY,
+                    'label' => 'Mağaza alan adı',
+                    'placeholder' => 'magazam.tsoft.biz',
+                    // Değer istek ADRESİNE girer; yalnız alan adı.
+                    'rules' => ['regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i'],
+                    'hint' => 'Mağazanın açıldığı alan adı, https:// olmadan.',
+                ],
+                [
+                    'name' => TsoftAdapter::CURRENCY_KEY,
+                    'label' => 'Mağaza para birimi (isteğe bağlı)',
+                    'placeholder' => TsoftAdapter::DEFAULT_CURRENCY,
+                    'optional' => true,
+                    'rules' => ['in:TRY,EUR,USD,GBP'],
+                    'hint' => 'Boş bırakırsan TRY. Fiyatlar bu para birimiyle gönderilir.',
+                ],
+            ],
+            'account' => TsoftAdapter::DOMAIN_KEY,
+            'oauth' => false,
+            'token_exchange' => true,
+            'help' => 'T-Soft panelinde mağazana özel bir API anahtarı oluşturursun. T-Soft anahtarı yalnız izin verdiğin IP adreslerinden kabul eder; 34Pazar sunucusunun adresini destek ekibimizden al.',
+            'steps' => [
+                'T-Soft panelinde Ayarlar → Kullanıcılar ve İzinler → API Erişimi sayfasında yeni anahtar oluştur; Client ID ve Client Secret\'ı kopyala.',
+                'Anahtarın "Ağ kısıtı" kartına 34Pazar sunucusunun IP adresini ekle.',
+                'Kapsamları seç: ürün okuma ve yazma, ürün fiyatı yazma, stok okuma ve yazma, sipariş okuma, sipariş durumu yazma, kargo okuma.',
+                'Değerleri mağaza alan adınla birlikte aşağıdaki forma gir. Bağlandıktan sonra ayarlardan iptal ve kargo durumlarını seç.',
             ],
         ],
 
