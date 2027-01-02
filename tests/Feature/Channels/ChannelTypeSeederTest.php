@@ -205,6 +205,9 @@ final class ChannelTypeSeederTest extends TestCase
             );
         }
 
+        // Gerçek mağazada denenmemiş Wix KAPALI doğar (2 Oca 2027).
+        $this->assertFalse((bool) ChannelType::query()->where('code', 'wix')->value('is_active'));
+
         // 24 Eki 2026 kullanıcı kararı: Beta durumu YOK — hiçbir kanal.
         $this->assertSame(
             [],

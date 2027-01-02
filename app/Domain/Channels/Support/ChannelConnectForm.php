@@ -22,6 +22,7 @@ use App\Domain\Channels\Adapters\Shopify\ShopifyAuth;
 use App\Domain\Channels\Adapters\Ticimax\TicimaxAdapter;
 use App\Domain\Channels\Adapters\Trendyol\TrendyolAdapter;
 use App\Domain\Channels\Adapters\Trendyol\TrendyolStorefront;
+use App\Domain\Channels\Adapters\Wix\WixAdapter;
 use InvalidArgumentException;
 
 /**
@@ -310,6 +311,48 @@ final class ChannelConnectForm
             'help' => 'ikas panelinde Uygulamalar → Uygulamalarım → Özel Uygulamalar → '
                 .'Standart Uygulama ile bir uygulama oluştur; ürün, sipariş ve stok için '
                 .'okuma/yazma izni ver. Çıkan Client ID ve Client Secret\'ı buraya yapıştır.',
+        ],
+
+        'wix' => [
+            // SATICININ KENDİ API ANAHTARI: ortak başvurusu ve OAuth yok.
+            'secrets' => [
+                [
+                    'name' => WixAdapter::API_KEY_SECRET,
+                    'label' => 'API anahtarı',
+                    'placeholder' => '',
+                    'masked' => true,
+                    // Wix anahtarı 255 karakteri aşabilir; kesilen anahtar 401 alırdı.
+                    'max' => 4096,
+                    'hint' => 'Wix anahtarı yalnız bir kez gösterir. Kaybettiysen yenisini oluştur.',
+                ],
+            ],
+            'identity' => [
+                [
+                    'name' => WixAdapter::SITE_ID_KEY,
+                    'label' => 'Site kimliği (Site ID)',
+                    'placeholder' => '',
+                    'rules' => ['uuid'],
+                    'hint' => 'Wix panelinde siteni aç. Adres çubuğunda /dashboard/ sonrasındaki uzun kod.',
+                ],
+                [
+                    'name' => WixAdapter::CURRENCY_KEY,
+                    'label' => 'Mağaza para birimi',
+                    'placeholder' => 'EUR',
+                    'rules' => ['regex:/^[A-Z]{3}$/'],
+                    'hint' => 'Wix mağazanın para birimi, üç harf: TRY, EUR, USD. Farklıysa bağlantı açılmaz.',
+                ],
+            ],
+            'account' => WixAdapter::SITE_ID_KEY,
+            'oauth' => false,
+            'help' => 'Wix hesabında bir API anahtarı oluşturup buraya yapıştır. Mağazanın Wix Catalog V3 kullanması gerekir.',
+            'steps' => [
+                'manage.wix.com/account/api-keys adresini aç. Sayfayı hesap sahibi açabilir; Wix telefonuna kod gönderebilir.',
+                'Yeni anahtar oluştur, ad olarak "34Pazar" yaz.',
+                'İzinlerden Wix Stores ve eCommerce izinlerini seç. Ürün, stok, maliyet ve siparişi okuma ile yazma birlikte açık olmalı.',
+                'Site erişiminde mağazanın bulunduğu siteyi seç ve anahtarı oluştur.',
+                'Anahtarı ve site kimliğini aşağıdaki forma yapıştır.',
+                'Wix mağaza ayarlarında stoğun sipariş verildiğinde düşmesini seç ("When the order is placed").',
+            ],
         ],
 
         'ticimax' => [
@@ -940,7 +983,7 @@ final class ChannelConnectForm
         $rules = [];
 
         foreach (self::secretFields($channelTypeCode) as $field) {
-            $rules[$field['name']] = ['required', 'string', 'max:255'];
+            $rules[$field['name']] = ['required', 'string', 'max:'.($field['max'] ?? 255)];
         }
 
         foreach (self::identityFields($channelTypeCode) as $field) {
@@ -987,7 +1030,7 @@ final class ChannelConnectForm
         // Anahtar Türkçe metnin kendisidir (`lang/en.json`).
         $forScreen = static fn (array $fields): array => array_map(
             static function (array $field): array {
-                $field = array_diff_key($field, ['rules' => true, 'enabled_by' => true]);
+                $field = array_diff_key($field, ['rules' => true, 'enabled_by' => true, 'max' => true]);
 
                 foreach (['label', 'hint', 'placeholder'] as $key) {
                     if (isset($field[$key]) && $field[$key] !== '') {

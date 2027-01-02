@@ -21,6 +21,7 @@ Dosyalar yerelde durur (CDN'den yüklenmez).
 | İdefix | idefix.png | https://asset.idefix.com/images/app-icons/180x180.png | Resmî apple-touch-icon (180×180), 24 Eki 2026 |
 | Ticimax | — | Yazı logosu yok, kare ikon aşağıda | |
 | Peaksite | peaksite.svg | peaksite-v2 `public/brand/peaksite-logo.svg` | Kendi ürünümüz |
+| Wix | wix.svg | https://www.wix.com/about/design-assets → "Download Logo" (`Wix logoW.svg`) | Resmî marka paketi; Wix logonun değiştirilmemesini istiyor, 2 Oca 2027 |
 | JTL-Wawi | jtl.png | https://www.jtl-software.com/wp-content/themes/jtl/dist/images/favicons/apple-touch-icon-180x180.png | Resmî apple-touch-icon (180×180), 17 Ara 2026 |
 
 ## Kare ikonlar (`icon/`) — kartlar ve menü için (21 Eki 2026)
@@ -42,6 +43,7 @@ Kartlarda aynı boyutlu kare kutu kullanılır; yazı-logosu yerine markanın ka
 | İdefix | icon/idefix.png | https://asset.idefix.com/images/app-icons/180x180.png (128'e küçültüldü) |
 | Ticimax | icon/ticimax.png | ticimax.com favicon'u, Google favicon servisi üzerinden (128×128), 1 Oca 2027 |
 | Peaksite | icon/peaksite.svg | Kendi ürünümüz; peaksite-v2 `public/brand/favicon.svg`, 1 Oca 2027 |
+| Wix | icon/wix.png | https://www.wix.com/favicon.ico (192×192 PNG, değiştirilmedi), 2 Oca 2027 |
 | JTL-Wawi | icon/jtl.png | Yukarıdaki apple-touch-icon (128'e küçültüldü), 17 Ara 2026 |
 
 ### Büyük boy ikonlar (`icon/buyuk/`), 1 Oca 2027

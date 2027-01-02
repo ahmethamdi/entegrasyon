@@ -2567,5 +2567,17 @@
     "Bu sipariş yurt dışı mağazanızdan geldi; faturası satış yapılan ülkenin kurallarına göre kesilir. 34Pazar bu faturayı kesmiyor.": "This order came from your foreign storefront; it is invoiced under the rules of the country of sale. 34Pazar does not issue this invoice.",
     "Yurt dışı siparişi; faturasını muhasebe programınızdan kesin.": "International order; issue its invoice in your accounting software.",
     "Ülke mağazası kodu (isteğe bağlı)": "Storefront country code (optional)",
-    "Türkiye mağazası için boş bırak. Yurt dışı mağazası: SA, AE, KW, RO, DE, GR, SK ya da CZ. Her ülke ayrı bir bağlantıdır; fiyat o ülkenin para biriminde girilir.": "Leave empty for the Türkiye storefront. International storefronts: SA, AE, KW, RO, DE, GR, SK or CZ. Each country is a separate connection; prices are entered in that country's currency."
+    "Türkiye mağazası için boş bırak. Yurt dışı mağazası: SA, AE, KW, RO, DE, GR, SK ya da CZ. Her ülke ayrı bir bağlantıdır; fiyat o ülkenin para biriminde girilir.": "Leave empty for the Türkiye storefront. International storefronts: SA, AE, KW, RO, DE, GR, SK or CZ. Each country is a separate connection; prices are entered in that country's currency.",
+    "Wix anahtarı yalnız bir kez gösterir. Kaybettiysen yenisini oluştur.": "Wix shows the key only once. If you lost it, create a new one.",
+    "Site kimliği (Site ID)": "Site ID",
+    "Wix panelinde siteni aç. Adres çubuğunda /dashboard/ sonrasındaki uzun kod.": "Open your site in the Wix dashboard. It is the long code after /dashboard/ in the address bar.",
+    "Mağaza para birimi": "Store currency",
+    "Wix mağazanın para birimi, üç harf: TRY, EUR, USD. Farklıysa bağlantı açılmaz.": "Your Wix store's currency in three letters: TRY, EUR, USD. If it differs, the connection is not opened.",
+    "Wix hesabında bir API anahtarı oluşturup buraya yapıştır. Mağazanın Wix Catalog V3 kullanması gerekir.": "Create an API key in your Wix account and paste it here. Your store must use Wix Catalog V3.",
+    "manage.wix.com/account/api-keys adresini aç. Sayfayı hesap sahibi açabilir; Wix telefonuna kod gönderebilir.": "Open manage.wix.com/account/api-keys. Only the account owner can open it; Wix may send a code to your phone.",
+    "Yeni anahtar oluştur, ad olarak \"34Pazar\" yaz.": "Create a new key and name it \"34Pazar\".",
+    "İzinlerden Wix Stores ve eCommerce izinlerini seç. Ürün, stok, maliyet ve siparişi okuma ile yazma birlikte açık olmalı.": "Select the Wix Stores and eCommerce permissions. Reading and writing products, stock, costs and orders must all be on.",
+    "Site erişiminde mağazanın bulunduğu siteyi seç ve anahtarı oluştur.": "Under site access, select the site with your store and create the key.",
+    "Anahtarı ve site kimliğini aşağıdaki forma yapıştır.": "Paste the key and the site ID into the form below.",
+    "Wix mağaza ayarlarında stoğun sipariş verildiğinde düşmesini seç (\"When the order is placed\").": "In your Wix store settings, set stock to go down \"When the order is placed\"."
 }

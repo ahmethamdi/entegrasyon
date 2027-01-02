@@ -39,7 +39,7 @@ final class PayloadRedactor
         // kalıcı bir yere yazılmaz; yine de bir istek gövdesi olarak
         // `api_calls`'a düşebilir ve orada maskelenmelidir.
         'x-shopify-access-token', 'x-hb-signature',
-        'x-api-key', 'code_verifier',
+        'x-api-key', 'code_verifier', 'wix_api_key',
         // kişisel veri
         'email', 'phone', 'address', 'address1', 'address2',
         'customer_name', 'first_name', 'last_name',

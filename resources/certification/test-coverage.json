@@ -530,6 +530,54 @@
             "tests/Feature/Channels/TrendyolInventoryPricingTest.php::failed_fetch_inventory_raises_instead_of_returning_empty"
         ]
     },
+    "wix": {
+        "auth": [
+            "tests/Feature/Channels/WixAdapterTest.php::requests_carry_the_raw_key_and_the_site_id",
+            "tests/Feature/Channels/WixAdapterTest.php::a_catalog_v1_store_is_rejected_with_a_reason",
+            "tests/Feature/Channels/WixAdapterTest.php::a_currency_mismatch_blocks_the_connection",
+            "tests/Feature/Channels/WixAdapterTest.php::a_missing_permission_is_explained_not_dumped"
+        ],
+        "cancellation": [
+            "tests/Feature/Channels/WixAdapterTest.php::orders_and_cancellations_are_polled_by_update_time"
+        ],
+        "error_recovery": [
+            "tests/Feature/Channels/WixAdapterTest.php::conflicts_are_told_apart",
+            "tests/Feature/Channels/WixAdapterTest.php::a_rate_limit_answer_is_temporary"
+        ],
+        "inventory": [
+            "tests/Feature/Channels/WixAdapterTest.php::stock_is_written_absolutely_with_the_current_revision",
+            "tests/Feature/Channels/WixAdapterTest.php::untracked_and_unknown_variants_fail_alone",
+            "tests/Feature/Channels/WixAdapterTest.php::a_revision_conflict_is_reread_once",
+            "tests/Feature/Channels/WixAdapterTest.php::a_lasting_conflict_stays_reconcilable",
+            "tests/Feature/Channels/WixAdapterTest.php::an_item_missing_from_the_response_is_not_a_success"
+        ],
+        "order_import": [
+            "tests/Feature/Channels/WixAdapterTest.php::orders_and_cancellations_are_polled_by_update_time",
+            "tests/Feature/Channels/WixAdapterTest.php::a_rate_limit_answer_is_temporary"
+        ],
+        "price": [
+            "tests/Feature/Channels/WixAdapterTest.php::a_price_write_returns_every_variant_and_keeps_the_campaign",
+            "tests/Feature/Channels/WixAdapterTest.php::a_price_above_the_strikethrough_is_refused_without_writing",
+            "tests/Feature/Channels/WixAdapterTest.php::a_partial_variant_list_is_never_written_back",
+            "tests/Feature/Channels/WixAdapterTest.php::a_price_is_not_written_in_another_currency",
+            "tests/Feature/Channels/WixAdapterTest.php::a_key_without_cost_access_cannot_write_prices"
+        ],
+        "product_import": [
+            "tests/Feature/Channels/WixAdapterTest.php::variants_are_imported_with_a_product_scoped_identity",
+            "tests/Feature/Channels/WixAdapterTest.php::a_repeated_sku_is_never_shared_between_variants"
+        ],
+        "rate_limit": [
+            "tests/Feature/Channels/WixAdapterTest.php::a_rate_limit_answer_is_temporary"
+        ],
+        "reconciliation": [
+            "tests/Feature/Channels/WixAdapterTest.php::remote_stock_skips_untracked_items"
+        ],
+        "shipment": [
+            "tests/Feature/Channels/WixAdapterTest.php::only_the_remaining_quantities_are_fulfilled",
+            "tests/Feature/Channels/WixAdapterTest.php::a_manually_fulfilled_order_is_not_fulfilled_again",
+            "tests/Feature/Channels/WixAdapterTest.php::a_missing_order_permission_does_not_kill_the_connection"
+        ]
+    },
     "woocommerce": {
         "auth": [
             "tests/Feature/Channels/WooCommerceAdapterTest.php::credentials_are_sent_even_without_tenant_context"

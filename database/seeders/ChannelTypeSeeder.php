@@ -843,6 +843,39 @@ class ChannelTypeSeeder extends Seeder
                 'is_active' => false,
             ],
         );
+
+        // WIX STORES — mağaza (storefront), yalnız Catalog V3 (2 Oca 2027).
+        // KAPALI doğar: gerçek mağazada denenmedi (`docs/WIX-API-NOTLARI.md`).
+        $this->upsert(
+            ['code' => 'wix'],
+            [
+                'name' => 'Wix',
+                'kind' => 'storefront',
+                'adapter_class' => 'App\\Domain\\Channels\\Adapters\\Wix\\WixAdapter',
+                'capabilities' => [
+                    // Ürün açma yazılmadı.
+                    'catalog' => false,
+                    'catalog_import' => true,
+                    'inventory' => true,
+                    'pricing' => true,
+                    'orders' => true,
+                    'taxonomy' => false,
+                    'approval' => false,
+                    'fulfillment' => true,
+                ],
+                'rate_limit_profile' => [
+                    // Belgede sayı yok; temkinli 2/sn (DOĞRULANMADI).
+                    'requests_per_second' => 2,
+                    'burst_capacity' => 4,
+                    'max_concurrent' => 1,
+                    'max_inventory_batch' => 100,
+                    'max_price_batch' => 20,
+                ],
+                // API anahtarıyla webhook kurulumu belgeli değil; yoklama.
+                'supports_webhooks' => false,
+                'is_active' => false,
+            ],
+        );
     }
 
     /**

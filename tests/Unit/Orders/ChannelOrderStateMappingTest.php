@@ -14,6 +14,7 @@ use App\Domain\Channels\Adapters\Pazarama\PazaramaAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAdapter;
 use App\Domain\Channels\Adapters\Ticimax\TicimaxAdapter;
 use App\Domain\Channels\Adapters\Trendyol\TrendyolAdapter;
+use App\Domain\Channels\Adapters\Wix\WixAdapter;
 use App\Domain\Channels\Adapters\WooCommerce\WooCommerceAdapter;
 use App\Domain\Channels\Contracts\MapsOrderState;
 use App\Domain\Channels\Contracts\SupportsOrders;
@@ -105,6 +106,13 @@ final class ChannelOrderStateMappingTest extends TestCase
         yield 'ikas CREATED' => [IkasAdapter::class, ['status' => 'CREATED', 'financial_status' => 'paid'], 'awaiting_shipment'];
         yield 'ikas CANCELLED' => [IkasAdapter::class, ['status' => 'CANCELLED'], 'cancelled'];
         yield 'ikas PARTIALLY_CANCELLED → sayaçtan' => [IkasAdapter::class, ['status' => 'PARTIALLY_CANCELLED'], null];
+
+        // Wix
+        yield 'wix approved' => [WixAdapter::class, ['status' => 'approved', 'financial_status' => 'not_paid'], 'awaiting_shipment'];
+        yield 'wix partially_fulfilled' => [WixAdapter::class, ['status' => 'partially_fulfilled'], 'awaiting_shipment'];
+        yield 'wix fulfilled' => [WixAdapter::class, ['status' => 'fulfilled'], 'shipped'];
+        yield 'wix canceled' => [WixAdapter::class, ['status' => 'canceled'], 'cancelled'];
+        yield 'wix bilinmeyen → değişmez' => [WixAdapter::class, ['status' => 'yeni_durum', 'financial_status' => 'fully_refunded'], null];
 
         // eBay (`orderStatusKey` biçimi: iptal | ödeme:kargo)
         yield 'ebay pending' => [EbayAdapter::class, ['status' => 'pending:not_started'], 'awaiting_payment'];

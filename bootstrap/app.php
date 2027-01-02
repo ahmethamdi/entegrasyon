@@ -208,5 +208,6 @@ return Application::configure(basePath: dirname(__DIR__))
             // edilirse `SESSION_DRIVER=database` altında ŞİFRESİZ bir
             // tabloya düşer.
             'code_verifier', 'etsy_keystring', 'keystring',
+            'wix_api_key',
         ]);
     })->create();
