@@ -2543,5 +2543,10 @@
     "Kaufland'daki mağaza adın. Bağlantıyı ayırt etmek için kullanılır.": "Your store name on Kaufland. It is used to tell connections apart.",
     "Ülke (storefront)": "Country (storefront)",
     "Satış yaptığın Kaufland ülkesi: de, at, cz, sk, pl, fr, it, es, nl. Her ülke ayrı bağlantıdır.": "The Kaufland country you sell in: de, at, cz, sk, pl, fr, it, es, nl. Each country is a separate connection.",
-    "Kaufland Seller Portal'da API anahtarlarını oluştur (Client Key + Secret Key) ve buraya gir. Ürünler Kaufland kataloğunda EAN ile var olmalı; bu sürüm mevcut tekliflerinin stok ve fiyatını yönetir, siparişleri alır.": "Create API keys in the Kaufland Seller Portal (Client Key and Secret Key) and enter them here. Your products must exist in the Kaufland catalogue by EAN; 34Pazar manages stock and prices of your existing offers and fetches orders."
+    "Kaufland Seller Portal'da API anahtarlarını oluştur (Client Key + Secret Key) ve buraya gir. Ürünler Kaufland kataloğunda EAN ile var olmalı; bu sürüm mevcut tekliflerinin stok ve fiyatını yönetir, siparişleri alır.": "Create API keys in the Kaufland Seller Portal (Client Key and Secret Key) and enter them here. Your products must exist in the Kaufland catalogue by EAN; 34Pazar manages stock and prices of your existing offers and fetches orders.",
+    "API şifresi": "API password",
+    "API kullanıcı adı": "API username",
+    "PttAVM web servis (SOAP) şifren. Satıcı panelindeki entegrasyon bilgilerinde görünmüyorsa PttAVM satıcı desteğinden iste.": "Your PttAVM web service (SOAP) password. If it is not shown in the integration details of the seller panel, ask PttAVM seller support for it.",
+    "Şifreyle birlikte verilen web servis kullanıcı adı. Mağazan bu adla tanınır.": "The web service username issued together with the password. Your store is identified by this name.",
+    "PttAVM'nin web servis kullanıcı adını ve şifresini gir. Bu sürüm PttAVM'deki varyantsız ürünlerini içe alır, stok ve fiyatlarını günceller. Siparişleri PttAVM panelinden yönetirsin.": "Enter your PttAVM web service username and password. This version imports your PttAVM products without variants and updates their stock and prices. You manage orders in the PttAVM panel."
 }

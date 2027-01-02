@@ -17,6 +17,7 @@ use App\Domain\Channels\Adapters\N11\N11Adapter;
 use App\Domain\Channels\Adapters\Otto\OttoApp;
 use App\Domain\Channels\Adapters\Pazarama\PazaramaAdapter;
 use App\Domain\Channels\Adapters\Peaksite\PeaksiteAuth;
+use App\Domain\Channels\Adapters\Pttavm\PttavmAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAuth;
 use App\Domain\Channels\Adapters\Ticimax\TicimaxAdapter;
@@ -479,6 +480,33 @@ final class ChannelConnectForm
             'oauth' => false,
             'help' => 'İdefix satıcı panelinde Hesap Bilgilerim → Entegrasyon Bilgileri → "Yeni API Oluştur" ile API bilgilerini al ve buraya gir. '
                 .'Bu sürüm İdefix\'teki onaylı ürünlerinin stok ve fiyatını yönetir, siparişleri ve iadeleri alır; kargo İdefix anlaşmasıyla İdefix panelinden yürür.',
+        ],
+
+        'pttavm' => [
+            // SOAP kullanıcı adı + şifre (WS-Security). Kullanıcı adı KİMLİKTİR
+            // ve hesabı tanıtır; yalnız şifre sırdır.
+            'secrets' => [
+                [
+                    'name' => PttavmAdapter::PASSWORD_SECRET,
+                    'label' => 'API şifresi',
+                    'placeholder' => '',
+                    'masked' => true,
+                    'hint' => 'PttAVM web servis (SOAP) şifren. Satıcı panelindeki entegrasyon bilgilerinde görünmüyorsa PttAVM satıcı desteğinden iste.',
+                ],
+            ],
+            'identity' => [
+                [
+                    'name' => PttavmAdapter::USERNAME_KEY,
+                    'label' => 'API kullanıcı adı',
+                    'placeholder' => '',
+                    'rules' => ['max:190', 'regex:/^\S+$/'],
+                    'hint' => 'Şifreyle birlikte verilen web servis kullanıcı adı. Mağazan bu adla tanınır.',
+                ],
+            ],
+            'account' => PttavmAdapter::USERNAME_KEY,
+            'oauth' => false,
+            'help' => 'PttAVM\'nin web servis kullanıcı adını ve şifresini gir. '
+                .'Bu sürüm PttAVM\'deki varyantsız ürünlerini içe alır, stok ve fiyatlarını günceller. Siparişleri PttAVM panelinden yönetirsin.',
         ],
 
         'kaufland' => [

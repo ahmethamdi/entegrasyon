@@ -2266,6 +2266,12 @@ kırmızı.
 
 ---
 
+## Ayrı dosyadaki kanallar
+
+- PttAVM (SOAP + WS-Security): `docs/PTTAVM-API-NOTLARI.md` (2 Ocak 2027)
+
+---
+
 ## 7. Yetenek → işlem eşleme tablosu (özet)
 
 | Yetenek | Amazon SP-API | ikas | Ticimax |

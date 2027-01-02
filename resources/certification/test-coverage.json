@@ -373,6 +373,35 @@
             "tests/Feature/Channels/PeaksiteSyncTest.php::an_already_fulfilled_or_held_order_is_not_fulfilled_again"
         ]
     },
+    "pttavm": {
+        "auth": [
+            "tests/Feature/Channels/PttavmAdapterTest.php::requests_carry_ws_security_credentials_and_the_soap_action",
+            "tests/Feature/Channels/PttavmAdapterTest.php::the_password_never_reaches_the_request_log",
+            "tests/Feature/Channels/PttavmAdapterTest.php::a_user_without_a_store_is_not_healthy",
+            "tests/Feature/Channels/PttavmAdapterTest.php::missing_credentials_send_nothing"
+        ],
+        "error_recovery": [
+            "tests/Feature/Channels/PttavmAdapterTest.php::an_authentication_fault_is_permanent_even_with_http_500"
+        ],
+        "inventory": [
+            "tests/Feature/Channels/PttavmAdapterTest.php::a_stock_push_echoes_the_remote_price_fields",
+            "tests/Feature/Channels/PttavmAdapterTest.php::nothing_is_written_when_the_read_fails",
+            "tests/Feature/Channels/PttavmAdapterTest.php::unsafe_items_fail_alone_and_the_rest_is_sent",
+            "tests/Feature/Channels/PttavmAdapterTest.php::a_rejected_or_untracked_acceptance_is_not_a_success"
+        ],
+        "price": [
+            "tests/Feature/Channels/PttavmAdapterTest.php::a_price_push_echoes_the_remote_quantity",
+            "tests/Feature/Channels/PttavmAdapterTest.php::a_fractional_vat_rate_is_understood",
+            "tests/Feature/Channels/PttavmAdapterTest.php::a_discounted_product_blocks_price_but_not_stock"
+        ],
+        "product_import": [
+            "tests/Feature/Channels/PttavmAdapterTest.php::import_survives_either_page_base_and_stops_on_a_repeated_page",
+            "tests/Feature/Channels/PttavmAdapterTest.php::import_maps_fields_and_skips_passive_and_variant_products"
+        ],
+        "reconciliation": [
+            "tests/Feature/Channels/PttavmAdapterTest.php::reconciliation_reads_only_exact_barcodes"
+        ]
+    },
     "shopify": {
         "auth": [
             "tests/Feature/Channels/ShopifyAdapterTest.php::health_check_passes_when_the_shop_answers_and_a_location_is_set",

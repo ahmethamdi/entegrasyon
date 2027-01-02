@@ -138,5 +138,10 @@
     "Pazaryeri ürünü yayına almadan önce inceler. Bu sırada ürün “onay bekliyor” durumundadır, senin bir şey yapman gerekmez. Kanal reddederse sebebi “Kanal onayları” ekranında yazar. WooCommerce gibi kendi mağazanda onay süreci yoktur.": "Marktplätze prüfen Produkte, bevor sie online gehen. Solange steht das Produkt auf „wartet auf Freigabe“, und Sie müssen nichts tun. Lehnt der Kanal es ab, steht der Grund unter „Kanal onayları“ (Freigaben). Im eigenen Shop, etwa mit WooCommerce, gibt es keine Freigabe.",
     "Ürünüm reddedildi, ne yapmalıyım?": "Mein Produkt wurde abgelehnt. Was nun?",
     "Red sebebi “Kanal onayları” ekranında yazar. Genellikle eksik bir bilgi ya da kanal kurallarına uymayan bir görseldir. Ürünü düzeltip yeniden gönder; durumu sonraki kontrolde güncellenir.": "Der Grund steht unter „Kanal onayları“ (Freigaben). Meist fehlt eine Angabe, oder ein Bild entspricht nicht den Regeln des Kanals. Korrigieren Sie das Produkt und senden Sie es erneut. Der Status wird bei der nächsten Prüfung aktualisiert.",
-    "Lütfen formu yeniden gönder.": "Bitte senden Sie das Formular noch einmal."
+    "Lütfen formu yeniden gönder.": "Bitte senden Sie das Formular noch einmal.",
+    "API şifresi": "API-Passwort",
+    "API kullanıcı adı": "API-Benutzername",
+    "PttAVM web servis (SOAP) şifren. Satıcı panelindeki entegrasyon bilgilerinde görünmüyorsa PttAVM satıcı desteğinden iste.": "Ihr Passwort für den PttAVM-Webservice (SOAP). Wird es in den Integrationsdaten des Händlerpanels nicht angezeigt, fordern Sie es beim PttAVM-Händlersupport an.",
+    "Şifreyle birlikte verilen web servis kullanıcı adı. Mağazan bu adla tanınır.": "Der Webservice-Benutzername, der zusammen mit dem Passwort vergeben wurde. Ihr Shop wird über diesen Namen erkannt.",
+    "PttAVM'nin web servis kullanıcı adını ve şifresini gir. Bu sürüm PttAVM'deki varyantsız ürünlerini içe alır, stok ve fiyatlarını günceller. Siparişleri PttAVM panelinden yönetirsin.": "Geben Sie Benutzernamen und Passwort des PttAVM-Webservice ein. Diese Version importiert Ihre PttAVM-Produkte ohne Varianten und aktualisiert deren Bestand und Preise. Bestellungen verwalten Sie im PttAVM-Panel."
 }

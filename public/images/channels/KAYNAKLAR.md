@@ -36,6 +36,7 @@ Kartlarda aynı boyutlu kare kutu kullanılır; yazı-logosu yerine markanın ka
 | n11 | icon/n11.png | App Store'daki resmî uygulama ikonu (id 779590051), 256×256, 1 Oca 2027 |
 | Hepsiburada | icon/hepsiburada.png | https://www.hepsiburada.com/favicon.ico (48×48) |
 | Pazarama | icon/pazarama.png | App Store'daki resmî uygulama ikonu (id 1641102585), 256×256, 1 Oca 2027 |
+| PttAVM | icon/pttavm.png | App Store'daki resmî uygulama ikonu (id 1435788518), 256×256, 2 Oca 2027 |
 | ikas | icon/ikas.png | https://ikas.com/favicon.ico (256→128) |
 | Çiçeksepeti | icon/ciceksepeti.png | https://cdn.ciceksepeti.com/Themes/Ciceksepeti/Assets/images/apple/apple-touch-icon-152x152.png (128'e küçültüldü) |
 | eBay | icon/ebay.png | https://pages.ebay.com/favicon.ico (64×64) |

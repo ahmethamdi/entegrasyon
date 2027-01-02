@@ -63,6 +63,21 @@ final class CertificationEvidence
                 'note' => 'Bilinçli yazılmadı (docs/IDEFIX-API-NOTLARI.md): takip numarası göndermek platform anlaşmalı siparişi satıcı anlaşmasına geçirip kargo bedelini satıcıya kaydırabilir.',
             ],
             [
+                'channel' => 'pttavm',
+                'capability' => ChannelCapability::ORDER_IMPORT,
+                'note' => 'Yazılmadı (docs/PTTAVM-API-NOTLARI.md): sipariş ucu var ama durum değerleri okunabilir bir belgede yok; yanlış yorumlanan iptal stoğu bozar.',
+            ],
+            [
+                'channel' => 'pttavm',
+                'capability' => ChannelCapability::SHIPMENT,
+                'note' => 'Yazılmadı (docs/PTTAVM-API-NOTLARI.md): takip numarası bildiren bir uç bulunamadı, kargo barkodunu PttAVM üretir.',
+            ],
+            [
+                'channel' => 'pttavm',
+                'capability' => ChannelCapability::PUBLISHING,
+                'note' => 'Yazılmadı (docs/PTTAVM-API-NOTLARI.md): SOAP UpdateProductsV3 işleminin yeni ürün açtığı doğrulanamadı; yeni REST belgesi erişime kapalı.',
+            ],
+            [
                 'channel' => 'pazarama',
                 'capability' => ChannelCapability::PUBLISHING,
                 'note' => 'Yalnız yeni ürün açma: belgede ürün içeriği güncelleme ucu yok (docs/YENI-KANALLAR-API-NOTLARI.md); güncelleme gerekçeli reddedilir.',

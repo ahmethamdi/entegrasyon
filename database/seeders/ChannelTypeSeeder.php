@@ -731,6 +731,40 @@ class ChannelTypeSeeder extends Seeder
             ],
         );
 
+        // PttAVM — pazaryeri, SOAP + WS-Security (2 Oca 2027, resmi WSDL).
+        // KAPALI doğar: gerçek satıcı hesabıyla denenmedi, açma kararı
+        // kullanıcınındır. Bu yüzden `ChannelType::UNVERIFIED_CODES`'a da
+        // EKLENMEZ — o listedeki kanal yeni kurulumda açık doğar.
+        // Sipariş, kargo ve ürün yayınlama belgelenmediği için yazılmadı.
+        $this->upsert(
+            ['code' => 'pttavm'],
+            [
+                'name' => 'PttAVM',
+                'kind' => 'marketplace',
+                'adapter_class' => 'App\\Domain\\Channels\\Adapters\\Pttavm\\PttavmAdapter',
+                'capabilities' => [
+                    'catalog' => false,
+                    'catalog_import' => true,
+                    'inventory' => true,
+                    'pricing' => true,
+                    'orders' => false,
+                    'taxonomy' => false,
+                    'approval' => false,
+                    'fulfillment' => false,
+                ],
+                'rate_limit_profile' => [
+                    // Belgede sayı yok; temkinli değer (DOĞRULANMADI).
+                    'requests_per_second' => 2,
+                    'burst_capacity' => 2,
+                    'max_concurrent' => 1,
+                    'max_inventory_batch' => 50,
+                    'max_price_batch' => 50,
+                ],
+                'supports_webhooks' => false,
+                'is_active' => false,
+            ],
+        );
+
         // Kaufland — pazaryeri (DE/AT/CZ/SK/PL/FR/IT/ES/NL), Seller API v2,
         // HMAC imzalı (21 Eki 2026). BETA: gerçek satıcı hesabıyla SINANMADI.
         // Ürün AÇMA yok (katalogda EAN ile var olan ürüne teklif); mevcut

@@ -31,6 +31,7 @@ const channelNames = {
     n11: 'N11',
     pazarama: 'Pazarama',
     idefix: 'İdefix',
+    pttavm: 'PttAVM',
     ciceksepeti: 'Çiçeksepeti',
     shopify: 'Shopify',
     woocommerce: 'WooCommerce',
@@ -46,7 +47,7 @@ const channelNames = {
  */
 const brandIcons = {
     amazon: 'png', ciceksepeti: 'png', ebay: 'png', etsy: 'svg', hepsiburada: 'png', idefix: 'png',
-    ikas: 'png', kaufland: 'svg', n11: 'png', otto: 'svg', pazarama: 'png', shopify: 'svg',
+    ikas: 'png', kaufland: 'svg', n11: 'png', otto: 'svg', pazarama: 'png', pttavm: 'png', shopify: 'svg',
     trendyol: 'png', woocommerce: 'svg',
     yurtici: 'png', aras: 'png', hepsijet: 'png', mng: 'png',
     nilvera: 'png', uyumsoft: 'png', parasut: 'png', logo: 'png', mikro: 'png',
