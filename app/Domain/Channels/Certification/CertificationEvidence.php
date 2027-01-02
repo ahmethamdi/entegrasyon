@@ -67,6 +67,11 @@ final class CertificationEvidence
                 'capability' => ChannelCapability::PUBLISHING,
                 'note' => 'Yalnız yeni ürün açma: belgede ürün içeriği güncelleme ucu yok (docs/YENI-KANALLAR-API-NOTLARI.md); güncelleme gerekçeli reddedilir.',
             ],
+            [
+                'channel' => 'ideasoft',
+                'capability' => ChannelCapability::PUBLISHING,
+                'note' => 'Bilinçli yazılmadı (docs/IDEASOFT-API-NOTLARI.md §7): zorunlu alan listesi belgede yok ve ürün KDV oranı istiyor; 34Pazar KDV oranını bilmiyor.',
+            ],
         ];
     }
 

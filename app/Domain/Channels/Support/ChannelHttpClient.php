@@ -416,8 +416,14 @@ final class ChannelHttpClient
         // verir, istemci yalnızca taşır — basic auth çiftlerinin tek yerde
         // toplanmasıyla aynı gerekçe. Yeni kanal eklendiğinde bu sınıf
         // DEĞİŞMEZ.
-        if ($headers !== []) {
-            $request = $request->withHeaders($headers);
+        // BOŞ `Authorization` "kimlik başlığı gönderme" demektir: kimliği
+        // GÖVDEDE taşıyan token uçları (IdeaSoft, T-Soft) ölü Bearer
+        // anahtarla çağrılmasın. Başlık yazılmaz, kasa da eklemez.
+        $sent = array_filter($headers, static fn (string $value, string $name): bool => $value !== ''
+            || strcasecmp($name, 'Authorization') !== 0, ARRAY_FILTER_USE_BOTH);
+
+        if ($sent !== []) {
+            $request = $request->withHeaders($sent);
         }
 
         // ⚠️ ADAPTER KENDİ `Authorization`'INI VERDİYSE KASA ONU EZMEZ.

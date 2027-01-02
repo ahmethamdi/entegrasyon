@@ -2543,5 +2543,20 @@
     "Kaufland'daki mağaza adın. Bağlantıyı ayırt etmek için kullanılır.": "Your store name on Kaufland. It is used to tell connections apart.",
     "Ülke (storefront)": "Country (storefront)",
     "Satış yaptığın Kaufland ülkesi: de, at, cz, sk, pl, fr, it, es, nl. Her ülke ayrı bağlantıdır.": "The Kaufland country you sell in: de, at, cz, sk, pl, fr, it, es, nl. Each country is a separate connection.",
-    "Kaufland Seller Portal'da API anahtarlarını oluştur (Client Key + Secret Key) ve buraya gir. Ürünler Kaufland kataloğunda EAN ile var olmalı; bu sürüm mevcut tekliflerinin stok ve fiyatını yönetir, siparişleri alır.": "Create API keys in the Kaufland Seller Portal (Client Key and Secret Key) and enter them here. Your products must exist in the Kaufland catalogue by EAN; 34Pazar manages stock and prices of your existing offers and fetches orders."
+    "Kaufland Seller Portal'da API anahtarlarını oluştur (Client Key + Secret Key) ve buraya gir. Ürünler Kaufland kataloğunda EAN ile var olmalı; bu sürüm mevcut tekliflerinin stok ve fiyatını yönetir, siparişleri alır.": "Create API keys in the Kaufland Seller Portal (Client Key and Secret Key) and enter them here. Your products must exist in the Kaufland catalogue by EAN; 34Pazar manages stock and prices of your existing offers and fetches orders.",
+    "IdeaSoft panelinde mağazan için bir API kaydı açarsın, sonra IdeaSoft'un onay ekranında izin verirsin.": "You create an API record for your store in the IdeaSoft panel, then grant access on IdeaSoft's approval page.",
+    "IdeaSoft panelinde Entegrasyonlar → API → Ekle'ye gir.": "In the IdeaSoft panel, open Entegrasyonlar → API → Ekle.",
+    "Redirect URL alanına şunu aynen yapıştır: :callback": "Paste this exactly into the Redirect URL field: :callback",
+    "Ürün, sipariş ve kargo firması okuma ile ürün ve sipariş güncelleme izinlerini seçip kaydet.": "Select read access for products, orders and shipping companies, and update access for products and orders, then save.",
+    "Çıkan Client ID ve Client Secret'ı mağaza alan adınla birlikte aşağıdaki forma gir; açılan IdeaSoft sayfasında izin ver.": "Enter the Client ID and Client Secret with your store domain in the form below, then grant access on the IdeaSoft page that opens.",
+    "magazam.myideasoft.com": "mystore.myideasoft.com",
+    "IdeaSoft bağlantı bilgileri eksik. Bağlantıyı düzenleyip alan adı, Client ID ve Client Secret değerlerini gir.": "IdeaSoft connection details are missing. Edit the connection and enter the domain, Client ID and Client Secret.",
+    "IdeaSoft bağlantısı doğrulanamadı. Lütfen yeniden deneyin.": "The IdeaSoft connection could not be verified. Please try again.",
+    "IdeaSoft yetkilendirmesi tamamlanmadı.": "IdeaSoft authorization was not completed.",
+    "IdeaSoft erişim anahtarı alınamadı. Yetki kodu 30 saniye geçerlidir; yeniden deneyin.": "Could not get an IdeaSoft access token. The authorization code is valid for 30 seconds; please try again.",
+    "IdeaSoft bağlantısı yetkilendirildi.": "IdeaSoft connection authorized.",
+    "Kanal bildirimi reddetti. IdeaSoft için takip numarası boş olamaz.": "The channel rejected the update. The tracking number cannot be empty for IdeaSoft.",
+    "Kanal bildirimi reddetti. Sipariş IdeaSoft'ta iptal, iade ya da silinmiş durumda; kargo bildirilmedi.": "The channel rejected the update. The order is cancelled, refunded or deleted in IdeaSoft; the shipment was not reported.",
+    "Kanal bildirimi reddetti. IdeaSoft API kaydının sipariş güncelleme izni yok. IdeaSoft panelinde izni verin veya takip numarasını IdeaSoft panelinden girin.": "The channel rejected the update. The IdeaSoft API record lacks order update access. Grant it in the IdeaSoft panel or enter the tracking number there.",
+    "Sipariş kanalda bulunamadı. Sipariş IdeaSoft'ta bulunamadı.": "The order wasn't found on the channel. The order wasn't found in IdeaSoft."
 }

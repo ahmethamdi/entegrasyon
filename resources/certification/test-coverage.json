@@ -169,6 +169,33 @@
             "tests/Feature/Channels/HepsiburadaAdapterTest.php::remote_stock_and_price_are_read_by_hb_sku"
         ]
     },
+    "ideasoft": {
+        "auth": [
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::health_check_reads_products_and_orders_with_the_bearer_token",
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::a_missing_order_permission_is_unhealthy",
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::without_an_access_token_nothing_is_sent"
+        ],
+        "inventory": [
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::stock_is_pushed_as_an_absolute_value_and_nothing_else",
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::a_wiped_sku_in_the_response_stops_the_push"
+        ],
+        "order_import": [
+            "tests/Feature/Orders/IdeasoftOrderSliceTest.php::personal_data_never_leaves_the_adapter"
+        ],
+        "price": [
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::prices_follow_the_tax_mode_of_the_product",
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::tax_inclusive_products_get_the_gross_price",
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::a_product_in_another_currency_is_not_repriced"
+        ],
+        "product_import": [
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::products_are_imported_with_gross_prices",
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::a_full_page_continues_after_the_last_id",
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::an_unexpected_body_is_not_an_empty_catalog"
+        ],
+        "reconciliation": [
+            "tests/Feature/Channels/IdeasoftAdapterTest.php::inventory_and_prices_are_read_by_id"
+        ]
+    },
     "idefix": {
         "auth": [
             "tests/Feature/Channels/IdefixAdapterTest.php::errors_are_classified_and_server_errors_raised"

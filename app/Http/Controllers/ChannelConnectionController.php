@@ -457,6 +457,7 @@ final class ChannelConnectionController extends Controller
             'etsy' => app(EtsyOAuthController::class)->redirect($request, $connection->id),
             'ebay' => app(EbayOAuthController::class)->redirect($request, $connection->id),
             'shopify' => app(ShopifyOAuthController::class)->redirect($request, $connection->id),
+            'ideasoft' => app(IdeasoftOAuthController::class)->redirect($request, $connection->id),
             default => throw new \LogicException(
                 "`{$channelTypeCode}` OAuth kullandığını bildiriyor ama "
                 .'yetkilendirme akışı tanımlı değil.'

@@ -2331,3 +2331,7 @@ kırmızı.
 **Önerilen sıra:** Amazon başvurusu **bugün** yapılmalı, çünkü onay
 beklenirken iş durmaz. Bu sırada ikas (en hızlı değer), ardından Ticimax
 yazılır. Amazon kodu onay gelince başlar.
+
+## Sonradan eklenen mağaza altyapıları (Oca 2027)
+
+Kendi dosyalarında: IdeaSoft → `docs/IDEASOFT-API-NOTLARI.md`.

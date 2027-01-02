@@ -10,6 +10,7 @@ use App\Domain\Channels\Adapters\Ciceksepeti\CiceksepetiAdapter;
 use App\Domain\Channels\Adapters\Ebay\EbayAdapter;
 use App\Domain\Channels\Adapters\Etsy\EtsyApp;
 use App\Domain\Channels\Adapters\Hepsiburada\HepsiburadaAdapter;
+use App\Domain\Channels\Adapters\Ideasoft\IdeasoftAdapter;
 use App\Domain\Channels\Adapters\Idefix\IdefixAdapter;
 use App\Domain\Channels\Adapters\Ikas\IkasAdapter;
 use App\Domain\Channels\Adapters\Kaufland\KauflandAdapter;
@@ -97,6 +98,7 @@ final class ChannelConnectForm
      *     help?: string,
      *     steps?: list<string>,
      *     post_connect?: bool,
+     *     callback_route?: string,
      *     writes_on_connect?: bool,
      *     install_only?: bool,
      *     wizard_route?: string,
@@ -295,6 +297,53 @@ final class ChannelConnectForm
             'help' => 'ikas panelinde Uygulamalar → Uygulamalarım → Özel Uygulamalar → '
                 .'Standart Uygulama ile bir uygulama oluştur; ürün, sipariş ve stok için '
                 .'okuma/yazma izni ver. Çıkan Client ID ve Client Secret\'ı buraya yapıştır.',
+        ],
+
+        'ideasoft' => [
+            // MAĞAZANIN KENDİ API KAYDI (OAuth 2, 2 Oca 2027): çift kasaya
+            // gider, erişim anahtarını `IdeasoftOAuthController` alır.
+            'secrets' => [
+                [
+                    'name' => IdeasoftAdapter::CLIENT_ID_SECRET,
+                    'label' => 'Client ID',
+                    'placeholder' => '',
+                ],
+                [
+                    'name' => IdeasoftAdapter::CLIENT_SECRET_SECRET,
+                    'label' => 'Client Secret',
+                    'placeholder' => '',
+                    'masked' => true,
+                ],
+            ],
+            'identity' => [
+                [
+                    'name' => IdeasoftAdapter::DOMAIN_KEY,
+                    'label' => 'Mağaza alan adı',
+                    'placeholder' => 'magazam.myideasoft.com',
+                    // Değer istek ADRESİNE girer; yalnız alan adı.
+                    'rules' => ['regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i'],
+                    'hint' => 'Mağazanın açıldığı alan adı, https:// olmadan.',
+                ],
+                [
+                    'name' => IdeasoftAdapter::CURRENCY_KEY,
+                    'label' => 'Mağaza para birimi (isteğe bağlı)',
+                    'placeholder' => IdeasoftAdapter::DEFAULT_CURRENCY,
+                    'optional' => true,
+                    'rules' => ['in:TRY,EUR,USD,GBP'],
+                    'hint' => 'Boş bırakırsan TRY. Fiyatlar bu para birimiyle gönderilir.',
+                ],
+            ],
+            'account' => IdeasoftAdapter::DOMAIN_KEY,
+            'oauth' => true,
+            'help' => 'IdeaSoft panelinde mağazan için bir API kaydı açarsın, sonra IdeaSoft\'un onay ekranında izin verirsin.',
+            // `:callback` ekranda bu rotanın tam adresiyle dolar.
+            'callback_route' => 'channels.ideasoft.callback',
+            'steps' => [
+                'IdeaSoft panelinde Entegrasyonlar → API → Ekle\'ye gir.',
+                'Redirect URL alanına şunu aynen yapıştır: :callback',
+                'Ürün, sipariş ve kargo firması okuma ile ürün ve sipariş güncelleme izinlerini seçip kaydet.',
+                'Çıkan Client ID ve Client Secret\'ı mağaza alan adınla birlikte aşağıdaki forma gir; açılan IdeaSoft sayfasında izin ver.',
+            ],
         ],
 
         'ticimax' => [
@@ -960,12 +1009,16 @@ final class ChannelConnectForm
 
         $help = self::help($channelTypeCode);
 
+        // Satıcının kendi panelinde kaydettiği dönüş adresi (IdeaSoft).
+        $callbackRoute = self::definition($channelTypeCode)['callback_route'] ?? null;
+        $stepValues = $callbackRoute !== null ? ['callback' => route($callbackRoute)] : [];
+
         return [
             'secretFields' => $forScreen(self::secretFields($channelTypeCode)),
             'identityFields' => $forScreen(self::identityFields($channelTypeCode)),
             'oauth' => self::usesOauth($channelTypeCode),
             'help' => $help !== null ? __($help) : null,
-            'steps' => array_map(static fn (string $step): string => __($step), self::steps($channelTypeCode)),
+            'steps' => array_map(static fn (string $step): string => __($step, $stepValues), self::steps($channelTypeCode)),
             'writesOnConnect' => (self::definition($channelTypeCode)['writes_on_connect'] ?? false) === true,
             'asksStoreUrl' => self::asksStoreUrl($channelTypeCode),
             // Uygulaması sunucuda tanımsız kanal formu göstermez; ekran

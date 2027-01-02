@@ -32,6 +32,7 @@ use App\Http\Controllers\EbayOAuthController;
 use App\Http\Controllers\EtsyOAuthController;
 use App\Http\Controllers\FulfillmentController;
 use App\Http\Controllers\HelpController;
+use App\Http\Controllers\IdeasoftOAuthController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\InvoiceLinkController;
@@ -328,6 +329,14 @@ Route::middleware(['auth', 'verified', 'tenant', 'tenant.can'])->group(function 
 
     Route::get('/channels/ebay/callback', [EbayOAuthController::class, 'callback'])
         ->name('channels.ebay.callback');
+
+    // IdeaSoft — mağazanın kendi API kaydı (OAuth 2, authorization code).
+    // Dönüş adresi satıcının IdeaSoft panelindeki "Redirect URL" alanıdır.
+    Route::post('/channels/{connection}/ideasoft/authorize', [IdeasoftOAuthController::class, 'redirect'])
+        ->name('channels.ideasoft.authorize');
+
+    Route::get('/channels/ideasoft/callback', [IdeasoftOAuthController::class, 'callback'])
+        ->name('channels.ideasoft.callback');
 
     // Amazon SP-API — website authorization workflow. Dönüş adresi
     // uygulamada kayıtlı OAuth yönlendirme adresi olmalı:

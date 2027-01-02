@@ -138,5 +138,21 @@
     "Pazaryeri ürünü yayına almadan önce inceler. Bu sırada ürün “onay bekliyor” durumundadır, senin bir şey yapman gerekmez. Kanal reddederse sebebi “Kanal onayları” ekranında yazar. WooCommerce gibi kendi mağazanda onay süreci yoktur.": "Marktplätze prüfen Produkte, bevor sie online gehen. Solange steht das Produkt auf „wartet auf Freigabe“, und Sie müssen nichts tun. Lehnt der Kanal es ab, steht der Grund unter „Kanal onayları“ (Freigaben). Im eigenen Shop, etwa mit WooCommerce, gibt es keine Freigabe.",
     "Ürünüm reddedildi, ne yapmalıyım?": "Mein Produkt wurde abgelehnt. Was nun?",
     "Red sebebi “Kanal onayları” ekranında yazar. Genellikle eksik bir bilgi ya da kanal kurallarına uymayan bir görseldir. Ürünü düzeltip yeniden gönder; durumu sonraki kontrolde güncellenir.": "Der Grund steht unter „Kanal onayları“ (Freigaben). Meist fehlt eine Angabe, oder ein Bild entspricht nicht den Regeln des Kanals. Korrigieren Sie das Produkt und senden Sie es erneut. Der Status wird bei der nächsten Prüfung aktualisiert.",
-    "Lütfen formu yeniden gönder.": "Bitte senden Sie das Formular noch einmal."
+    "Lütfen formu yeniden gönder.": "Bitte senden Sie das Formular noch einmal.",
+    "IdeaSoft panelinde mağazan için bir API kaydı açarsın, sonra IdeaSoft'un onay ekranında izin verirsin.": "Sie legen im IdeaSoft-Panel einen API-Eintrag für Ihren Shop an und erteilen dann auf der Freigabeseite von IdeaSoft den Zugriff.",
+    "IdeaSoft panelinde Entegrasyonlar → API → Ekle'ye gir.": "Öffnen Sie im IdeaSoft-Panel Entegrasyonlar → API → Ekle.",
+    "Redirect URL alanına şunu aynen yapıştır: :callback": "Fügen Sie dies unverändert in das Feld Redirect URL ein: :callback",
+    "Ürün, sipariş ve kargo firması okuma ile ürün ve sipariş güncelleme izinlerini seçip kaydet.": "Wählen Sie Leserechte für Produkte, Bestellungen und Versandfirmen sowie Änderungsrechte für Produkte und Bestellungen und speichern Sie.",
+    "Çıkan Client ID ve Client Secret'ı mağaza alan adınla birlikte aşağıdaki forma gir; açılan IdeaSoft sayfasında izin ver.": "Geben Sie Client ID und Client Secret zusammen mit Ihrer Shop-Domain unten ein und erteilen Sie auf der sich öffnenden IdeaSoft-Seite den Zugriff.",
+    "magazam.myideasoft.com": "meinshop.myideasoft.com",
+    "IdeaSoft bağlantı bilgileri eksik. Bağlantıyı düzenleyip alan adı, Client ID ve Client Secret değerlerini gir.": "Die IdeaSoft-Zugangsdaten sind unvollständig. Bearbeiten Sie die Verbindung und geben Sie Domain, Client ID und Client Secret ein.",
+    "IdeaSoft bağlantısı doğrulanamadı. Lütfen yeniden deneyin.": "Die IdeaSoft-Verbindung konnte nicht bestätigt werden. Bitte versuchen Sie es erneut.",
+    "IdeaSoft yetkilendirmesi tamamlanmadı.": "Die IdeaSoft-Freigabe wurde nicht abgeschlossen.",
+    "IdeaSoft erişim anahtarı alınamadı. Yetki kodu 30 saniye geçerlidir; yeniden deneyin.": "Der IdeaSoft-Zugriffsschlüssel konnte nicht abgerufen werden. Der Freigabecode gilt 30 Sekunden; bitte versuchen Sie es erneut.",
+    "IdeaSoft bağlantısı yetkilendirildi.": "Die IdeaSoft-Verbindung wurde freigegeben.",
+    "Bağlantı bulunamadı.": "Verbindung nicht gefunden.",
+    "Kanal bildirimi reddetti. IdeaSoft için takip numarası boş olamaz.": "Der Kanal hat die Meldung abgelehnt. Für IdeaSoft darf die Sendungsnummer nicht leer sein.",
+    "Kanal bildirimi reddetti. Sipariş IdeaSoft'ta iptal, iade ya da silinmiş durumda; kargo bildirilmedi.": "Der Kanal hat die Meldung abgelehnt. Die Bestellung ist in IdeaSoft storniert, erstattet oder gelöscht; der Versand wurde nicht gemeldet.",
+    "Kanal bildirimi reddetti. IdeaSoft API kaydının sipariş güncelleme izni yok. IdeaSoft panelinde izni verin veya takip numarasını IdeaSoft panelinden girin.": "Der Kanal hat die Meldung abgelehnt. Dem IdeaSoft-API-Eintrag fehlt das Recht, Bestellungen zu ändern. Erteilen Sie es im IdeaSoft-Panel oder tragen Sie die Sendungsnummer dort ein.",
+    "Sipariş kanalda bulunamadı. Sipariş IdeaSoft'ta bulunamadı.": "Die Bestellung wurde im Kanal nicht gefunden. Die Bestellung wurde in IdeaSoft nicht gefunden."
 }
