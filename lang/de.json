@@ -190,5 +190,21 @@
     "Kanal bildirimi reddetti. T-Soft bağlantı ayarlarında \"Kargoya verildi durumu\" seçilmemiş.": "Der Kanal hat die Meldung abgelehnt. In den Einstellungen der T-Soft-Verbindung ist kein \"Versandstatus\" gewählt.",
     "Kanal bildirimi reddetti. Sipariş T-Soft'ta iptal edilmiş ya da tamamlanmamış durumda; kargo bildirilmedi.": "Der Kanal hat die Meldung abgelehnt. Die Bestellung ist in T-Soft storniert oder unvollständig; der Versand wurde nicht gemeldet.",
     "Kanal bildirimi reddetti. T-Soft anahtarında sipariş durumu yazma (write_order_status) kapsamı yok. Kapsamı ekle ya da takip numarasını T-Soft panelinden gir.": "Der Kanal hat die Meldung abgelehnt. Dem T-Soft-Schlüssel fehlt die Berechtigung write_order_status. Ergänzen Sie sie oder tragen Sie die Sendungsnummer im T-Soft-Panel ein.",
-    "Sipariş kanalda bulunamadı. Sipariş T-Soft'ta bulunamadı.": "Die Bestellung wurde im Kanal nicht gefunden. Die Bestellung wurde in T-Soft nicht gefunden."
+    "Sipariş kanalda bulunamadı. Sipariş T-Soft'ta bulunamadı.": "Die Bestellung wurde im Kanal nicht gefunden. Die Bestellung wurde in T-Soft nicht gefunden.",
+    "Kişisel erişim anahtarı": "Persönlicher Zugriffsschlüssel",
+    "Shopier anahtarı yalnız bir kez gösterir. Kaybettiysen yenisini oluştur.": "Shopier zeigt den Schlüssel nur einmal an. Falls Sie ihn verloren haben, erstellen Sie einen neuen.",
+    "Mağaza adresinin son kısmı, küçük harfle: shopier.com/magazam için magazam.": "Der letzte Teil Ihrer Shop-Adresse in Kleinbuchstaben: bei shopier.com/meinshop also meinshop.",
+    "Shopier hesabında kişisel erişim anahtarı oluşturup mağaza adınla birlikte girersin.": "Sie erstellen in Ihrem Shopier-Konto einen persönlichen Zugriffsschlüssel und geben ihn mit Ihrem Shop-Namen ein.",
+    "Shopier hesabında iki adımlı doğrulamayı aç; anahtar oluşturmak için gerekli.": "Aktivieren Sie in Ihrem Shopier-Konto die Zwei-Faktor-Anmeldung; ohne sie lässt sich kein Schlüssel erstellen.",
+    "Hesap ayarlarında Kişisel Erişim Anahtarı bölümünden yeni anahtar oluştur ve kopyala.": "Erstellen Sie in den Kontoeinstellungen unter Kişisel Erişim Anahtarı einen neuen Schlüssel und kopieren Sie ihn.",
+    "Anahtarı mağaza adınla birlikte aşağıdaki forma gir.": "Geben Sie den Schlüssel mit Ihrem Shop-Namen unten ein.",
+    "Yeni ürünlerde kargo bedeli": "Versandkosten bei neuen Produkten",
+    "Alıcı öder": "Käufer zahlt",
+    "Satıcı öder": "Verkäufer zahlt",
+    "34Pazar'dan Shopier'e açılan ürünlerde kargoyu kimin ödeyeceği. Ürün açmayacaksan boş bırak.": "Wer den Versand bei Produkten zahlt, die 34Pazar in Shopier anlegt. Lassen Sie das Feld leer, wenn Sie keine Produkte anlegen.",
+    "Kanal bildirimi reddetti. Shopier için takip numarası boş olamaz.": "Der Kanal hat die Meldung abgelehnt. Für Shopier darf die Sendungsnummer nicht leer sein.",
+    "Kanal bildirimi reddetti. Siparişin tamamı Shopier'de iade edilmiş; kargo bildirilmedi.": "Der Kanal hat die Meldung abgelehnt. Die Bestellung ist in Shopier vollständig erstattet; der Versand wurde nicht gemeldet.",
+    "Kanal bildirimi reddetti. Siparişte kargolanacak fiziksel ürün yok; siparişi Shopier panelinden tamamla.": "Der Kanal hat die Meldung abgelehnt. Die Bestellung enthält kein Produkt zum Versenden; schließen Sie sie im Shopier-Panel ab.",
+    "Kanal bildirimi reddetti. Shopier anahtarının sipariş güncelleme izni yok. Takip numarasını Shopier panelinden gir.": "Der Kanal hat die Meldung abgelehnt. Der Shopier-Schlüssel darf keine Bestellungen ändern. Tragen Sie die Sendungsnummer im Shopier-Panel ein.",
+    "Sipariş kanalda bulunamadı. Sipariş Shopier'de bulunamadı.": "Die Bestellung wurde im Kanal nicht gefunden. Die Bestellung wurde in Shopier nicht gefunden."
 }

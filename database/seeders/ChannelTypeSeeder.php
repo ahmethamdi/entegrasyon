@@ -224,6 +224,41 @@ class ChannelTypeSeeder extends Seeder
             ],
         );
 
+        // Shopier — sosyal medya satıcısının mağazası, REST v1 (2 Oca 2027).
+        $this->upsert(
+            ['code' => 'shopier'],
+            [
+                'name' => 'Shopier',
+                'kind' => 'storefront',
+                'adapter_class' => 'App\\Domain\\Channels\\Adapters\\Shopier\\ShopierAdapter',
+                'capabilities' => [
+                    // Yalnız tek varyantlı yeni ürün (docs/SHOPIER-API-NOTLARI.md §5).
+                    'catalog' => true,
+                    'catalog_import' => true,
+                    'inventory' => true,
+                    'pricing' => true,
+                    'orders' => true,
+                    'taxonomy' => false,
+                    'approval' => false,
+                    'fulfillment' => true,
+                ],
+                'rate_limit_profile' => [
+                    'strategy' => 'fixed_window',
+                    // Belgeli sınır dakikada 200 istek; bir iş iki istek yapar.
+                    'requests_per_second' => 1,
+                    'burst_capacity' => 5,
+                    'max_concurrent' => 1,
+                    'window_seconds' => 60,
+                    'max_inventory_batch' => 1,
+                    'max_price_batch' => 1,
+                ],
+                // İmza anahtarını her abonelikte Shopier üretiyor → yoklama.
+                'supports_webhooks' => false,
+                // KAPALI doğar: açma kararını kullanıcı verir.
+                'is_active' => false,
+            ],
+        );
+
         // IdeaSoft — mağaza (storefront), Admin API REST + OAuth 2 (2 Oca 2027).
         $this->upsert(
             ['code' => 'ideasoft'],

@@ -51,7 +51,7 @@ final class ChannelTypeSeederTest extends TestCase
     use RefreshDatabase;
 
     /** @var list<string> */
-    private const BORN_CLOSED = ['pttavm'];
+    private const BORN_CLOSED = ['pttavm', 'shopier'];
 
     /**
      * ⚠️ TOHUMLANAN `capabilities` GERÇEK UYGULAMAYI İZLEMEK ZORUNDADIR.

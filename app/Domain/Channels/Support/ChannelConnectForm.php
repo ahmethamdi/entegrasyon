@@ -19,6 +19,7 @@ use App\Domain\Channels\Adapters\Otto\OttoApp;
 use App\Domain\Channels\Adapters\Pazarama\PazaramaAdapter;
 use App\Domain\Channels\Adapters\Peaksite\PeaksiteAuth;
 use App\Domain\Channels\Adapters\Pttavm\PttavmAdapter;
+use App\Domain\Channels\Adapters\Shopier\ShopierAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAuth;
 use App\Domain\Channels\Adapters\Temu\TemuAdapter;
@@ -446,6 +447,45 @@ final class ChannelConnectForm
             'oauth' => false,
             'help' => 'Ticimax panelinde WS yetki kodu oluştur ve mağaza alan adınla birlikte gir. '
                 .'Web servis erişimi paketinde kapalıysa Ticimax destekten açtırman gerekir.',
+        ],
+
+        'shopier' => [
+            // Kişisel erişim anahtarı (PAT). Mağaza adı hesap çıpasıdır;
+            // sağlık kontrolü anahtarın gerçek mağazasıyla karşılaştırır.
+            'secrets' => [
+                [
+                    'name' => ShopierAdapter::TOKEN_SECRET,
+                    'label' => 'Kişisel erişim anahtarı',
+                    'placeholder' => '',
+                    'masked' => true,
+                    'hint' => 'Shopier anahtarı yalnız bir kez gösterir. Kaybettiysen yenisini oluştur.',
+                ],
+            ],
+            'identity' => [
+                [
+                    'name' => ShopierAdapter::SHOP_KEY,
+                    'label' => 'Mağaza adı',
+                    'placeholder' => 'magazam',
+                    'rules' => ['regex:/^[a-z0-9][a-z0-9._-]{0,99}$/'],
+                    'hint' => 'Mağaza adresinin son kısmı, küçük harfle: shopier.com/magazam için magazam.',
+                ],
+                [
+                    'name' => ShopierAdapter::CURRENCY_KEY,
+                    'label' => 'Mağaza para birimi (isteğe bağlı)',
+                    'placeholder' => ShopierAdapter::DEFAULT_CURRENCY,
+                    'optional' => true,
+                    'rules' => ['in:TRY,USD,EUR'],
+                    'hint' => 'Boş bırakırsan TRY. Fiyatlar bu para birimiyle gönderilir.',
+                ],
+            ],
+            'account' => ShopierAdapter::SHOP_KEY,
+            'oauth' => false,
+            'help' => 'Shopier hesabında kişisel erişim anahtarı oluşturup mağaza adınla birlikte girersin.',
+            'steps' => [
+                'Shopier hesabında iki adımlı doğrulamayı aç; anahtar oluşturmak için gerekli.',
+                'Hesap ayarlarında Kişisel Erişim Anahtarı bölümünden yeni anahtar oluştur ve kopyala.',
+                'Anahtarı mağaza adınla birlikte aşağıdaki forma gir.',
+            ],
         ],
 
         'n11' => [

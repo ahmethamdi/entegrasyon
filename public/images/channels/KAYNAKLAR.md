@@ -45,6 +45,7 @@ Kartlarda aynı boyutlu kare kutu kullanılır; yazı-logosu yerine markanın ka
 | Ticimax | icon/ticimax.png | ticimax.com favicon'u, Google favicon servisi üzerinden (128×128), 1 Oca 2027 |
 | IdeaSoft | icon/ideasoft.png | App Store'daki resmî uygulama ikonu ("ideasoft Mağaza Yönetimi", id 6766250674), 256×256, 2 Oca 2027. ideasoft.com.tr site dosyalarını 403 ile kapatıyor |
 | T-Soft | icon/tsoft.png | https://www.tsoft.com.tr/favicon.ico (sitenin kendi ikonu), 64×64 PNG, 2 Oca 2027 |
+| Shopier | icon/shopier.png | App Store'daki resmî uygulama ikonu (id 1255502757), 256×256, 2 Oca 2027 |
 | Peaksite | icon/peaksite.svg | Kendi ürünümüz; peaksite-v2 `public/brand/favicon.svg`, 1 Oca 2027 |
 | JTL-Wawi | icon/jtl.png | Yukarıdaki apple-touch-icon (128'e küçültüldü), 17 Ara 2026 |
 

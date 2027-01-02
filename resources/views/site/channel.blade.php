@@ -29,6 +29,7 @@
         'ciceksepeti' => "Çiçeksepeti'nde", 'ikas' => "ikas'ta", 'ticimax' => "Ticimax'ta",
         'peaksite' => "Peaksite'ta", 'otto' => "OTTO Market'te",
         'ideasoft' => "IdeaSoft'ta", 'tsoft' => "T-Soft'ta", 'temu' => "Temu'da", 'pttavm' => "PttAVM'de",
+        'shopier' => "Shopier'de",
     ];
     $loc = $t($locative[$code] ?? "{$name} mağazanda", "on {$name}", "bei {$name}");
 

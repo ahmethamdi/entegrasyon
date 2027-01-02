@@ -2618,5 +2618,21 @@
     "Bu sipariş yurt dışı mağazanızdan geldi; faturası satış yapılan ülkenin kurallarına göre kesilir. 34Pazar bu faturayı kesmiyor.": "This order came from your foreign storefront; it is invoiced under the rules of the country of sale. 34Pazar does not issue this invoice.",
     "Yurt dışı siparişi; faturasını muhasebe programınızdan kesin.": "International order; issue its invoice in your accounting software.",
     "Ülke mağazası kodu (isteğe bağlı)": "Storefront country code (optional)",
-    "Türkiye mağazası için boş bırak. Yurt dışı mağazası: SA, AE, KW, RO, DE, GR, SK ya da CZ. Her ülke ayrı bir bağlantıdır; fiyat o ülkenin para biriminde girilir.": "Leave empty for the Türkiye storefront. International storefronts: SA, AE, KW, RO, DE, GR, SK or CZ. Each country is a separate connection; prices are entered in that country's currency."
+    "Türkiye mağazası için boş bırak. Yurt dışı mağazası: SA, AE, KW, RO, DE, GR, SK ya da CZ. Her ülke ayrı bir bağlantıdır; fiyat o ülkenin para biriminde girilir.": "Leave empty for the Türkiye storefront. International storefronts: SA, AE, KW, RO, DE, GR, SK or CZ. Each country is a separate connection; prices are entered in that country's currency.",
+    "Kişisel erişim anahtarı": "Personal access token",
+    "Shopier anahtarı yalnız bir kez gösterir. Kaybettiysen yenisini oluştur.": "Shopier shows the token only once. If you lost it, create a new one.",
+    "Mağaza adresinin son kısmı, küçük harfle: shopier.com/magazam için magazam.": "The last part of your store address, in lowercase: for shopier.com/mystore enter mystore.",
+    "Shopier hesabında kişisel erişim anahtarı oluşturup mağaza adınla birlikte girersin.": "You create a personal access token in your Shopier account and enter it with your store name.",
+    "Shopier hesabında iki adımlı doğrulamayı aç; anahtar oluşturmak için gerekli.": "Turn on two-step verification in your Shopier account; it is required to create a token.",
+    "Hesap ayarlarında Kişisel Erişim Anahtarı bölümünden yeni anahtar oluştur ve kopyala.": "In the account settings, create a new token under Kişisel Erişim Anahtarı and copy it.",
+    "Anahtarı mağaza adınla birlikte aşağıdaki forma gir.": "Enter the token with your store name in the form below.",
+    "Yeni ürünlerde kargo bedeli": "Shipping cost for new products",
+    "Alıcı öder": "Buyer pays",
+    "Satıcı öder": "Seller pays",
+    "34Pazar'dan Shopier'e açılan ürünlerde kargoyu kimin ödeyeceği. Ürün açmayacaksan boş bırak.": "Who pays for shipping on products created in Shopier from 34Pazar. Leave it empty if you won't create products.",
+    "Kanal bildirimi reddetti. Shopier için takip numarası boş olamaz.": "The channel rejected the update. The tracking number can't be empty for Shopier.",
+    "Kanal bildirimi reddetti. Siparişin tamamı Shopier'de iade edilmiş; kargo bildirilmedi.": "The channel rejected the update. The order is fully refunded in Shopier; the shipment wasn't reported.",
+    "Kanal bildirimi reddetti. Siparişte kargolanacak fiziksel ürün yok; siparişi Shopier panelinden tamamla.": "The channel rejected the update. The order has no physical product to ship; complete it in the Shopier panel.",
+    "Kanal bildirimi reddetti. Shopier anahtarının sipariş güncelleme izni yok. Takip numarasını Shopier panelinden gir.": "The channel rejected the update. The Shopier token can't update orders. Enter the tracking number in the Shopier panel.",
+    "Sipariş kanalda bulunamadı. Sipariş Shopier'de bulunamadı.": "The order wasn't found on the channel. The order wasn't found in Shopier."
 }

@@ -12,6 +12,7 @@ use App\Domain\Channels\Adapters\Ideasoft\IdeasoftAdapter;
 use App\Domain\Channels\Adapters\Ikas\IkasAdapter;
 use App\Domain\Channels\Adapters\N11\N11Adapter;
 use App\Domain\Channels\Adapters\Pazarama\PazaramaAdapter;
+use App\Domain\Channels\Adapters\Shopier\ShopierAdapter;
 use App\Domain\Channels\Adapters\Shopify\ShopifyAdapter;
 use App\Domain\Channels\Adapters\Temu\TemuAdapter;
 use App\Domain\Channels\Adapters\Ticimax\TicimaxAdapter;
@@ -150,6 +151,12 @@ final class ChannelOrderStateMappingTest extends TestCase
         yield 'tsoft open' => [TsoftAdapter::class, ['status' => 'open'], 'awaiting_shipment', 'created'];
         yield 'tsoft shipped' => [TsoftAdapter::class, ['status' => 'shipped'], 'shipped'];
         yield 'tsoft delivered' => [TsoftAdapter::class, ['status' => 'delivered'], 'delivered'];
+
+        // Shopier — iki durum var; iptal tam iadeden türetilir, kargolu iade durum değil.
+        yield 'shopier unfulfilled' => [ShopierAdapter::class, ['status' => 'unfulfilled', 'financial_status' => 'paid'], 'awaiting_shipment', 'created'];
+        yield 'shopier fulfilled' => [ShopierAdapter::class, ['status' => 'fulfilled', 'financial_status' => 'paid'], 'shipped'];
+        yield 'shopier tam iade, kargosuz' => [ShopierAdapter::class, ['status' => 'cancelled', 'financial_status' => 'refunded'], 'cancelled', 'cancelled'];
+        yield 'shopier para iadesi → değişmez' => [ShopierAdapter::class, ['financial_status' => 'refunded'], null, 'returned'];
     }
 
     /** @param class-string $adapter */

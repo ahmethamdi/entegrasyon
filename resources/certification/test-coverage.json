@@ -429,6 +429,58 @@
             "tests/Feature/Channels/PttavmAdapterTest.php::reconciliation_reads_only_exact_barcodes"
         ]
     },
+    "shopier": {
+        "auth": [
+            "tests/Feature/Channels/ShopierAdapterTest.php::health_check_confirms_the_shop_and_reads_every_resource",
+            "tests/Feature/Channels/ShopierAdapterTest.php::a_token_of_another_shop_is_unhealthy",
+            "tests/Feature/Channels/ShopierAdapterTest.php::a_missing_permission_is_named",
+            "tests/Feature/Channels/ShopierAdapterTest.php::without_a_token_nothing_is_sent"
+        ],
+        "cancellation": [
+            "tests/Feature/Orders/ShopierOrderSliceTest.php::the_cancellation_is_emitted_before_the_refund_record"
+        ],
+        "error_recovery": [
+            "tests/Feature/Channels/ShopierAdapterTest.php::errors_are_classified"
+        ],
+        "inventory": [
+            "tests/Feature/Channels/ShopierAdapterTest.php::stock_is_absolute_and_carries_nothing_else",
+            "tests/Feature/Channels/ShopierAdapterTest.php::an_unchanged_stock_is_not_written",
+            "tests/Feature/Channels/ShopierAdapterTest.php::a_variant_update_keeps_its_siblings",
+            "tests/Feature/Channels/ShopierAdapterTest.php::a_variant_deleted_on_shopier_is_not_found",
+            "tests/Feature/Channels/ShopierAdapterTest.php::a_product_that_gained_variants_is_not_written"
+        ],
+        "order_import": [
+            "tests/Feature/Orders/ShopierOrderSliceTest.php::the_cancellation_is_emitted_before_the_refund_record",
+            "tests/Feature/Orders/ShopierOrderSliceTest.php::personal_data_never_leaves_the_adapter"
+        ],
+        "price": [
+            "tests/Feature/Channels/ShopierAdapterTest.php::a_price_update_keeps_the_campaign",
+            "tests/Feature/Channels/ShopierAdapterTest.php::a_price_below_the_campaign_is_refused",
+            "tests/Feature/Channels/ShopierAdapterTest.php::a_product_in_another_currency_is_not_repriced",
+            "tests/Feature/Channels/ShopierAdapterTest.php::a_variant_price_keeps_every_stock"
+        ],
+        "product_import": [
+            "tests/Feature/Channels/ShopierAdapterTest.php::errors_are_classified",
+            "tests/Feature/Channels/ShopierAdapterTest.php::variants_sharing_a_selection_get_distinct_skus",
+            "tests/Feature/Channels/ShopierAdapterTest.php::the_list_price_is_imported_not_the_campaign_price",
+            "tests/Feature/Channels/ShopierAdapterTest.php::a_scalar_selection_id_is_accepted",
+            "tests/Feature/Channels/ShopierAdapterTest.php::pages_follow_the_pagination_header"
+        ],
+        "publishing": [
+            "tests/Feature/Channels/ShopierAdapterTest.php::a_single_variant_product_is_created",
+            "tests/Feature/Channels/ShopierAdapterTest.php::an_incomplete_product_is_not_sent",
+            "tests/Feature/Channels/ShopierAdapterTest.php::a_content_update_sends_only_title_and_description"
+        ],
+        "reconciliation": [
+            "tests/Feature/Channels/ShopierAdapterTest.php::inventory_and_prices_are_read_per_variant",
+            "tests/Feature/Channels/ShopierAdapterTest.php::many_products_are_read_from_the_list"
+        ],
+        "shipment": [
+            "tests/Feature/Channels/ShopierAdapterTest.php::the_shipment_closes_the_order",
+            "tests/Feature/Channels/ShopierAdapterTest.php::an_unknown_carrier_is_sent_as_other",
+            "tests/Feature/Channels/ShopierAdapterTest.php::a_closed_order_is_not_written"
+        ]
+    },
     "shopify": {
         "auth": [
             "tests/Feature/Channels/ShopifyAdapterTest.php::health_check_passes_when_the_shop_answers_and_a_location_is_set",
