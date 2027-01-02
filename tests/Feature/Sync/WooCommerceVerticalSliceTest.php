@@ -370,6 +370,7 @@ final class WooCommerceVerticalSliceTest extends TestCase
         ));
 
         $connection = $this->asTenant($tenant, fn () => ChannelConnection::factory()->create([
+            'connected_at' => now()->setDate(2025, 1, 1), // sabit tarihli siparişlerden ÖNCE (A14)
             'channel_type_code' => $code,
             'external_account_id' => $code.'-'.uniqid().'.example.com',
             'settings' => ['base_url' => "https://{$code}.example.com/wp-json/wc/v3/"],

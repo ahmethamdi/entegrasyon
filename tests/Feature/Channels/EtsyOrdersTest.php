@@ -876,6 +876,7 @@ final class EtsyOrdersTest extends TestCase
 
         $connection = $this->asTenant($tenant, function (): ChannelConnection {
             $connection = ChannelConnection::factory()->create([
+                'connected_at' => now()->setDate(2025, 1, 1), // sabit tarihli siparişlerden ÖNCE (A14)
                 'channel_type_code' => 'etsy',
                 'external_account_id' => 'etsy-'.uniqid(),
                 'status' => 'active',

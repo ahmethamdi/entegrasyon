@@ -137,8 +137,29 @@ final class OrderEventRouter
         };
     }
 
+    /**
+     * ⚠️ BAĞLANTIDAN ÖNCE VERİLMİŞ SİPARİŞ ALINMAZ (A14, `created` için de):
+     * o satış içe aktarılan açılış stoğunda ZATEN düşülmüştür, burada
+     * yaratmak ikinci kez düşerdi. Yoklama DEĞİŞİKLİK tarihine göre sorar;
+     * yani kural olmadan eski siparişler yalnız ilk turda değil, durumları
+     * her değiştiğinde süresiz gelirdi (gerçek PrestaShop 8.2'de ölçüldü).
+     *
+     * Tarih ya da bağlantı anı bilinmiyorsa sipariş ALINIR: `created` siparişin
+     * tek giriş yoludur ve elenen yeni sipariş bir daha gelmez. Bizde zaten
+     * kayıtlı sipariş de elenmez; durumu ilerlemeye devam eder.
+     */
     private function handleCreated(NormalizedOrderEvent $normalized, InboxMessage $message, ?OrderState $state = null): void
     {
+        if ($this->placedBeforeConnection($normalized, $message) && ! $this->orderExists($normalized, $message)) {
+            Log::info('inbox.event_for_pre_connection_order', [
+                'message' => $message->id,
+                'external_order_id' => $normalized->externalOrderId,
+                'type' => $normalized->type,
+            ]);
+
+            return;
+        }
+
         $incoming = OrderPayloadMapper::toIncomingOrder(
             $normalized,
             $message->channel_connection_id,
@@ -270,12 +291,7 @@ final class OrderEventRouter
      */
     private function adoptMissedOrder(NormalizedOrderEvent $normalized, InboxMessage $message, ?OrderState $state = null): ?Order
     {
-        $existing = Order::query()
-            ->where('channel_connection_id', $message->channel_connection_id)
-            ->where('external_id', $normalized->externalOrderId)
-            ->exists();
-
-        if ($existing) {
+        if ($this->orderExists($normalized, $message)) {
             return null;
         }
 
@@ -357,10 +373,7 @@ final class OrderEventRouter
             return $order;
         }
 
-        $connectedAt = $message->connection?->connected_at;
-        $placedAt = $normalized->placedAt;
-
-        if ($connectedAt !== null && $placedAt !== null && $placedAt < $connectedAt->toDateTimeImmutable()) {
+        if ($this->placedBeforeConnection($normalized, $message)) {
             Log::info('inbox.event_for_pre_connection_order', [
                 'message' => $message->id,
                 'external_order_id' => $normalized->externalOrderId,
@@ -371,6 +384,24 @@ final class OrderEventRouter
         }
 
         throw new DeferUntilOrderArrives($normalized->externalOrderId);
+    }
+
+    /** Yalnız iki tarih de BİLİNİYORSA `true`. */
+    private function placedBeforeConnection(NormalizedOrderEvent $normalized, InboxMessage $message): bool
+    {
+        $connectedAt = $message->connection?->connected_at;
+
+        return $connectedAt !== null
+            && $normalized->placedAt !== null
+            && $normalized->placedAt < $connectedAt->toDateTimeImmutable();
+    }
+
+    private function orderExists(NormalizedOrderEvent $normalized, InboxMessage $message): bool
+    {
+        return Order::query()
+            ->where('channel_connection_id', $message->channel_connection_id)
+            ->where('external_id', $normalized->externalOrderId)
+            ->exists();
     }
 
     private function resolveOrder(NormalizedOrderEvent $normalized, InboxMessage $message): ?Order

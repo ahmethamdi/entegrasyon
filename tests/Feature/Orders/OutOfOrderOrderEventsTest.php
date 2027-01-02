@@ -18,7 +18,9 @@ use App\Domain\Messaging\Actions\IngestInboxMessage;
 use App\Domain\Messaging\Jobs\ProcessInboxMessage;
 use App\Domain\Messaging\Models\InboxMessage;
 use App\Domain\Messaging\Support\InboxRetrySchedule;
+use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderLine;
+use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -263,6 +265,48 @@ final class OutOfOrderOrderEventsTest extends TestCase
         $this->assertNull($cancel->fresh()->awaiting_order_ref);
     }
 
+    /** Bağlantıdan ÖNCE verilmiş sipariş alınmaz: satış açılış stoğunda zaten düşülmüş. */
+    #[Test]
+    public function an_order_placed_before_the_connection_does_not_touch_stock(): void
+    {
+        [$tenant, $connection, $variant, $warehouse] = $this->context(10);
+        $this->connectedAt($connection, now()->addHour());
+
+        $message = $this->record($connection, $this->created('ORD-ESKI-2', $variant, 4));
+        $this->process($tenant, $message);
+
+        $this->assertSame('processed', $message->fresh()->status);
+        $this->assertSame(0, $this->asTenant($tenant, fn () => Order::query()->count()));
+        $this->assertSame(10, $this->onHand($tenant, $warehouse, $variant));
+        $this->assertLedgerMatchesProjection($tenant->id, $warehouse, $variant->id);
+    }
+
+    /** Bağlantı anı bilinmiyorsa sipariş ALINIR: elenen yeni sipariş bir daha gelmez. */
+    #[Test]
+    public function an_order_is_taken_when_the_connection_time_is_unknown(): void
+    {
+        [$tenant, $connection, $variant, $warehouse] = $this->context(10);
+        $this->connectedAt($connection, null);
+
+        $this->process($tenant, $this->record($connection, $this->created('ORD-11', $variant, 4)));
+
+        $this->assertSame(6, $this->onHand($tenant, $warehouse, $variant));
+    }
+
+    /** Kural yalnız YENİ kaydı eler: bizde olan siparişin durumu ilerlemeye devam eder. */
+    #[Test]
+    public function a_known_pre_connection_order_still_progresses(): void
+    {
+        [$tenant, $connection, $variant, $warehouse] = $this->context(10);
+
+        $this->process($tenant, $this->record($connection, [...$this->created('ORD-12', $variant, 4), 'status' => 'created']));
+        $this->connectedAt($connection, now()->addHour());
+        $this->process($tenant, $this->record($connection, [...$this->created('ORD-12', $variant, 4), 'status' => 'shipped']));
+
+        $this->assertSame('shipped', $this->asTenant($tenant, fn () => Order::query()->firstOrFail()->state));
+        $this->assertSame(6, $this->onHand($tenant, $warehouse, $variant));
+    }
+
     /** Ertelenmiş ve vakti gelmemiş mesaj kurtarma taramasına girmez. */
     #[Test]
     public function recovery_does_not_redispatch_a_deferred_message_before_its_time(): void
@@ -314,6 +358,11 @@ final class OutOfOrderOrderEventsTest extends TestCase
         }));
 
         return [$tenant, $connection, $variant, $warehouse];
+    }
+
+    private function connectedAt(ChannelConnection $connection, ?CarbonInterface $at): void
+    {
+        $this->asSystem(fn () => DB::table('channel_connections')->where('id', $connection->id)->update(['connected_at' => $at]));
     }
 
     /** @return array<string, mixed> */

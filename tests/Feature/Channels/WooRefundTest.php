@@ -282,6 +282,7 @@ final class WooRefundTest extends TestCase
         ));
 
         $connection = $this->asTenant($this->tenant, fn () => ChannelConnection::factory()->create([
+            'connected_at' => now()->setDate(2025, 1, 1), // sabit tarihli siparişlerden ÖNCE (A14)
             'channel_type_code' => 'woocommerce',
             'external_account_id' => 'iade-'.uniqid().'.example.com',
             'settings' => ['base_url' => 'https://iade.example.com/wp-json/wc/v3/'],

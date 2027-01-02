@@ -430,7 +430,7 @@ final class HepsiburadaOrderSliceTest extends TestCase
                 'channel_type_code' => 'hepsiburada',
                 'external_account_id' => '11111111-2222-3333-4444-555555555555',
                 'status' => 'active',
-                'connected_at' => now()->subDay(),
+                'connected_at' => now()->setDate(2025, 1, 1), // sabit tarihli siparişlerden ÖNCE (A14)
                 'settings' => [HepsiburadaAdapter::INTEGRATOR_KEY => 'firma_dev'],
             ]);
 

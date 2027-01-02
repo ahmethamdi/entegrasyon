@@ -569,7 +569,7 @@ final class TrendyolStorefrontAndExportTest extends TestCase
             Http::fake(fn () => Http::response(['content' => $this->polled, 'totalPages' => 1]));
         }
 
-        $this->asTenant($tenant, fn () => ChannelConnection::query()->sole()->forceFill(['status' => 'active'])->save());
+        $this->asTenant($tenant, fn () => ChannelConnection::query()->sole()->forceFill(['status' => 'active', 'connected_at' => now()->setDate(2025, 1, 1)])->save());
         app(PollChannelOrders::class)->run();
 
         $ids = $this->asTenant($tenant, fn (): array => InboxMessage::query()->where('status', 'pending')->pluck('id')->all());
